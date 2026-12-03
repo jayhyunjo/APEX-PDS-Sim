@@ -1,0 +1,41 @@
+#------------------------------------------------------------
+# delta.mac -- Reference DELTA reproduction (Valencia-faithful optics)
+#
+# Reproduces the "Reference DELTA" configuration of the FLC slides
+# (DELTA-Simu_Advanced-Delta-1, slides 2-9):
+#   - 128 nm photons, isotropic downward hemisphere, generated uniformly
+#     over the 450x495 mm^2 plane 0.1 mm above the pTP coating (genVol)
+#   - pTP (PLQY 0.82, -> 350 nm) on 2 mm fused silica, 1 mm LAr gap,
+#     5.5 mm PMMA+BBT plate (PLQY 0.90, -> 430 nm)
+#   - 27+27 SiPMs (PDE 0.63) on the z-edges, Vikuiti R=0.98 elsewhere
+#
+# Target: PCE = N_detected / N_generated = 4.33% (DELTA-sim),
+#         4.38% (Valencia Geant4 MC).
+#
+# 2000 events x 100 photons = 200k photons (slides use 200k, seed 42).
+# PCE = sum(mcpecount) / 200000  -- see utilities/delta_pce.py
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/delta.geo"
+
+/run/initialize
+
+# BEGIN EVENT LOOP
+/rat/proc count
+/rat/procset update 200
+
+/rat/proclast outntuple
+
+##### GENERATOR #################
+# gun2: opticalphoton, cone axis +x (toward the plate), 90 deg aperture
+# = isotropic downward hemisphere; KE = 9.68627e-6 MeV = 128 nm;
+# random polarization; 100 photons per event.
+/generator/add combo gun2:fill:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 90 9.68627e-6 9.68627e-6 0 0 0 100
+/generator/pos/set -5.8505 0.0 0.0
+
+/run/beamOn 2000

@@ -1,0 +1,42 @@
+#------------------------------------------------------------
+# delta_dsim_nuv.mac -- Reference DELTA, DELTA-sim-faithful VUV entry,
+# but with a realistic Broadcom AFBR-S4N44P044M PDE *curve* instead of
+# the flat 0.63/0 step used to mimic DELTA-sim.
+#
+# DELTA-sim treats the fused silica as "not instrumented" (no <400 nm
+# detection).  Valencia-MC used the datasheet PDE vs wavelength curve
+# (NUV device, ~45% at 350 nm), so pTP light reaching the SiPM windows
+# through the package overhang over the LAr gap / FusSilica edge IS
+# detected there.  This macro measures how much that channel adds.
+# Curve below is an approximation of the datasheet shape (peak 0.63 at
+# 420-430 nm).
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/delta.geo"
+
+# DELTA-sim-faithful VUV entry (no Fresnel reflection of the 128 nm light)
+/rat/db/set OPTICS[PTP_delta] RINDEX_value1 [100.0,130.0,305.0,900.0]
+/rat/db/set OPTICS[PTP_delta] RINDEX_value2 [1.24,1.24,1.65,1.65]
+
+# Broadcom-like PDE curve (approximate datasheet shape)
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value1 [100.0,250.0,280.0,300.0,320.0,350.0,380.0,400.0,420.0,440.0,460.0,500.0,550.0,600.0,700.0,800.0,900.0]
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0,0.0,0.05,0.18,0.33,0.46,0.57,0.61,0.63,0.63,0.61,0.55,0.45,0.35,0.18,0.08,0.0]
+
+/run/initialize
+
+# BEGIN EVENT LOOP
+/rat/proc count
+/rat/procset update 200
+
+/rat/proclast outntuple
+
+##### GENERATOR #################
+/generator/add combo gun2:fill:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 90 9.68627e-6 9.68627e-6 0 0 0 100
+/generator/pos/set -5.8505 0.0 0.0
+
+/run/beamOn 2000

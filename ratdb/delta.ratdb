@@ -1,0 +1,374 @@
+////////////////////////////////////////////////////////////////////////
+// Reference-DELTA reproduction (FLC slides "DELTA-Simu_Advanced-Delta-1",
+// slides 2-9; target PCE = 4.33% DELTA-sim / 4.38% Valencia-MC).
+//
+// Self-contained material + optics set, all names suffixed _delta so the
+// original PTPSim materials are untouched.  Used by ratdb/Ptp/delta.geo
+// and delta.mac.
+//
+// Optical parameters (slide 5):
+//   PLQY_pTP = 0.82     n_pTP = 1.65     pTP emission -> 350 nm line
+//   PLQY_BBT = 0.90     n_PMMA = 1.49    BBT emission -> 430 nm line
+//   n_LAr = 1.24        n_FusSilica = 1.46
+//   lambda_abs BBT (350 nm in PMMA) = 2.7 mm
+//   lambda_att PMMA bulk (430 nm)   = 2000 mm
+//   R_Vikuiti = 0.98 (specular)      PDE(430) = 0.63
+////////////////////////////////////////////////////////////////////////
+
+//////////////////////// LAr //////////////////////////////////////////
+{
+name: "MATERIAL",
+index: "LAr_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.40,
+nelements: 1,
+nmaterials: 0,
+elements: ["Argon"],
+elemprop: [1.0],
+}
+{
+name: "OPTICS",
+index: "LAr_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+// DELTA-sim uses a constant n_LAr = 1.24 (430 nm value) everywhere.
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.24, 1.24],
+ABSLENGTH_option: "wavelength",
+ABSLENGTH_value1: [100.0, 900.0],
+ABSLENGTH_value2: [1.0e6, 1.0e6],
+RSLENGTH_option: "wavelength",
+RSLENGTH_value1: [100.0, 900.0],
+RSLENGTH_value2: [1.0e9, 1.0e9],
+PROPERTY_LIST: ["RINDEX", "ABSLENGTH", "RSLENGTH"],
+}
+
+//////////////////////// pTP coating (WLS-1) //////////////////////////
+{
+name: "MATERIAL",
+index: "PTP_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.23,
+nelements: 2,
+nmaterials: 0,
+elements: ["Hydrogen", "Carbon"],  // C18H14
+elemprop: [0.061, 0.939],
+}
+{
+name: "OPTICS",
+index: "PTP_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+LIGHT_YIELD: 0.0,
+// n = 1.65 at all wavelengths (Valencia-MC reference value).
+// For the "DELTA-sim-faithful" variant (no Fresnel reflection of the
+// incoming 128 nm VUV) override RINDEX_value2 via /rat/db/set so that
+// n(128nm) = n_LAr = 1.24 -- see delta_dsim.mac.
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.65, 1.65],
+// Opaque to VUV (<200 nm): 0.05 um absorption length so the 2 um film
+// absorbs everything (DELTA-sim absorbs 100% of the VUV in the pTP).
+// Fully transparent to its own 350 nm emission.
+ABSLENGTH_option: "wavelength",
+ABSLENGTH_value1: [100.0, 200.0, 300.0, 900.0],
+ABSLENGTH_value2: [5.0e-5, 5.0e-5, 1.0e6, 1.0e6],
+// lambda_sc(pTP) = 2.75 mm (slide 5, Valencia-MC, isotropic).  This is
+// essential: ~45% of the 350 nm photons re-emitted inside the film are
+// TIR-trapped between the pTP-LAr and pTP-FusSilica interfaces and only
+// escape by scattering; without it they are lost as stuck tracks.
+RSLENGTH_option: "wavelength",
+RSLENGTH_value1: [100.0, 900.0],
+RSLENGTH_value2: [2.75, 2.75],
+// PLQY = 0.82 for absorbed VUV; no re-emission of >300 nm light.
+REEMISSION_PROB_option: "wavelength",
+REEMISSION_PROB_value1: [100.0, 300.0, 305.0, 900.0],
+REEMISSION_PROB_value2: [0.82, 0.82, 0.0, 0.0],
+// Emission: 350 nm line (DELTA-sim transports all pTP light at 350 nm).
+SCINTILLATION_option: "dy_dwavelength",
+SCINTILLATION_value1: [345.0, 349.0, 350.0, 351.0, 355.0],
+SCINTILLATION_value2: [0.0, 0.0, 1.0, 0.0, 0.0],
+SCINTILLATION_WLS_option: "dy_dwavelength",
+SCINTILLATION_WLS_value1: [345.0, 349.0, 350.0, 351.0, 355.0],
+SCINTILLATION_WLS_value2: [0.0, 0.0, 1.0, 0.0, 0.0],
+// Re-emission time profile (1 ns exponential).  Irrelevant for the PCE
+// but GLG4Scint requires a waveform to emit secondaries.
+SCINT_RISE_TIME: 0.1,
+SCINTWAVEFORM_value1: [-1.0],
+SCINTWAVEFORM_value2: [1.0],
+PROPERTY_LIST: ["LIGHT_YIELD", "RINDEX", "ABSLENGTH", "RSLENGTH", "REEMISSION_PROB", "SCINTILLATION", "SCINTILLATION_WLS", "SCINT_RISE_TIME", "SCINTWAVEFORM"],
+}
+
+//////////////////////// Fused silica substrate ///////////////////////
+{
+name: "MATERIAL",
+index: "FusedSilica_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 2.20,
+nelements: 2,
+nmaterials: 0,
+elements: ["Silicon", "Oxygen"],
+elemprop: [0.4675, 0.5325],
+}
+{
+name: "OPTICS",
+index: "FusedSilica_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.46, 1.46],
+ABSLENGTH_option: "wavelength",
+ABSLENGTH_value1: [100.0, 900.0],
+ABSLENGTH_value2: [1.0e6, 1.0e6],
+RSLENGTH_option: "wavelength",
+RSLENGTH_value1: [100.0, 900.0],
+RSLENGTH_value2: [1.0e9, 1.0e9],
+PROPERTY_LIST: ["RINDEX", "ABSLENGTH", "RSLENGTH"],
+}
+
+//////////////////////// PMMA + BBT plate (WLS-2) /////////////////////
+{
+name: "MATERIAL",
+index: "PMMA_BBT",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.19,
+nelements: 3,
+nmaterials: 0,
+elements: ["Hydrogen", "Carbon", "Oxygen"],  // (C5H8O2)n
+elemprop: [0.0805, 0.5998, 0.3197],
+}
+{
+name: "OPTICS",
+index: "PMMA_BBT",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+LIGHT_YIELD: 0.0,
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.49, 1.49],
+// 350 nm: BBT absorption, lambda = 2.7 mm  (MiB measurement, slide 5/6)
+// 430 nm: PMMA bulk attenuation, lambda = 2000 mm (conservative MiB cryo)
+ABSLENGTH_option: "wavelength",
+ABSLENGTH_value1: [100.0, 360.0, 400.0, 900.0],
+ABSLENGTH_value2: [2.7, 2.7, 2000.0, 2000.0],
+RSLENGTH_option: "wavelength",
+RSLENGTH_value1: [100.0, 900.0],
+RSLENGTH_value2: [1.0e9, 1.0e9],
+// PLQY_BBT = 0.90 for absorbed 350 nm light; 430 nm bulk absorption is
+// terminal (no re-emission).
+REEMISSION_PROB_option: "wavelength",
+REEMISSION_PROB_value1: [100.0, 360.0, 400.0, 900.0],
+REEMISSION_PROB_value2: [0.90, 0.90, 0.0, 0.0],
+// Emission: 430 nm line (DELTA-sim transports all BBT light at 430 nm).
+SCINTILLATION_option: "dy_dwavelength",
+SCINTILLATION_value1: [425.0, 429.0, 430.0, 431.0, 435.0],
+SCINTILLATION_value2: [0.0, 0.0, 1.0, 0.0, 0.0],
+SCINTILLATION_WLS_option: "dy_dwavelength",
+SCINTILLATION_WLS_value1: [425.0, 429.0, 430.0, 431.0, 435.0],
+SCINTILLATION_WLS_value2: [0.0, 0.0, 1.0, 0.0, 0.0],
+// Re-emission time profile (1 ns exponential).  Irrelevant for the PCE
+// but GLG4Scint requires a waveform to emit secondaries.
+SCINT_RISE_TIME: 0.1,
+SCINTWAVEFORM_value1: [-1.0],
+SCINTWAVEFORM_value2: [1.0],
+PROPERTY_LIST: ["LIGHT_YIELD", "RINDEX", "ABSLENGTH", "RSLENGTH", "REEMISSION_PROB", "SCINTILLATION", "SCINTILLATION_WLS", "SCINT_RISE_TIME", "SCINTWAVEFORM"],
+}
+
+//////////////////////// Vikuiti ESR reflector ////////////////////////
+{
+name: "MATERIAL",
+index: "Vikuiti_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.29,             // multilayer polymer film
+nelements: 2,
+nmaterials: 0,
+elements: ["Carbon", "Hydrogen"],
+elemprop: [0.92, 0.08],
+}
+{
+name: "OPTICS",
+index: "Vikuiti_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+// Specular mirror, R = 0.98 at all wavelengths (DELTA-sim constant).
+surface: 1,
+model: "glisur",
+finish: "polished",
+type: "dielectric_metal",
+polish: 1.0,
+REFLECTIVITY_option: "wavelength",
+REFLECTIVITY_value1: [100.0, 900.0],
+REFLECTIVITY_value2: [0.98, 0.98],
+EFFICIENCY_option: "wavelength",
+EFFICIENCY_value1: [100.0, 900.0],
+EFFICIENCY_value2: [0.0, 0.0],
+PROPERTY_LIST: ["REFLECTIVITY", "EFFICIENCY"],
+}
+
+//////////////////////// SiPM window (epoxy) //////////////////////////
+{
+name: "MATERIAL",
+index: "Epoxy_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.20,
+nelements: 3,
+nmaterials: 0,
+elements: ["Hydrogen", "Carbon", "Oxygen"],
+elemprop: [0.07, 0.75, 0.18],
+}
+{
+name: "OPTICS",
+index: "Epoxy_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+// Broadcom AFBR-S4N44P044M transparent window, n ~ 1.55 (slide 2).
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.55, 1.55],
+ABSLENGTH_option: "wavelength",
+ABSLENGTH_value1: [100.0, 900.0],
+ABSLENGTH_value2: [1.0e6, 1.0e6],
+RSLENGTH_option: "wavelength",
+RSLENGTH_value1: [100.0, 900.0],
+RSLENGTH_value2: [1.0e9, 1.0e9],
+PROPERTY_LIST: ["RINDEX", "ABSLENGTH", "RSLENGTH"],
+}
+
+//////////////////////// SiPM photocathode ////////////////////////////
+// DELTA-sim SiPM logic: every photon that reaches the SiPM face is
+// terminal -- detected with PDE = 0.63 (430 nm), otherwise lost
+// ("Missed SiPM").  We reproduce that with an optically thick,
+// impedance-matched absorbing film (n = n_epoxy = 1.55, k = 0.4,
+// 3 um thick -> A ~ 0.98 at all angles, negligible reflection) and a
+// flat EFFICIENCY of 0.63 above 400 nm.
+// EFFICIENCY = 0 below 400 nm: the Reference-DELTA substrate is NOT
+// instrumented, so stray 350 nm photons entering the package (e.g.
+// through the overhang facing the fused-silica edge) must not count.
+{
+name: "MATERIAL",
+index: "photocathode_sipm_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 5.0,
+nelements: 1,
+nmaterials: 0,
+elements: ["Potassium"],
+elemprop: [1.0],
+}
+{
+name: "OPTICS",
+index: "photocathode_sipm_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+photocathode: 1,
+EFFICIENCY_option: "wavelength",
+EFFICIENCY_value1: [100.0, 399.0, 400.0, 900.0],
+EFFICIENCY_value2: [0.0, 0.0, 0.63, 0.63],
+RINDEX_option: "wavelength",
+RINDEX_value1: [100.0, 900.0],
+RINDEX_value2: [1.55, 1.55],
+KINDEX_option: "wavelength",
+KINDEX_value1: [100.0, 900.0],
+KINDEX_value2: [0.4, 0.4],
+THICKNESS_value1: [188.0, 0.0],
+THICKNESS_value2: [3.0e-3, 3.0e-3],   // 3 um, in mm
+PROPERTY_LIST: ["EFFICIENCY", "RINDEX", "KINDEX", "THICKNESS"],
+}
+
+//////////////////////// SiPM PMT model ///////////////////////////////
+// Broadcom AFBR-S4N44P044M: 8.26 mm package modelled as a flat "lappd"
+// box.  width/thick are HALF-lengths (G4Box): 8.26 x 8.26 mm^2 window,
+// 4 mm deep, epoxy window in optical contact with the plate edge.
+// glass_thickness 0.2 mm: the lappd construction leaves an epoxy rim of
+// this width around the photocathode; with a 1 mm rim ~10% of arriving
+// 430 nm photons crossed the rim diagonally and leaked back into the
+// plate, a 3D path that neither DELTA-sim (arrival = terminal PDE roll)
+// nor the real device (dead rim) has.  0.2 mm makes the cathode span
+// essentially the full package face.
+{
+name: "PMT",
+index: "sipm_delta",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+construction: "lappd",
+glass_material: "Epoxy_delta",
+pmt_vacuum_material: "pmt_vacuum",
+photocathode_surface: "photocathode_sipm_delta",
+glass_thickness: 0.2,
+width: 4.13,
+thick: 2.0,
+noise_rate: 0.0,
+}
+
+//////////////////////// SiPM positions (27+27) /////////////////////
+// Generated by utilities/delta_layout.py -- pitch 450/27 = 16.667 mm,
+// front faces flush with the plate z-edges at z = +/-247.5 mm.
+{
+  "name": "PMTINFO_delta",
+  "valid_begin": [0, 0],
+  "valid_end": [0, 0],
+  "x": [
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000
+  ],
+  "y": [
+    -216.6667, -200.0000, -183.3333, -166.6667, -150.0000, -133.3333, -116.6667, -100.0000, -83.3333,
+    -66.6667, -50.0000, -33.3333, -16.6667, 0.0000, 16.6667, 33.3333, 50.0000, 66.6667,
+    83.3333, 100.0000, 116.6667, 133.3333, 150.0000, 166.6667, 183.3333, 200.0000, 216.6667,
+    -216.6667, -200.0000, -183.3333, -166.6667, -150.0000, -133.3333, -116.6667, -100.0000, -83.3333,
+    -66.6667, -50.0000, -33.3333, -16.6667, 0.0000, 16.6667, 33.3333, 50.0000, 66.6667,
+    83.3333, 100.0000, 116.6667, 133.3333, 150.0000, 166.6667, 183.3333, 200.0000, 216.6667
+  ],
+  "z": [
+    -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000,
+    -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000,
+    -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000, -249.5000,
+    249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000,
+    249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000,
+    249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000, 249.5000
+  ],
+  "dir_x": [
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000
+  ],
+  "dir_y": [
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+    0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000
+  ],
+  "dir_z": [
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000,
+    -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000,
+    -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000, -1.0000
+  ],
+  "type": [
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+    1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000
+  ]
+}

@@ -1,0 +1,39 @@
+#------------------------------------------------------------
+# delta_dsim.mac -- Reference DELTA, "DELTA-sim-faithful" variant.
+#
+# Identical to delta.mac except the pTP refractive index at the VUV
+# wavelength is set equal to n_LAr (1.24) so that the incoming 128 nm
+# photons enter the coating without Fresnel reflection -- DELTA-sim
+# force-absorbs 100% of the generated VUV in the pTP (its "Absorbed
+# pTP (PLQY fail)" bucket is exactly (1-0.82) = 18% of ALL photons),
+# whereas full Geant4 Fresnel optics reflects ~5-10% of the VUV off the
+# LAr(1.24)/pTP(1.65) interface (Valencia-MC: 91.7% WLSed).
+#
+# n(>=305 nm) stays 1.65, so all 350/430 nm TIR physics is unchanged.
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/delta.geo"
+
+# Index-match the pTP to LAr in the VUV only (no photons exist between
+# 129 and 349 nm, so the interpolated region is irrelevant).
+/rat/db/set OPTICS[PTP_delta] RINDEX_value1 [100.0,130.0,305.0,900.0]
+/rat/db/set OPTICS[PTP_delta] RINDEX_value2 [1.24,1.24,1.65,1.65]
+
+/run/initialize
+
+# BEGIN EVENT LOOP
+/rat/proc count
+/rat/procset update 200
+
+/rat/proclast outntuple
+
+##### GENERATOR #################
+/generator/add combo gun2:fill:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 90 9.68627e-6 9.68627e-6 0 0 0 100
+/generator/pos/set -5.8505 0.0 0.0
+
+/run/beamOn 2000

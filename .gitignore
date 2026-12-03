@@ -10,3 +10,6 @@ Config.hh
 ptp.sh
 snapshots/
 *.png
+# internal collaboration slides -- never commit
+reference_slides/
+reference slides/
