@@ -7,6 +7,7 @@
 #include <RAT/OutNtupleProc.hh>
 #include <RAT/Processor.hh>
 #include <string>
+#include <vector>
 
 namespace PTP {
 
@@ -21,6 +22,26 @@ class NtupleProc : public RAT::OutNtupleProc {
   void FillMeta() override;
 
  protected:
+  // Compact per-track photon summary (see DELTA_README.md, "Sankey
+  // photon-flow diagrams").  Six scalars per optical-photon track give
+  // the full lineage and fate without storing step-by-step
+  // trajectories, which cost ~7 kB/photon.  Populated whenever RAT has
+  // MC tracks in memory (/tracking/storeTrajectory 1), independently of
+  // the base class's `include_tracking` option -- so a run can keep the
+  // summary while writing no trajectories at all.
+  void FillTrackSummary(RAT::DS::Root* ds);
+
+  std::vector<int> ptkID;              // Geant4 track id
+  std::vector<int> ptkParentID;        // parent track id (0 = primary)
+  std::vector<double> ptkWavelength0;  // nm, at track creation
+  std::vector<int> ptkLastProcess;     // code into processCodeMap
+  std::vector<int> ptkLastVolume;      // code into volumeCodeMap
+  std::vector<int> ptkNBoundary;       // Transportation steps: boundary crossings
+                                       // (TIR bounces + volume entries/exits).
+                                       // Dominated by film-trapped 350 nm photons,
+                                       // which bounce ~1400x in the 2 um pTP before
+                                       // scattering (lambda_sc = 2.75 mm).
+
   double geo_index;
   std::string geo_file;
   std::string experiment;

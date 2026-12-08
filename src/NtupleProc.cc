@@ -1,7 +1,13 @@
+#include <CLHEP/Units/PhysicalConstants.h>
+#include <CLHEP/Units/SystemOfUnits.h>
+
 #include <NtupleProc.hh>
 #include <RAT/DB.hh>
 #include <RAT/DBLink.hh>
 #include <RAT/DS/EV.hh>
+#include <RAT/DS/MC.hh>
+#include <RAT/DS/MCTrack.hh>
+#include <RAT/DS/MCTrackStep.hh>
 #include <RAT/DS/Root.hh>
 #include <RAT/DS/RunStore.hh>
 #include <RAT/Log.hh>
@@ -18,7 +24,74 @@ NtupleProc::NtupleProc() : RAT::OutNtupleProc() {
 
 NtupleProc::~NtupleProc() { this->FillMeta(); }
 
-void NtupleProc::AssignAdditionalAddresses() {}
+void NtupleProc::AssignAdditionalAddresses() {
+  // Compact per-track photon summary.  Written for every run, and in
+  // particular usable with `include_tracking 0`, which suppresses the
+  // step-by-step arrays: /tracking/storeTrajectory 1 is still needed so
+  // that RAT keeps MCTracks in memory for us to summarise.
+  this->outputTree->Branch("ptkID", &ptkID);
+  this->outputTree->Branch("ptkParentID", &ptkParentID);
+  this->outputTree->Branch("ptkWavelength0", &ptkWavelength0);
+  this->outputTree->Branch("ptkLastProcess", &ptkLastProcess);
+  this->outputTree->Branch("ptkLastVolume", &ptkLastVolume);
+  this->outputTree->Branch("ptkNBoundary", &ptkNBoundary);
+}
+
+// Summarise every stored MC track into six scalars.  Process and volume
+// names are interned into the same processCodeMap / volumeCodeMap the
+// base class writes to the meta tree, so the codes decode identically
+// whether or not full tracking was enabled.
+void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
+  ptkID.clear();
+  ptkParentID.clear();
+  ptkWavelength0.clear();
+  ptkLastProcess.clear();
+  ptkLastVolume.clear();
+  ptkNBoundary.clear();
+
+  RAT::DS::MC* mc = ds->GetMC();
+  if (!mc) return;
+  const int nTracks = mc->GetMCTrackCount();
+  for (int trk = 0; trk < nTracks; trk++) {
+    RAT::DS::MCTrack* track = mc->GetMCTrack(trk);
+    const int nSteps = track->GetMCTrackStepCount();
+    if (nSteps < 1) continue;
+
+    RAT::DS::MCTrackStep* first = track->GetMCTrackStep(0);
+    RAT::DS::MCTrackStep* last = track->GetMCTrackStep(nSteps - 1);
+
+    // Intern the final process / volume names.
+    const std::string proc = last->GetProcess();
+    if (processCodeMap.find(proc) == processCodeMap.end()) {
+      processCodeMap[proc] = processCodeMap.size();
+      processCodeIndex.push_back(processCodeMap.size() - 1);
+      processName.push_back(proc);
+    }
+    const std::string vol = last->GetVolume();
+    if (volumeCodeMap.find(vol) == volumeCodeMap.end()) {
+      volumeCodeMap[vol] = volumeCodeMap.size();
+      volumeCodeIndex.push_back(volumeCodeMap.size() - 1);
+      volumeName.push_back(vol);
+    }
+
+    // Count boundary transports (TIR bounces plus volume entries/exits).
+    int nBoundary = 0;
+    for (int stp = 1; stp < nSteps; stp++) {
+      if (track->GetMCTrackStep(stp)->GetProcess() == "Transportation") nBoundary++;
+    }
+
+    // Creation kinetic energy -> wavelength in nm.
+    const double ke = first->GetKE();  // MeV
+    const double wl = (ke > 0.0) ? (CLHEP::twopi * CLHEP::hbarc) / (ke * CLHEP::MeV) / CLHEP::nm : -1.0;
+
+    ptkID.push_back(track->GetID());
+    ptkParentID.push_back(track->GetParentID());
+    ptkWavelength0.push_back(wl);
+    ptkLastProcess.push_back(processCodeMap[proc]);
+    ptkLastVolume.push_back(volumeCodeMap[vol]);
+    ptkNBoundary.push_back(nBoundary);
+  }
+}
 
 void NtupleProc::AssignAdditionalMetaAddresses() {
   this->metaTree->Branch("geo_index", &geo_index);
@@ -32,9 +105,9 @@ void NtupleProc::AssignAdditionalMetaAddresses() {
   this->metaTree->Branch("source_rot_z", &source_rot_z);
 }
 
-void NtupleProc::FillEvent(RAT::DS::Root* ds, RAT::DS::EV* ev) {}
+void NtupleProc::FillEvent(RAT::DS::Root* ds, RAT::DS::EV* ev) { FillTrackSummary(ds); }
 
-void NtupleProc::FillNoTriggerEvent(RAT::DS::Root* ds) {}
+void NtupleProc::FillNoTriggerEvent(RAT::DS::Root* ds) { FillTrackSummary(ds); }
 
 void NtupleProc::FillMeta() {
   RAT::DB* db = RAT::DB::Get();

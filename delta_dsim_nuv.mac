@@ -32,7 +32,7 @@
 /rat/proc count
 /rat/procset update 200
 
-/rat/proclast outntuple
+/rat/proclast ptpntuple
 
 ##### GENERATOR #################
 /generator/add combo gun2:fill:poisson

@@ -28,7 +28,7 @@
 /rat/proc count
 /rat/procset update 200
 
-/rat/proclast outntuple
+/rat/proclast ptpntuple
 
 ##### GENERATOR #################
 # gun2: opticalphoton, cone axis +x (toward the plate), 90 deg aperture
