@@ -124,10 +124,8 @@ span 4.39–4.53 %, consistent with their 4.38 %; note the one un-modelled
 effect with a known sign — the real pTP spectrum's red tail (vs our
 350 nm line) *reduces* the 430 nm chain by roughly 10 % (~0.3 absolute) —
 pulls the Sellmeier end down toward 4.38 rather than away from it.
-Settling these needs the
-Valencia input curves (slide-2 refs [4]–[9]) and their exact SiPM
-placement — note slide 2's underlined "SiPMs board … facing one of the
-biggest WLSp faces", which is worth clarifying with FLC.
+The Valencia inputs are citable (see "Source inputs" below), so these
+can be tightened without waiting on FLC.
 
 ### Budget reconciliation with the slide-9 pie (dsim variant)
 
@@ -167,6 +165,69 @@ idealisations to our measured number arithmetically,
 
 within ~2 % of the 4.33 % target — i.e. the full difference between
 APEX-PDS-Sim and DELTA-sim is understood and accounted for.
+
+
+## Source inputs (Valencia / IFIC)
+
+The FLC slide-2 bullet list is copied verbatim from Ureña, Martín-Albo &
+Cervera, *APEX photon collector design — TIR mechanisms and PCE
+Simulations*, APEX workshop 12 Mar 2025 (`reference_slides/DUNE Phase II
+Workshop Contributions Mar 12 2025.pdf`).  Its reference list (slide 12)
+identifies every optical input, most of them published:
+
+| Input | Our current model | Source |
+|---|---|---|
+| n_LAr, Sellmeier [110, 600] nm | flat 1.24 (`_sellmeier` variant: 1.37 at 128 nm) | [3] Babicz et al, JINST 15 P09009 (2020), [doi](https://doi.org/10.1088/1748-0221/15/09/P09009) |
+| LAr emission [120, 300] nm | 128 nm line | [4] Hofmann, Dandl, Heindl et al, EPJ C 73, 2618 (2013), [doi](https://doi.org/10.1140/epjc/s10052-013-2618-0) |
+| pTP cryo (100 K) emission [328, 434] nm | 350 nm line | [5] Wakayama, *Fluorescence and phase transition of p-terphenyl crystal* (1982), [doi](https://doi.org/10.1016/0022-2313(82)90008-4) |
+| pTP n = 1.65, PLQY 82 % @ 254 nm | same | [6] Kuźniak & Szelc, *Wavelength shifters for LAr detectors* (2021), [arXiv](https://doi.org/10.48550/arXiv.2012.15626) |
+| PMMA n, [200, 600] nm | flat 1.49 | [8] Wu, Ouyang, He & Huang (2022), [doi](https://doi.org/10.1016/j.colsurfa.2022.130018) |
+| Vikuiti R(λ), [350, 600] nm | flat 0.98 | [9] A. Machado, *Optical Components — WLS bars, filters and coatings* (2020), DUNE indico 24273 |
+| SiPM PDE | approx. datasheet curve | [10] S. Manthey, *FD-VD X-ARAPUCA PDE Measurement @ CIEMAT* (2024), DUNE indico 64299 |
+
+FB118/PMMA attenuation + WLS-absorption curves (16 mg/kg, measured at RT
+by the MiB group) and the 77 K BBT emission spectrum are cited as MiB
+measurements without a public reference — those remain an ask to FLC/MiB.
+
+## Where 4.38 % comes from
+
+The Valencia deck's own configuration ladder (slide 10) tops out at
+**2.68 %**, not 4.38 %:
+
+| Configuration | Valencia PCE |
+|---|---|
+| Baseline (SiPMs on a big face) | 0.33 % |
+| Side SiPMs | 1.00 % |
+| Side SiPMs, doubled | 1.85 % |
+| Side SiPMs + detached substrate | 2.24 % |
+| Side SiPMs doubled + detached substrate | **2.68 %** |
+
+Every one of those keeps **Vikuiti foil on all WLSp faces** ("only holes
+for SiPMs", slide 3).  The FLC "Reference DELTA" box adds one further
+change — *no backplane ref. foil*, i.e. bare PMMA–LAr large faces — and
+quotes 4.38 %.  So 4.38 % is the 2.68 % configuration with the back
+reflector removed, a **+63 %** gain that is not shown in this deck.
+
+That is a strong independent check on our result rather than a
+discrepancy: removing a 0.98 specular foil is a large gain precisely
+because detected photons bounce ~39 times (0.98³⁹ ≈ 0.45, so the foil
+loses over half the light), whereas bare-face TIR is lossless.  Our
+geometry models the bare faces and lands at 4.39 %.
+
+**Open cross-check:** adding a Vikuiti backplane to `delta.geo` should
+reproduce ≈2.7 %.  Not yet run.
+
+### Two questions this deck closes
+
+1. *"SiPMs board … facing one of the biggest WLSp faces"* (underlined in
+   the FLC deck) describes the **baseline**, not Reference DELTA — it is
+   the 0.33 % configuration that the "side SiPMs" change moves away from.
+   Our edge-mounted SiPMs are correct.
+2. Valencia state plainly (slide 2) that *"absolute PCE estimates drawn
+   from this simulation may not be accurate, partially due to the lack of
+   dedicated cryogenic measurements for separate components"* — so the
+   4.38 % is not a precision target, and chasing agreement below the
+   ~10 % level would be over-fitting.
 
 ## Modelling choices & known differences vs DELTA-sim
 
