@@ -229,6 +229,61 @@ reproduce ≈2.7 %.  Not yet run.
    4.38 % is not a precision target, and chasing agreement below the
    ~10 % level would be over-fitting.
 
+
+## Sankey photon-flow diagrams
+
+`utilities/delta_sankey.py` reproduces the Valencia-MC flow-diagram style
+(Ureña et al., slides 7–9) from tracking-enabled output, using the same
+**R** (% of parent population) / **A** (% of all generated) convention:
+
+```bash
+# tracking run(s): add /tracking/storeTrajectory 1 and
+# /rat/procset include_tracking 1 to the macro, then
+python3 utilities/delta_sankey.py run1.root run2.root ... -n 100 -o delta_sankey.png
+```
+
+`delta_sankey.png` in the repo root is built from 30 000 photons
+(`delta_nuv` optics, 5 seeds) and gives PCE = 4.33 %, consistent with the
+200k-photon headline of 4.386 ± 0.047 %.
+
+### Does the ROOT output contain everything needed?
+
+**Today: yes, but only by a lucky property of the model.** The chain is
+monochromatic (128 → 350 → 430 nm), so a track's *starting wavelength*
+uniquely identifies which generation it belongs to, and `band + final
+fate` is enough to reconstruct the whole flow. Three limits are worth
+knowing before relying on it further:
+
+1. **No track lineage is stored.** RAT's `DS::MCTrack` exposes `GetID()`
+   and `GetParentID()`, but `OutNtupleProc` writes only `trackPDG`,
+   `trackPos*`, `trackMom*`, `trackKE`, `trackTime`, `trackProcess` and
+   `trackVolume` — the IDs are dropped. We therefore *infer* parent↔
+   daughter relations rather than read them.
+2. **That inference breaks with realistic spectra.** If the pTP emission
+   becomes the measured [328, 434] nm band and BBT emits a real spectrum
+   around 430 nm, the populations overlap in wavelength and "which
+   generation is this photon?" is no longer answerable without IDs.
+3. **Full trajectories are huge**: ~7 kB/photon (42 MB per 6 000
+   photons), so a 200k-photon tracked run would be ~1.4 GB. This is why
+   the diagram above uses 30k photons rather than the standard 200k.
+
+**Proposed fix (not implemented):** add a compact *per-track summary* to
+`PTP::NtupleProc`, which already subclasses `RAT::OutNtupleProc` and has
+`AssignAdditionalAddresses()` / `FillEvent()` hooks — so no ratpac-two
+patching is needed. Six numbers per track:
+
+| branch | purpose |
+|---|---|
+| `ptkID`, `ptkParentID` | true lineage, robust to overlapping spectra |
+| `ptkWavelength0` | generation / band |
+| `ptkLastProcess`, `ptkLastVolume` | final fate (reuses the existing code maps) |
+| `ptkNBoundary` | TIR bounce count per photon |
+
+That is ~6 scalars per track instead of ~10 arrays × N<sub>steps</sub>:
+roughly **20 MB for 200k photons instead of 1.4 GB (~70×)**, while making
+the Sankey exact rather than inferred and surviving the move to measured
+spectra.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
