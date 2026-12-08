@@ -104,7 +104,7 @@ def clip_box(poly, lims):
     return poly
 
 
-def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=False):
+def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=False, points=None):
     fig = plt.figure(figsize=(14, 9), facecolor="black")
     ax = fig.add_subplot(111, projection="3d", facecolor="black")
     ax.computed_zorder = False  # we sort faces ourselves (painter's algorithm)
@@ -129,6 +129,8 @@ def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=
     if flat:
         allf = [f[:, [1, 2, 0]] for f in allf]
         lines = [(c, p[:, [1, 2, 0]]) for c, p in lines]
+        if points:
+            points = [(c, p[[1, 2, 0]]) for c, p in points]
 
     if zoom:
         lims = [(-12.0, 10.0), (-235.0, -150.0), (-262.0, -180.0)]
@@ -148,6 +150,12 @@ def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=
                           facecolors=[cols[i] for i in order],
                           edgecolor=(1, 1, 1, 0.15), linewidths=0.3)
     ax.add_collection3d(pc)
+
+    if points:
+        P = np.array([p for _, p in points])
+        C = [c for c, _ in points]
+        ax.scatter(P[:, 0], P[:, 1], P[:, 2], c=C, s=14, depthshade=False,
+                   edgecolors="none", alpha=0.95)
 
     if tracks:
         for col, pts in lines:
@@ -170,6 +178,59 @@ def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.savefig(out, dpi=170, facecolor="black", bbox_inches="tight", pad_inches=0.1)
     print(f"wrote {out}  ({len(shapes)} solids, {len(lines)} trajectories)")
+
+
+def clip_track(pts, bx=60.0, by=295.0, bz=315.0):
+    """Truncate a track at the display box so escapes read as direction
+    stubs instead of 700 mm lines to the world edge."""
+    out = [pts[0]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        inside_b = abs(b[0]) < bx and abs(b[1]) < by and abs(b[2]) < bz
+        if inside_b:
+            out.append(b)
+            continue
+        # clip the exiting segment
+        t = 1.0
+        for k, lim in ((0, bx), (1, by), (2, bz)):
+            d = b[k] - a[k]
+            if abs(b[k]) > lim and abs(d) > 1e-12:
+                tt = (np.sign(d) * lim - a[k]) / d
+                if 0 <= tt < t:
+                    t = tt
+        out.append(a + t * (b - a))
+        break
+    return np.array(out)
+
+
+def events_from_root(fname, n_events=2, seed=3):
+    """ALL photon tracks of n_events complete events: the generated 128 nm
+    photons (sub-mm stubs become markers on the pTP face; Fresnel-reflected
+    ones become real flying tracks) plus every 350/430 nm descendant."""
+    import uproot
+    f = uproot.open(fname)
+    a = f["output"].arrays(["trackPosX", "trackPosY", "trackPosZ",
+                            "ptkWavelength0"], library="ak")
+    cols = {128: (0.30, 0.52, 0.98), 350: (0.95, 0.55, 0.10), 430: (0.15, 0.80, 0.42)}
+    rng = np.random.default_rng(seed)
+    evs = rng.choice(len(a["ptkWavelength0"]),
+                     min(n_events, len(a["ptkWavelength0"])), replace=False)
+    lines, points = [], []
+    for iev in evs:
+        wl0 = np.asarray(a["ptkWavelength0"][iev])
+        for ti in range(len(wl0)):
+            band = 128 if wl0[ti] < 200 else (350 if wl0[ti] < 400 else 430)
+            pts = np.stack([np.asarray(a["trackPosX"][iev][ti]),
+                            np.asarray(a["trackPosY"][iev][ti]),
+                            np.asarray(a["trackPosZ"][iev][ti])], axis=1)
+            if len(pts) < 2:
+                continue
+            path = np.linalg.norm(np.diff(pts, axis=0), axis=1).sum()
+            if path < 2.0:
+                points.append((cols[band], pts[-1]))  # absorbed-on-arrival VUV
+            else:
+                lines.append((cols[band], clip_track(pts)))
+    print(f"{len(evs)} events: {len(lines)} tracks, {len(points)} short-stub markers")
+    return lines, points
 
 
 def families_from_root(fname, n_show=4, seed=5):
@@ -290,14 +351,18 @@ if __name__ == "__main__":
     ap.add_argument("--no-tracks", action="store_true")
     ap.add_argument("--root", default=None, help="tracked .root file: draw stored simulation tracks")
     ap.add_argument("-n", type=int, default=4, help="detected families to draw")
+    ap.add_argument("--events", type=int, default=0, help="draw ALL tracks of this many complete events (incl. generated VUV)")
     a = ap.parse_args()
     s, l = parse(a.wrl)
     if a.section:
         section(s, a.o)
         sys.exit(0)
-    if a.root:
+    pts = None
+    if a.root and a.events:
+        l, pts = events_from_root(a.root, a.events)
+    elif a.root:
         l = families_from_root(a.root, a.n)
     elif all(len(p) < 2 for _, p in l):
         l = []  # RAT writes single-point polylines for optical photons
-    render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks, flat=a.flat)
+    render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks, flat=a.flat, points=pts)
 
