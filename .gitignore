@@ -16,6 +16,8 @@ reference slides/
 
 # keep the reference Sankey figure (regenerable via utilities/delta_sankey.py)
 !delta_sankey.png
-!delta_geometry.png
-!delta_tracks.png
+!delta_sim_view.png
+!delta_sim_corner.png
 !delta_sankey_valencia.png
+g4_*.wrl
+__pycache__/

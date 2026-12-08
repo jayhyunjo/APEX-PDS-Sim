@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Render the Geant4 VRML2FILE export of the DELTA geometry.
+
+This is the *actual simulated geometry*: every face below is read from
+the g4_XX.wrl file that Geant4's VRML driver writes (produced by running
+`ptp` with /vis/open VRML2FILE -- see the vrml macro in DELTA_README).
+Nothing is drawn by hand and nothing is exaggerated; trajectories are
+the simulated photon tracks, with the colours assigned by the
+drawByAttribute model in the macro.
+
+Trajectories: RAT's vis stream keeps only the creation point of optical
+photons, so the VRML polylines are useless; instead, pass a
+tracking-enabled output file (--root) and the *stored simulation tracks*
+are drawn -- detected-photon families resolved via ptkParentID, coloured
+by wavelength band (128 blue / 350 amber / 430 green).
+
+Usage:
+    python3 utilities/delta_vrml_render.py g4_00.wrl --root viz.root -o view.png
+    python3 utilities/delta_vrml_render.py g4_00.wrl --zoom -o corner.png
+"""
+import argparse
+import re
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection
+
+
+def parse(fname):
+    """Return (shapes, lines).
+
+    shapes: list of (name, color(3), transparency, faces[Nx4x3])
+    lines:  list of (color(3), points[Nx3])
+    """
+    txt = open(fname).read()
+    shapes, lines = [], []
+    # split on the SOLID comment headers for names
+    blocks = re.split(r"#-+ SOLID: (\S+)\n", txt)
+    # blocks[0] = preamble (may hold trajectories? no -- trajectories come
+    # after solids), then alternating name, body
+    def grab_points(body):
+        m = re.search(r"point\s*\[(.*?)\]", body, re.S)
+        pts = np.array([float(v) for v in re.findall(r"-?[\d.eE+]+", m.group(1))])
+        return pts.reshape(-1, 3)
+
+    for i in range(1, len(blocks) - 1, 2):
+        name, body = blocks[i], blocks[i + 1]
+        if "IndexedFaceSet" not in body:
+            continue
+        col = re.search(r"diffuseColor\s+([\d.eE+-]+)\s+([\d.eE+-]+)\s+([\d.eE+-]+)", body)
+        tra = re.search(r"transparency\s+([\d.eE+-]+)", body)
+        pts = grab_points(body)
+        idx = re.search(r"coordIndex\s*\[(.*?)\]", body, re.S)
+        order = [int(v) for v in re.findall(r"-?\d+", idx.group(1))]
+        faces, cur = [], []
+        for v in order:
+            if v == -1:
+                faces.append(pts[cur])
+                cur = []
+            else:
+                cur.append(v)
+        shapes.append((name,
+                       tuple(float(c) for c in col.groups()) if col else (0.6, 0.6, 0.6),
+                       float(tra.group(1)) if tra else 0.0,
+                       faces))
+    # trajectories: every IndexedLineSet in the file (they follow the solids)
+    for m in re.finditer(
+            r"diffuseColor\s+([\d.eE+-]+)\s+([\d.eE+-]+)\s+([\d.eE+-]+)"
+            r"[^{}]*?emissiveColor[^}]*\}\s*\}\s*geometry\s+IndexedLineSet"
+            r".*?point\s*\[(.*?)\]", txt, re.S):
+        col = tuple(float(v) for v in m.groups()[:3])
+        pts = np.array([float(v) for v in re.findall(r"-?[\d.eE+]+", m.group(4))])
+        lines.append((col, pts.reshape(-1, 3)))
+    return shapes, lines
+
+
+def clip_poly(poly, axis, bound, keep_low):
+    """Sutherland-Hodgman clip of a convex polygon against one plane."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        ain = (a[axis] <= bound) if keep_low else (a[axis] >= bound)
+        bin_ = (b[axis] <= bound) if keep_low else (b[axis] >= bound)
+        if ain:
+            out.append(a)
+        if ain != bin_:
+            t = (bound - a[axis]) / (b[axis] - a[axis])
+            out.append(a + t * (b - a))
+    return np.array(out) if len(out) >= 3 else None
+
+
+def clip_box(poly, lims):
+    for ax_, (lo, hi) in enumerate(lims):
+        if poly is None:
+            return None
+        poly = clip_poly(poly, ax_, hi, True)
+        if poly is None:
+            return None
+        poly = clip_poly(poly, ax_, lo, False)
+    return poly
+
+
+def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True):
+    fig = plt.figure(figsize=(14, 9), facecolor="black")
+    ax = fig.add_subplot(111, projection="3d", facecolor="black")
+    ax.computed_zorder = False  # we sort faces ourselves (painter's algorithm)
+
+    # collect every face with its colour, then paint far-to-near
+    allf, cols = [], []
+    for name, col, tra, faces in shapes:
+        if name.startswith("sipm_array_vacuum"):
+            continue  # inner vacuum duplicates the package
+        alpha = max(0.08, 1.0 - tra)
+        if name.startswith("WLS"):
+            alpha = 0.30
+        if name.startswith("substrate"):
+            alpha = 0.40
+        if name.startswith("PTPCoating"):
+            alpha = 0.55
+        for f in faces:
+            allf.append(np.asarray(f))
+            cols.append((*col, alpha))
+
+    # camera unit vector for matplotlib's (elev, azim) convention
+    if zoom:
+        lims = [(-12.0, 10.0), (-235.0, -150.0), (-262.0, -180.0)]
+        clipped, ccols = [], []
+        for f, c in zip(allf, cols):
+            g = clip_box(f, lims)
+            if g is not None:
+                clipped.append(g)
+                ccols.append(c)
+        allf, cols = clipped, ccols
+        lines = [(c, p) for c, p in lines]  # tracks drawn as-is; mostly inside
+
+    er, ar = np.radians(elev), np.radians(azim)
+    cam = np.array([np.cos(er) * np.cos(ar), np.cos(er) * np.sin(ar), np.sin(er)])
+    order = np.argsort([np.dot(f.mean(axis=0), cam) for f in allf])
+    pc = Poly3DCollection([allf[i] for i in order],
+                          facecolors=[cols[i] for i in order],
+                          edgecolor=(1, 1, 1, 0.15), linewidths=0.3)
+    ax.add_collection3d(pc)
+
+    if tracks:
+        for col, pts in lines:
+            segs = np.stack([pts[:-1], pts[1:]], axis=1)
+            ax.add_collection3d(Line3DCollection(segs, colors=[col],
+                                                 linewidths=1.4, alpha=0.95))
+
+    if zoom:
+        ax.set_xlim(-12, 10); ax.set_ylim(-235, -150); ax.set_zlim(-262, -180)
+        ax.set_box_aspect((22, 85, 82))
+    else:
+        ax.set_xlim(-180, 180); ax.set_ylim(-260, 260); ax.set_zlim(-280, 280)
+        ax.set_box_aspect((0.35, 1.0, 1.08))
+    ax.view_init(elev=elev, azim=azim)
+    ax.set_axis_off()
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    fig.savefig(out, dpi=170, facecolor="black", bbox_inches="tight", pad_inches=0.1)
+    print(f"wrote {out}  ({len(shapes)} solids, {len(lines)} trajectories)")
+
+
+def families_from_root(fname, n_show=4, seed=5):
+    """Detected-photon families (true step points) from a tracked file."""
+    import uproot
+    f = uproot.open(fname)
+    meta = f["meta"].arrays(library="ak")[0]
+    vmap = dict(zip(np.asarray(meta["volumeCodeMap.second"]).tolist(),
+                    list(meta["volumeCodeMap.first"])))
+    a = f["output"].arrays(["trackPosX", "trackPosY", "trackPosZ",
+                            "trackVolume", "ptkID", "ptkParentID",
+                            "ptkWavelength0"], library="ak")
+    sipm_codes = {k for k, v in vmap.items() if v.startswith("sipm_array")}
+    cols = {128: (0.25, 0.47, 0.95), 350: (0.95, 0.55, 0.10), 430: (0.15, 0.80, 0.42)}
+    fams = []
+    for iev in range(len(a["ptkID"])):
+        ids = np.asarray(a["ptkID"][iev])
+        par = np.asarray(a["ptkParentID"][iev])
+        wl0 = np.asarray(a["ptkWavelength0"][iev])
+        for i in np.flatnonzero(wl0 > 400):
+            if int(np.asarray(a["trackVolume"][iev][i])[-1]) not in sipm_codes:
+                continue
+            chain, cur = [i], int(par[i])
+            while cur > 0:
+                w = np.flatnonzero(ids == cur)
+                if not len(w):
+                    break
+                chain.append(int(w[0]))
+                cur = int(par[w[0]])
+            if len(chain) >= 2:
+                fams.append((iev, chain[::-1]))
+    rng = np.random.default_rng(seed)
+    if len(fams) > n_show:
+        fams = [fams[k] for k in rng.choice(len(fams), n_show, replace=False)]
+    lines = []
+    for iev, chain in fams:
+        for ti in chain:
+            wl = float(a["ptkWavelength0"][iev][ti])
+            band = 128 if wl < 200 else (350 if wl < 400 else 430)
+            pts = np.stack([np.asarray(a["trackPosX"][iev][ti]),
+                            np.asarray(a["trackPosY"][iev][ti]),
+                            np.asarray(a["trackPosZ"][iev][ti])], axis=1)
+            lines.append((cols[band], pts))
+    print(f"{len(fams)} detected families from {fname}")
+    return lines
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("wrl")
+    ap.add_argument("-o", default="delta_sim_view.png")
+    ap.add_argument("--zoom", action="store_true")
+    ap.add_argument("--no-tracks", action="store_true")
+    ap.add_argument("--root", default=None, help="tracked .root file: draw stored simulation tracks")
+    ap.add_argument("-n", type=int, default=4, help="detected families to draw")
+    a = ap.parse_args()
+    s, l = parse(a.wrl)
+    if a.root:
+        l = families_from_root(a.root, a.n)
+    elif all(len(p) < 2 for _, p in l):
+        l = []  # RAT writes single-point polylines for optical photons
+    render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks)

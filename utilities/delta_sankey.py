@@ -331,36 +331,87 @@ VAL_NAME = {
 }
 
 
-def render_valencia(flows, detail, n_gen, out, pce, config):
-    """Render in the Valencia-MC flow-diagram style."""
+
+
+# Valencia topology: three process columns, every terminal in the far-right
+# column -- the layout of the Ureña et al. flow diagrams.
+VCOL = {"gen": 0, "w350": 1, "w430": 2,
+        "sipm430": 3, "absb": 3, "esc430": 3, "foil430": 3,
+        "esc_b": 3, "esc_l": 3, "sipm350": 3, "abs_wlsp": 3, "foil350": 3,
+        "esc_vuv": 3, "abs_ptpc": 3}
+VORDER = ["sipm430", "absb", "esc430", "foil430",
+          "esc_b", "esc_l", "sipm350", "abs_wlsp", "foil350",
+          "esc_vuv", "abs_ptpc"]
+VNAME = {
+    "gen": "Scintillated by LAr", "w350": "WLSed by PTPc", "w430": "WLSed by WLSp",
+    "sipm430": "Abs./det. by SiPM (430nm)", "absb": "Absorbed by WLSp bulk",
+    "esc430": "Escaped the APEX (430nm)", "foil430": "Abs. by Ref. foil / other",
+    "esc_b": "Escaped the APEX (backward)", "esc_l": "Escaped the APEX (lateral)",
+    "sipm350": "Abs./det. by SiPM (350nm)", "abs_wlsp": "Absorbed by WLSp (PLQY fail)",
+    "foil350": "Abs. by Ref. foil / other (350nm)",
+    "esc_vuv": "Escaped the APEX (VUV)", "abs_ptpc": "Absorbed by PTPc (PLQY fail)",
+}
+VNODECOL = {"gen": "#7b86c6", "w350": "#e8766a", "w430": "#5fc0d4",
+            "sipm430": "#e87ea8", "absb": "#b094d8", "esc430": "#f0a860",
+            "foil430": "#b8b8b8", "esc_b": "#f0845c", "esc_l": "#f0d060",
+            "sipm350": "#e87ea8", "abs_wlsp": "#f0c060", "foil350": "#b8b8b8",
+            "esc_vuv": "#8fd48f", "abs_ptpc": "#8a8a8a"}
+
+
+def build_flows_valencia(c, n_gen, det_430, det_350):
+    n350, n430 = c["n350"], c["n430"]
+    abs_ptp = c["128_abs_ptp"]
+    abs_wls = c["350_abs_wls"]
+    flows = [
+        ("gen", "w350", n350),
+        ("gen", "esc_vuv", c["n128"] - abs_ptp),
+        ("gen", "abs_ptpc", abs_ptp - n350),
+        ("w350", "w430", n430),
+        ("w350", "esc_b", c["350_backward"]),
+        ("w350", "esc_l", c["350_lateral"] + c["350_behind"]),
+        ("w350", "sipm350", c["350_sipm"]),
+        ("w350", "abs_wlsp", abs_wls - n430),
+        ("w350", "foil350", c["350_vikuiti"] + c["350_other"]),
+        ("w430", "sipm430", c["430_sipm"]),
+        ("w430", "absb", c["430_abs_wls"]),
+        ("w430", "esc430", c["430_lateral"] + c["430_backward"] + c["430_behind"]),
+        ("w430", "foil430", c["430_vikuiti"] + c["430_other"]),
+    ]
+    detail = {"sipm430": (det_430, c["430_sipm"] - det_430),
+              "sipm350": (det_350, c["350_sipm"] - det_350)}
+    return [f for f in flows if f[2] > 0], detail
+
+
+def render_valencia(c, n_gen, det430, det350, out, pce, config):
+    """Render in the Valencia-MC style: all terminals on the far right."""
+    flows, detail = build_flows_valencia(c, n_gen, det430, det350)
     totals = Counter()
-    for s_, d, v, _ in flows:
+    for s_, d, v in flows:
         totals[d] += v
     totals["gen"] = n_gen
-    sources = {s_ for s_, _, _, _ in flows}
-
-    cols = {}
-    for n, ci in COLUMN.items():
-        if totals.get(n, 0) > 0:
-            cols.setdefault(ci, []).append(n)
+    parent = {d: s_ for s_, d, v in flows if d not in ("w350", "w430")}
+    parent["w350"] = "gen"; parent["w430"] = "w350"
 
     scale = 1.0 / n_gen
-    gap = 0.028
     pos = {}
-    for ci, names in cols.items():
-        total_h = sum(totals[n] * scale for n in names)
-        y = 0.5 + (total_h + gap * (len(names) - 1)) / 2.0
-        for n in names:
-            h = totals[n] * scale
-            pos[n] = [ci, y, h, y]
-            y -= h + gap
+    # process columns, centred
+    for n, yc in (("gen", 0.52), ("w350", 0.60), ("w430", 0.80)):
+        h = totals[n] * scale
+        pos[n] = [VCOL[n], yc + h / 2.0, h, yc + h / 2.0]
+    # terminal column: fixed order, packed top to bottom
+    gap = 0.018
+    term = [n for n in VORDER if totals.get(n, 0) > 0]
+    tot_h = sum(totals[n] * scale for n in term) + gap * (len(term) - 1)
+    y = 0.5 + tot_h / 2.0
+    for n in term:
+        h = totals[n] * scale
+        pos[n] = [VCOL[n], y, h, y]
+        y -= h + gap
 
-    fig, ax = plt.subplots(figsize=(18, 9))
-    xw = 0.055
+    fig, ax = plt.subplots(figsize=(19, 9.4))
+    xw = 0.05
     incoming = {n: pos[n][1] for n in pos}
-    for s_, d, v, _ in flows:
-        if s_ not in pos or d not in pos:
-            continue
+    for s_, d, v in flows:
         h = v * scale
         ribbon(ax, pos[s_][0] + xw, pos[s_][3], pos[d][0], incoming[d],
                h, h, "#9a9a9a", alpha=0.38)
@@ -370,39 +421,39 @@ def render_valencia(flows, detail, n_gen, out, pce, config):
     mono = {"family": "DejaVu Sans Mono"}
     for n, (ci, top, h, _) in pos.items():
         ax.add_patch(plt.Rectangle((ci, top - h), xw, h,
-                                   facecolor=VAL_NODE_COLOR.get(n, "#b0b0b0"),
+                                   facecolor=VNODECOL.get(n, "#b0b0b0"),
                                    edgecolor="none", zorder=3))
-    # labels: top-to-bottom per column, nudged apart
-    for ci in sorted(cols):
-        last = None
-        for n in sorted(cols[ci], key=lambda k: -pos[k][1]):
-            yc = pos[n][1] - pos[n][2] / 2.0
-            if last is not None and last - yc < 0.030:
-                yc = last - 0.030
-            last = yc
-            v = totals[n]
-            r = ""
-            inc = [f for f in flows if f[1] == n]
-            if inc:
-                par = inc[0][0]
-                r = f", R {100.0 * v / totals[par]:.2f}%"
-            txt = f"{VAL_NAME.get(n, n)} ({v} #{r}, A {100.0 * v / n_gen:.2f}%)"
-            if n in detail:
-                txt += f"  [det {detail[n][0]}]"
-            if n in sources and n != "gen":
-                ax.text(pos[n][0] + xw / 2.0, yc, txt, ha="center", va="center",
-                        fontsize=6.6, zorder=6, fontdict=mono, color="#111111",
-                        bbox=dict(boxstyle="square,pad=0.22", fc="white",
-                                  ec="#999999", lw=0.5, alpha=0.93))
-            else:
-                ax.text(pos[n][0] + xw + 0.015, yc, txt, ha="left", va="center",
-                        fontsize=6.6, zorder=6, fontdict=mono, color="#111111")
 
-    maxcol = max(COLUMN.values())
-    ax.set_xlim(-0.03, maxcol + xw + 1.5)
-    ax.set_ylim(-0.06, 1.08)
+    def label(n):
+        v = totals[n]
+        r = f"R {100.0 * v / totals[parent[n]]:.2f}%, " if n in parent else ""
+        t = f"{VNAME.get(n, n)} ({v} #, {r}A {100.0 * v / n_gen:.2f}%)"
+        if n in detail:
+            t += f"  [det {detail[n][0]}]"
+        return t
+
+    # process-node labels in boxes; terminal labels to the right, de-collided
+    for n in ("gen", "w350", "w430"):
+        ax.text(pos[n][0] + xw / 2.0, pos[n][1] - pos[n][2] / 2.0, label(n),
+                ha="center", va="center", fontsize=7.4, zorder=6, fontdict=mono,
+                color="#111111",
+                bbox=dict(boxstyle="square,pad=0.25", fc="white",
+                          ec="#999999", lw=0.5, alpha=0.93))
+    last = None
+    for n in term:
+        yc = pos[n][1] - pos[n][2] / 2.0
+        if last is not None and last - yc < 0.052:
+            yc = last - 0.052
+        last = yc
+        ax.plot([VCOL[n] + xw, VCOL[n] + xw + 0.04],
+                [pos[n][1] - pos[n][2] / 2.0, yc], color="#777777", lw=0.6)
+        ax.text(VCOL[n] + xw + 0.05, yc, label(n), ha="left", va="center",
+                fontsize=7.4, zorder=6, fontdict=mono, color="#111111")
+
+    ax.set_xlim(-0.03, 3 + xw + 1.65)
+    ax.set_ylim(-0.04, 1.10)
     ax.axis("off")
-    ax.set_title(f"{config}, PCE={pce:.3f}%", fontsize=11,
+    ax.set_title(f"{config}, PCE={pce:.3f}%", fontsize=12,
                  fontdict=mono, loc="center", pad=16)
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight")
@@ -432,7 +483,7 @@ def main():
         print(f"  {s:>6s} -> {d:<8s} {v:8,d}  A={100.0*v/n_gen:6.2f}%   {lab}")
     print(f"PCE = {pce:.3f} %")
     if args.style == "valencia":
-        render_valencia(flows, detail, n_gen, args.o, pce,
+        render_valencia(c, n_gen, det430, det350, args.o, pce,
                         "APEX side sipms (27+27) with detached substrate, bare PMMA faces")
     else:
         render(flows, detail, n_gen, args.o, title)
