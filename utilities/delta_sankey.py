@@ -383,43 +383,56 @@ def build_flows_valencia(c, n_gen, det_430, det_350):
 
 
 def render_valencia(c, n_gen, det430, det350, out, pce, config):
-    """Render in the Valencia-MC style: all terminals on the far right."""
+    """Valencia-MC style: grey ribbons, coloured bars, every terminal on
+    the far right with its label beside the bar.  Node heights are
+    proportional with a minimum size (plotly behaviour) so small
+    populations stay visible."""
     flows, detail = build_flows_valencia(c, n_gen, det430, det350)
     totals = Counter()
     for s_, d, v in flows:
         totals[d] += v
     totals["gen"] = n_gen
-    parent = {d: s_ for s_, d, v in flows if d not in ("w350", "w430")}
-    parent["w350"] = "gen"; parent["w430"] = "w350"
+    parent = {d: s_ for s_, d, v in flows}
 
-    scale = 1.0 / n_gen
+    K = 0.66          # global vertical scale
+    MINH = 0.026      # minimum drawn node height
+    GAP = 0.018
+    scale = K / n_gen
+
+    def nh(n):        # drawn height
+        return max(totals[n] * scale, MINH)
+
     pos = {}
-    # process columns, centred
-    for n, yc in (("gen", 0.52), ("w350", 0.60), ("w430", 0.80)):
-        h = totals[n] * scale
-        pos[n] = [VCOL[n], yc + h / 2.0, h, yc + h / 2.0]
-    # terminal column: fixed order, packed top to bottom
-    gap = 0.018
+    # process columns (proportional; they are large)
+    for n, ytop in (("gen", 0.86), ("w350", 0.78), ("w430", 0.93)):
+        pos[n] = [VCOL[n], ytop, totals[n] * scale]
+    # far-right terminals: fixed order, packed
     term = [n for n in VORDER if totals.get(n, 0) > 0]
-    tot_h = sum(totals[n] * scale for n in term) + gap * (len(term) - 1)
+    tot_h = sum(nh(n) for n in term) + GAP * (len(term) - 1)
     y = 0.5 + tot_h / 2.0
     for n in term:
-        h = totals[n] * scale
-        pos[n] = [VCOL[n], y, h, y]
-        y -= h + gap
+        pos[n] = [VCOL[n], y, nh(n)]
+        y -= nh(n) + GAP
 
-    fig, ax = plt.subplots(figsize=(19, 9.4))
+    fig, ax = plt.subplots(figsize=(19, 9.6))
     xw = 0.05
-    incoming = {n: pos[n][1] for n in pos}
+    # ribbon cursors: outgoing from top of source; incoming centred in node
+    out_cur = {n: pos[n][1] for n in pos}
+    in_cur = {}
+    for n in term:
+        in_cur[n] = pos[n][1] - (pos[n][2] - totals[n] * scale) / 2.0
+    for n in ("w350", "w430"):
+        in_cur[n] = pos[n][1]
+
     for s_, d, v in flows:
         h = v * scale
-        ribbon(ax, pos[s_][0] + xw, pos[s_][3], pos[d][0], incoming[d],
-               h, h, "#9a9a9a", alpha=0.38)
-        pos[s_][3] -= h
-        incoming[d] -= h
+        ribbon(ax, pos[s_][0] + xw, out_cur[s_], pos[d][0], in_cur[d],
+               h, h, "#a6a6a6", alpha=0.42)
+        out_cur[s_] -= h
+        in_cur[d] -= h
 
     mono = {"family": "DejaVu Sans Mono"}
-    for n, (ci, top, h, _) in pos.items():
+    for n, (ci, top, h) in pos.items():
         ax.add_patch(plt.Rectangle((ci, top - h), xw, h,
                                    facecolor=VNODECOL.get(n, "#b0b0b0"),
                                    edgecolor="none", zorder=3))
@@ -429,32 +442,27 @@ def render_valencia(c, n_gen, det430, det350, out, pce, config):
         r = f"R {100.0 * v / totals[parent[n]]:.2f}%, " if n in parent else ""
         t = f"{VNAME.get(n, n)} ({v} #, {r}A {100.0 * v / n_gen:.2f}%)"
         if n in detail:
-            t += f"  [det {detail[n][0]}]"
+            t += f" [det {detail[n][0]}]"
         return t
 
-    # process-node labels in boxes; terminal labels to the right, de-collided
     for n in ("gen", "w350", "w430"):
         ax.text(pos[n][0] + xw / 2.0, pos[n][1] - pos[n][2] / 2.0, label(n),
-                ha="center", va="center", fontsize=7.4, zorder=6, fontdict=mono,
+                ha="center", va="center", fontsize=8.2, zorder=6, fontdict=mono,
                 color="#111111",
-                bbox=dict(boxstyle="square,pad=0.25", fc="white",
-                          ec="#999999", lw=0.5, alpha=0.93))
-    last = None
+                bbox=dict(boxstyle="square,pad=0.3", fc="white",
+                          ec="#888888", lw=0.6, alpha=0.95))
     for n in term:
-        yc = pos[n][1] - pos[n][2] / 2.0
-        if last is not None and last - yc < 0.052:
-            yc = last - 0.052
-        last = yc
-        ax.plot([VCOL[n] + xw, VCOL[n] + xw + 0.04],
-                [pos[n][1] - pos[n][2] / 2.0, yc], color="#777777", lw=0.6)
-        ax.text(VCOL[n] + xw + 0.05, yc, label(n), ha="left", va="center",
-                fontsize=7.4, zorder=6, fontdict=mono, color="#111111")
+        ax.text(pos[n][0] - 0.02, pos[n][1] - pos[n][2] / 2.0, label(n),
+                ha="right", va="center", fontsize=8.2, zorder=6, fontdict=mono,
+                color="#111111",
+                bbox=dict(boxstyle="square,pad=0.18", fc="white",
+                          ec="none", alpha=0.85))
 
-    ax.set_xlim(-0.03, 3 + xw + 1.65)
-    ax.set_ylim(-0.04, 1.10)
+    ax.set_xlim(-0.03, 3 + xw + 0.06)
+    ax.set_ylim(-0.02, 1.06)
     ax.axis("off")
-    ax.set_title(f"{config}, PCE={pce:.3f}%", fontsize=12,
-                 fontdict=mono, loc="center", pad=16)
+    ax.set_title(f"{config}, PCE={pce:.3f}%", fontsize=13,
+                 fontdict=mono, loc="center", pad=18)
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight")
     print(f"wrote {out}")
@@ -484,7 +492,7 @@ def main():
     print(f"PCE = {pce:.3f} %")
     if args.style == "valencia":
         render_valencia(c, n_gen, det430, det350, args.o, pce,
-                        "APEX side sipms (27+27) with detached substrate, bare PMMA faces")
+                        "APEX side sipms (27+27) with detached substrate with pTP, no backplane foil")
     else:
         render(flows, detail, n_gen, args.o, title)
 

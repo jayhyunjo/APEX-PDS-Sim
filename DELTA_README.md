@@ -70,11 +70,20 @@ Tracking output is large — use ≤ a few thousand photons.
 
 | Run | VUV entry | SiPM PDE model | PCE |
 |---|---|---|---|
-| `delta.mac` | full Fresnel, n_LAr = 1.24 | flat 0.63 (≥400 nm only) | **3.12 ± 0.04 %** |
-| `delta_dsim.mac` | forced absorption | flat 0.63 (≥400 nm only) | **3.69 ± 0.04 %** |
-| `delta_nuv.mac` | full Fresnel, n_LAr = 1.24 | Broadcom curve (NUV-sensitive) | **4.39 ± 0.05 %** |
-| `delta_nuv_sellmeier.mac` | full Fresnel, n_LAr(128) ≈ 1.37 | Broadcom curve | **4.53 ± 0.05 %** |
-| `delta_dsim_nuv.mac` | forced absorption | Broadcom curve | 5.25 ± 0.05 % (hybrid — double-counts both conventions) |
+| `delta.mac` | full Fresnel, n_LAr = 1.24 | flat 0.63 (≥400 nm only) | **3.14 ± 0.04 %** |
+| `delta_dsim.mac` | forced absorption | flat 0.63 (≥400 nm only) | **3.78 ± 0.04 %** |
+| `delta_nuv.mac` | full Fresnel, n_LAr = 1.24 | Broadcom curve (NUV-sensitive) | **4.35 ± 0.05 %** |
+| `delta_nuv_sellmeier.mac` | full Fresnel, n_LAr(128) ≈ 1.37 | Broadcom curve | **4.60 ± 0.05 %** |
+| `delta_dsim_nuv.mac` | forced absorption | Broadcom curve | 5.36 ± 0.05 % (hybrid — double-counts both conventions) |
+
+All rows use the calibrated SiPM film: the EFFICIENCY input (0.6371 flat /
+×1.0113 on the curve) compensates the measured 0.9889 film-absorption
+factor, so the **effective PDE at normal incidence is the 0.630 spec**
+(measured 0.626 ± 0.002 on 100k photons). Earlier numbers in the git
+history used the uncalibrated film (effective 0.621, −1.6 %).
+NOTE: `install/bin/ptp.sh` points `PTPDATA` at `install/share/ptp`, so
+ratdb edits need `cmake --install build` to take effect (or export
+`PTPDATA=$PWD` instead, as in the Running section).
 | DELTA-sim (FLC Python MC, slide 9) | forced absorption | flat 0.63 at 430 nm | 4.33 % |
 | Valencia Geant4 MC (slide 9) | Fresnel, Sellmeier n_LAr (91.7 % WLSed) | datasheet curve | 4.38 % |
 
@@ -84,12 +93,12 @@ The detected light splits into two channels, and the two reference MCs
 weight them differently:
 
 - **430 nm chain** (VUV → pTP → PMMA/BBT → TIR → SiPM): our full-Fresnel
-  result is 3.14 % of generated.  DELTA-sim gets 4.33 % from this channel
+  result is 3.15 % of generated.  DELTA-sim gets 4.33 % from this channel
   *alone* because it (i) force-absorbs 100 % of the VUV where Fresnel
-  removes ~18 % for an isotropic hemisphere, (ii) books no 350 nm
-  passthrough of the plate (×1/0.89), and (iii) applies a flat 0.63 PDE
-  (×1/0.977).  Applying (ii)+(iii) to our forced-absorption run:
-  3.69 ÷ 0.89 ÷ 0.977 ≈ 4.25, within ~2 % of 4.33.
+  removes ~18 % for an isotropic hemisphere, and (ii) books no 350 nm
+  passthrough of the plate (×1/0.89).  With the calibrated PDE the
+  same-setup run gives 3.78 ± 0.04 %, and applying the single passthrough
+  correction: 3.78 ÷ 0.89 = 4.25 ± 0.05, within 2 % of 4.33.
 - **sub-400 nm channel**: the Broadcom AFBR-S4N44P044M is an NUV-MT
   device — datasheet PDE 48.7 % at 340 nm (packaged), 63 % peak at
   420 nm, sensitive down to 250 nm (Broadcom AFBR-S4N performance note,
@@ -98,8 +107,8 @@ weight them differently:
   fused-silica edge, so pTP light guided in the substrate/gap *is*
   detected by the real device.  With an approximate datasheet curve
   (0.46 at 350 nm — slightly conservative vs the quoted 0.50) this
-  channel adds **1.25 % of generated** in our geometry, and the
-  full-Fresnel total lands at **4.39 ± 0.05 %**, consistent with
+  channel adds **1.20 % of generated** in our geometry, and the
+  full-Fresnel total lands at **4.35 ± 0.05 %**, consistent with
   Valencia's 4.38 %.  DELTA-sim has no such channel in Reference DELTA
   (its FusSilica is "not instrumented"; PDE at 350 nm appears only in
   Advanced DELTA).  The channel scales linearly with the assumed
@@ -117,15 +126,34 @@ is a 350 nm line instead of the measured cryo [328, 434] nm spectrum
 window PDE); the package overhang position over the fused-silica edge is
 assumed centred on the PMMA; and our constant n_LAr = 1.24 absorbs 82 %
 of the VUV where Valencia's Sellmeier index absorbed 91.7 %.  The
-`_sellmeier` variant (n_LAr(128) ≈ 1.37) lands at 4.53 % — only +3 %,
+`_sellmeier` variant (n_LAr(128) ≈ 1.37) lands at 4.60 % — only +6 %,
 because the VUV entry reflection is grazing-angle dominated (R → 1 as
 θ → 90° for any index pair).  The Valencia-convention results therefore
-span 4.39–4.53 %, consistent with their 4.38 %; note the one un-modelled
+span 4.35–4.60 %, consistent with their 4.38 %; note the one un-modelled
 effect with a known sign — the real pTP spectrum's red tail (vs our
 350 nm line) *reduces* the 430 nm chain by roughly 10 % (~0.3 absolute) —
 pulls the Sellmeier end down toward 4.38 rather than away from it.
 The Valencia inputs are citable (see "Source inputs" below), so these
 can be tightened without waiting on FLC.
+
+
+### What can and cannot be claimed
+
+- **vs DELTA-sim — same setup does _not_ give the same PCE, and that is
+  the finding.** With their stated parameters we get 3.78 ± 0.04 % against
+  their 4.33 %.  The entire −13 % is one transport difference: with
+  λ_abs = 2.7 mm an ~11 % passthrough of the 5.5 mm plate must exist, and
+  DELTA-sim books none (its pie leaves no room for it — see the slice
+  arithmetic above).  The right statement is "the discrepancy is isolated
+  and understood", not "we agree"; it should be raised with FLC.
+- **vs Valencia — consistent, but exact input parity is not yet
+  possible.**  Same physics engine; with the closest public inputs the
+  result spans 4.35–4.60 % (VUV-index choice) with their 4.38 % inside
+  the band, and the un-modelled pTP red tail pulls the upper end down by
+  ~0.3.  Missing for parity: the MiB FB118/PMMA curves (not public),
+  Valencia's exact PDE digitization and SiPM placement.  The defensible
+  claim is *consistent at the ≤5 % level* — matching their own caveat
+  that the absolute PCE "may not be accurate".
 
 ### Budget reconciliation with the slide-9 pie (dsim variant)
 

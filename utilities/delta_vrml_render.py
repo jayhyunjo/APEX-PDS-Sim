@@ -20,6 +20,7 @@ Usage:
 """
 import argparse
 import re
+import sys
 
 import numpy as np
 import matplotlib
@@ -103,7 +104,7 @@ def clip_box(poly, lims):
     return poly
 
 
-def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True):
+def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True, flat=False):
     fig = plt.figure(figsize=(14, 9), facecolor="black")
     ax = fig.add_subplot(111, projection="3d", facecolor="black")
     ax.computed_zorder = False  # we sort faces ourselves (painter's algorithm)
@@ -125,6 +126,10 @@ def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True):
             cols.append((*col, alpha))
 
     # camera unit vector for matplotlib's (elev, azim) convention
+    if flat:
+        allf = [f[:, [1, 2, 0]] for f in allf]
+        lines = [(c, p[:, [1, 2, 0]]) for c, p in lines]
+
     if zoom:
         lims = [(-12.0, 10.0), (-235.0, -150.0), (-262.0, -180.0)]
         clipped, ccols = [], []
@@ -153,6 +158,10 @@ def render(shapes, lines, out, zoom=False, elev=16, azim=-55, tracks=True):
     if zoom:
         ax.set_xlim(-12, 10); ax.set_ylim(-235, -150); ax.set_zlim(-262, -180)
         ax.set_box_aspect((22, 85, 82))
+    elif flat:
+        ax.set_xlim(-250, 250); ax.set_ylim(-270, 270); ax.set_zlim(-28, 40)
+        ax.set_box_aspect((1.0, 1.08, 0.14))
+        elev, azim = 32, -118
     else:
         ax.set_xlim(-180, 180); ax.set_ylim(-260, 260); ax.set_zlim(-280, 280)
         ax.set_box_aspect((0.35, 1.0, 1.08))
@@ -208,18 +217,87 @@ def families_from_root(fname, n_show=4, seed=5):
     return lines
 
 
+def section(shapes, out):
+    """2-D cross-section at y = 0, built from the Geant4 geometry export.
+
+    Vertical axis: x (stack direction, LAr-bulk side up); horizontal: z,
+    zoomed to the instrumented edge so every layer and the SiPM package
+    are distinguishable at TRUE scale (the 2 um pTP film is marked -- it
+    is genuinely invisible at any honest scale)."""
+    import matplotlib.patches as mp
+    fig, ax = plt.subplots(figsize=(13.5, 8))
+    names = {"substrate": ("#aeb8d4", "fused silica  2.0 mm  (n 1.46)"),
+             "WLS": ("#8fa0dc", "PMMA + BBT plate  5.5 mm  (n 1.49)"),
+             "PTPCoating": ("#e3b505", None),
+             "sipm_array_pmtenv": ("#17807a", "SiPM package  8.26 x 4 mm"),
+             "vik_zp": ("#9a9a9a", "Vikuiti strip"),
+             "vik_zm": ("#9a9a9a", None)}
+    drawn = set()
+    for name, col, tra, faces in shapes:
+        fam = next((k for k in names if name.startswith(k)), None)
+        if fam is None or name.startswith("sipm_array_vacuum"):
+            continue
+        pts = np.vstack(faces)
+        if pts[:, 1].min() > 0 or pts[:, 1].max() < 0:
+            continue  # not crossed by the y = 0 plane
+        x0, x1 = pts[:, 0].min(), pts[:, 0].max()
+        z0, z1 = pts[:, 2].min(), pts[:, 2].max()
+        c, lab = names[fam]
+        ax.add_patch(mp.Rectangle((z0, x0), z1 - z0, x1 - x0, facecolor=c,
+                                  edgecolor="#333333", lw=0.8,
+                                  alpha=0.9 if fam != "WLS" else 0.75))
+        drawn.add(fam)
+
+    # annotations (true coordinates)
+    A = dict(fontsize=12.5, color="#222222")
+    ax.annotate("LAr bulk  (n 1.24) — 128 nm photons from above", (233, -7.2), **A)
+    ax.annotate("generation plane (0.1 mm above pTP)", (233, -6.25),
+                fontsize=11, color="#555555")
+    ax.plot([230, 256], [-5.8505, -5.8505], ls="--", lw=1.2, color="#777777")
+    ax.annotate("pTP film  2 µm  (n 1.65) — on the outer substrate face,\ntoo thin to draw at true scale",
+                (233, -4.6), fontsize=11.5, color="#8a6d03")
+    ax.annotate("", xy=(232.3, -5.75), xytext=(233.0, -4.75),
+                arrowprops=dict(arrowstyle="->", color="#8a6d03", lw=1.4))
+    ax.annotate("fused silica  2.0 mm  (n 1.46)", (233, -4.0), **A)
+    ax.annotate("LAr gap  1.0 mm", (233, -3.1), **A)
+    ax.annotate("PMMA + BBT  5.5 mm  (n 1.49) — TIR waveguide", (233, 0.4), **A)
+    ax.annotate("LAr  (bare back face, no reflector)", (233, 4.6), **A)
+    ax.annotate("SiPM package\n8.26 × 4 mm\n(overhangs the\n5.5 mm edge)",
+                (251.9, -1.4), fontsize=11.5, color="#0d5c57")
+    ax.plot([247.5, 247.5], [-8, 6], ls=":", lw=1.0, color="#999999")
+    ax.annotate("plate edge  z = 247.5 mm", (247.6, 5.4), fontsize=10, color="#777777")
+
+    ax.set_xlim(230, 256)
+    ax.set_ylim(6, -8)          # LAr-bulk side on top
+    ax.set_aspect("equal")
+    ax.set_xlabel("z  [mm]   (toward the instrumented edge)", fontsize=12)
+    ax.set_ylabel("x  [mm]   (stack direction)", fontsize=12)
+    ax.set_title("Reference DELTA — cross-section at y = 0, true scale\n"
+                 "(geometry as exported by Geant4)", fontsize=14)
+    ax.set_facecolor("#f6f9ff")
+    fig.tight_layout()
+    fig.savefig(out, dpi=170, bbox_inches="tight")
+    print(f"wrote {out}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("wrl")
     ap.add_argument("-o", default="delta_sim_view.png")
     ap.add_argument("--zoom", action="store_true")
+    ap.add_argument("--section", action="store_true")
+    ap.add_argument("--flat", action="store_true", help="plate horizontal, Valencia slide-3 orientation")
     ap.add_argument("--no-tracks", action="store_true")
     ap.add_argument("--root", default=None, help="tracked .root file: draw stored simulation tracks")
     ap.add_argument("-n", type=int, default=4, help="detected families to draw")
     a = ap.parse_args()
     s, l = parse(a.wrl)
+    if a.section:
+        section(s, a.o)
+        sys.exit(0)
     if a.root:
         l = families_from_root(a.root, a.n)
     elif all(len(p) < 2 for _, p in l):
         l = []  # RAT writes single-point polylines for optical photons
-    render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks)
+    render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks, flat=a.flat)
+
