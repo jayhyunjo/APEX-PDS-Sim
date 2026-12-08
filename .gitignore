@@ -16,3 +16,5 @@ reference slides/
 
 # keep the reference Sankey figure (regenerable via utilities/delta_sankey.py)
 !delta_sankey.png
+!delta_geometry.png
+!delta_tracks.png
