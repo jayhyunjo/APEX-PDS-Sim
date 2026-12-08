@@ -1,4 +1,4 @@
-# PTPSim — DUNE FD3 Light Trapper (X-Arapuca-like) Simulation
+# APEX-PDS-Sim — DUNE FD3 Light Trapper (X-Arapuca-like) Simulation
 
 A Geant4 / [ratpac-two](https://github.com/rat-pac/ratpac-two) optical
 simulation of a PTP-coated light trapper (X-Arapuca-like) for the DUNE FD3
@@ -10,18 +10,18 @@ detector.
 
 This project is **small** — it is just the `ptp` executable plus geometry and
 material files. All of the heavy physics machinery lives in three external
-packages that you must install *before* you can build PTPSim:
+packages that you must install *before* you can build APEX-PDS-Sim:
 
 ```
         ROOT  ─┐
-               ├─►  ratpac-two  ─►  PTPSim  (this repo)
+               ├─►  ratpac-two  ─►  APEX-PDS-Sim  (this repo)
      Geant4  ─┘
 ```
 
 - **ROOT** — CERN data-analysis framework (histograms, the `.root` files).
 - **Geant4** — the particle/optical-photon transport engine.
 - **ratpac-two** — a simulation framework built on top of ROOT + Geant4.
-  PTPSim is an "experiment" that plugs into it.
+  APEX-PDS-Sim is an "experiment" that plugs into it.
 
 None of these are stored in this git repository, and you should **never**
 commit them here — they are hundreds of MB to GB in size and are installed
@@ -32,7 +32,7 @@ So the work is done in two stages:
 
 1. **Install the dependencies** (ROOT + Geant4 + ratpac-two). This is the
    slow, one-time part — budget **1–3 hours** of mostly-unattended compiling.
-2. **Build PTPSim** (this repo). This takes **under a minute**.
+2. **Build APEX-PDS-Sim** (this repo). This takes **under a minute**.
 
 > **Shortcut for the impatient:** ratpac-two publishes a ready-made container
 > image with every dependency already built. If you have Docker or
@@ -57,7 +57,7 @@ sudo apt install -y \
     libexpat1-dev libxerces-c-dev
 ```
 
-(`qtbase5-dev` matters: PTPSim's CMake asks Geant4 for its **Qt** component so
+(`qtbase5-dev` matters: APEX-PDS-Sim's CMake asks Geant4 for its **Qt** component so
 the visualizer works. If you build Geant4 yourself, enable Qt support.)
 
 On macOS use Homebrew (`brew install cmake qt xerces-c`) and Xcode command-line
@@ -117,7 +117,7 @@ apptainer pull ratpac2.sif docker://ratpac/ratpac-two:main
 apptainer run ratpac2.sif        # drops you into a shell with everything set up
 ```
 
-Then clone PTPSim inside the container and jump to [Stage 2](#stage-2--build-ptpsim).
+Then clone APEX-PDS-Sim inside the container and jump to [Stage 2](#stage-2--build-apex-pds-sim).
 
 ### Option C — Manual install
 
@@ -129,14 +129,14 @@ yourself, build ratpac-two per its
 
 ---
 
-## Stage 2 — Build PTPSim
+## Stage 2 — Build APEX-PDS-Sim
 
 Once the dependencies are installed **and their environment is sourced in your
 current terminal**, building this repo is one command:
 
 ```bash
-git clone https://github.com/jayhyunjo/PTPSim.git
-cd PTPSim
+git clone https://github.com/jayhyunjo/APEX-PDS-Sim.git
+cd APEX-PDS-Sim
 make
 ```
 
@@ -182,7 +182,7 @@ should not be committed.
 > **Tip:** put both `source` lines in a shell function or alias so you don't
 > retype them, e.g. in your `~/.bashrc`:
 > ```bash
-> alias ptpsim='source ~/ratpac-setup/env.sh && source ~/PTPSim/install/bin/ptp.sh'
+> alias apexpds='source ~/ratpac-setup/env.sh && source ~/APEX-PDS-Sim/install/bin/ptp.sh'
 > ```
 > (adjust the two paths to match where you installed things).
 
@@ -236,4 +236,4 @@ but the above set is known-good.
 
 If you're stuck, the ratpac-two [docs](https://ratpac.readthedocs.io) and its
 [README](https://github.com/rat-pac/ratpac-two) cover the dependency side; open
-an issue on this repo for PTPSim-specific problems.
+an issue on this repo for APEX-PDS-Sim-specific problems.

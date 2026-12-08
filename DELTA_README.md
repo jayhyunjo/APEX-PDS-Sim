@@ -1,8 +1,8 @@
-# Reference-DELTA reproduction in PTPSim
+# Reference-DELTA reproduction in APEX-PDS-Sim
 
 Goal: reproduce the **"Reference DELTA"** photon-collection efficiency of the
 FLC simulation campaign (`reference_slides/FLC-slides-DELTA-Simu_Advanced-Delta-1.pdf`,
-slides 2–9) with our ratpac-two / Geant4 based PTPSim instead of the
+slides 2–9) with our ratpac-two / Geant4 based APEX-PDS-Sim instead of the
 FLC Python MC ("DELTA-sim") or the Valencia Geant4 MC.
 
 Targets: **PCE = 4.33 %** (DELTA-sim, 200k photons, seed 42) and
@@ -107,7 +107,7 @@ weight them differently:
 
 So DELTA-sim (4.33) and Valencia (4.38) agree **by compensation**:
 DELTA-sim's idealised 430 nm chain ≈ Valencia's honest 430 nm chain
-plus the real device's NUV channel.  PTPSim reproduces either reference
+plus the real device's NUV channel.  APEX-PDS-Sim reproduces either reference
 once its respective convention is adopted.
 
 Model uncertainty on the Valencia-convention number (±10–15 %): our
@@ -136,11 +136,11 @@ first-principles cone arithmetic (isotropic emission in the pTP film,
 θc(pTP/LAr) = 48.7°, θc(pTP/FusSi) = 62.2°, λ_sc rescattering of the
 46.6 % film-trapped population):
 
-All PTPSim numbers below are *measured* from a tracking-enabled run
+All APEX-PDS-Sim numbers below are *measured* from a tracking-enabled run
 (4k photons; escape directions classified by the face of the stack
 bounding box each track crossed on its way out):
 
-| Quantity (% of generated) | analytic | PTPSim | DELTA-sim pie |
+| Quantity (% of generated) | analytic | APEX-PDS-Sim | DELTA-sim pie |
 |---|---|---|---|
 | VUV absorbed in pTP, PLQY fail | 18.0 | 18.4 | 17.97 |
 | 350 nm re-emitted | 82.0 | 81.6 | 82.03 |
@@ -154,7 +154,7 @@ bounding box each track crossed on its way out):
 facing the fused-silica edge (terminal in both sims, booked differently).
 ² 1.8 % exits behind the plate directly + 0.8 % after further bounces.
 
-The *one* divergent flow: of the 350 nm photons entering the PMMA, PTPSim
+The *one* divergent flow: of the 350 nm photons entering the PMMA, APEX-PDS-Sim
 absorbs 89 % (exactly what λ_abs = 2.7 mm gives in a 5.5 mm plate; the
 remainder passes through and exits the bare back face), while the pie is
 only consistent with **100 %** absorption — note
@@ -166,7 +166,7 @@ idealisations to our measured number arithmetically,
     3.69 % ÷ 0.89 (no passthrough) ÷ 0.977 (flat PDE 0.63) ≈ 4.25 %,
 
 within ~2 % of the 4.33 % target — i.e. the full difference between
-PTPSim and DELTA-sim is understood and accounted for.
+APEX-PDS-Sim and DELTA-sim is understood and accounted for.
 
 ## Modelling choices & known differences vs DELTA-sim
 
