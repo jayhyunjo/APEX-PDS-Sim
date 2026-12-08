@@ -213,7 +213,7 @@ this code was developed and tested against:
 
 | Package                                              | Version                     |
 |------------------------------------------------------|-----------------------------|
-| ROOT                                                 | 6.38.04                     |
+| ROOT                                                 | 6.30.04 (at `/usr/local`)   |
 | Geant4                                               | 11.2.1 (built with Qt)      |
 | [ratpac-two](https://github.com/rat-pac/ratpac-two)  | 2.3.0 (commit `27966eb`)    |
 | CMake                                                | ≥ 3.22                      |
@@ -232,6 +232,9 @@ but the above set is known-good.
 | `ptp: command not found` | You didn't `source install/bin/ptp.sh` (Stage 3), or `make` didn't finish. |
 | Visualizer window doesn't open / OpenGL errors over SSH | You need X-forwarding (`ssh -X`) or a local display; the Qt/OpenGL visualizer needs a graphical session. Batch runs (`ptp ptp.mac`) don't. |
 | `error while loading shared libraries: libRAT...` | The ratpac environment isn't sourced, or `LD_LIBRARY_PATH` was reset. Re-source Stage 1 + Stage 3. |
+| `c++ ... is not able to compile a simple test program` / `libstdc++.so: undefined reference to dladdr@GLIBC` | A conda/miniforge compiler is shadowing the system one. This project must be built with the **system** toolchain (the same one ratpac-two used). Put the system paths first for the build only: `export PATH=/usr/local/bin:/usr/bin:/bin` before `make`. Analysis scripts that need `uproot` still use the miniforge Python — that's fine, it's only the *build* that must avoid conda. |
+| `undefined reference to TFormula::...` / `ROOT::Minuit2::...` when linking `ptp` | Same cause: a conda `ld`/ROOT is being mixed with the system ROOT that ratpac-two was built against (`/usr/local`, 6.30.04). Clean `build/` and reconfigure with miniforge off the `PATH`. |
+| `CMakeCache.txt directory ... is different than the directory ... where CMakeCache.txt was created` | You moved or renamed the project directory. Run `make clean && make`; the cache stores absolute paths. |
 | Build succeeds but you edited `ratdb/*.geo` and see no change | Geometry is read at run time from this repo's `ratdb/`. Make sure `install/bin/ptp.sh` is sourced so `PTPDATA` points here; you do **not** need to rebuild for `ratdb` edits. |
 
 If you're stuck, the ratpac-two [docs](https://ratpac.readthedocs.io) and its
