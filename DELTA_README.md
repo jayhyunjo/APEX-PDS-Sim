@@ -68,24 +68,48 @@ Tracking output is large — use ≤ a few thousand photons.
 
 ## Results (200k photons each, 4 seeds)
 
-| Run | VUV entry | SiPM PDE model | PCE |
-|---|---|---|---|
-| `delta.mac` | full Fresnel, n_LAr = 1.24 | flat 0.63 (≥400 nm only) | **3.14 ± 0.04 %** |
-| `delta_dsim.mac` | forced absorption | flat 0.63 (≥400 nm only) | **3.78 ± 0.04 %** |
-| `delta_nuv.mac` | full Fresnel, n_LAr = 1.24 | Broadcom curve (NUV-sensitive) | **4.35 ± 0.05 %** |
-| `delta_nuv_sellmeier.mac` | full Fresnel, n_LAr(128) ≈ 1.37 | Broadcom curve | **4.60 ± 0.05 %** |
-| `delta_dsim_nuv.mac` | forced absorption | Broadcom curve | 5.36 ± 0.05 % (hybrid — double-counts both conventions) |
+All rows use the SiPM calibrated so that the **detection probability per
+geometric arrival at a sensor is the 0.630 spec** — the quantity
+DELTA-sim and Valencia actually roll. See "SiPM calibration" below; this
+convention is worth ~6 % on every number, so it must be quoted with them.
 
-All rows use the calibrated SiPM film: the EFFICIENCY input (0.6371 flat /
-×1.0113 on the curve) compensates the measured 0.9889 film-absorption
-factor, so the **effective PDE at normal incidence is the 0.630 spec**
-(measured 0.626 ± 0.002 on 100k photons). Earlier numbers in the git
-history used the uncalibrated film (effective 0.621, −1.6 %).
-NOTE: `install/bin/ptp.sh` points `PTPDATA` at `install/share/ptp`, so
-ratdb edits need `cmake --install build` to take effect (or export
-`PTPDATA=$PWD` instead, as in the Running section).
-| DELTA-sim (FLC Python MC, slide 9) | forced absorption | flat 0.63 at 430 nm | 4.33 % |
-| Valencia Geant4 MC (slide 9) | Fresnel, Sellmeier n_LAr (91.7 % WLSed) | datasheet curve | 4.38 % |
+| configuration | PCE |
+|---|---|
+| full Fresnel, n_LAr = 1.24, flat 0.63 | 3.29 ± 0.04 % |
+| forced VUV absorption, flat 0.63 | 3.97 ± 0.05 % |
+| **forced VUV + no passthrough = DELTA-sim's own setup** | **4.25 ± 0.05 %** (FLC: 4.33) |
+| full Fresnel + Broadcom NUV curve | 4.53 ± 0.05 % |
+| **published Sellmeier n_LAr + NUV curve** | **4.75 ± 0.05 %** (Valencia: 4.38) |
+
+### Against DELTA-sim at its own setup — now consistent
+
+| | ours | FLC | Δ |
+|---|---|---|---|
+| geometric arrivals at a SiPM | 6.67 ± 0.21 % | 6.82 % | −2.2 % |
+| in-situ PDE per arrival | 0.637 | 0.635 | +0.3 % |
+| **PCE** | **4.25 ± 0.05 %** | **4.33 %** | **−1.9 %** |
+
+Both sub-quantities agree within ~1.5 σ. Transport and detection are
+separately consistent, so the earlier −13 % is fully accounted: ~70 % was
+their un-booked 350 nm passthrough and the rest was our SiPM calibration
+convention (below).
+
+### SiPM calibration — the subtlety that cost several iterations
+
+Our 8.26 mm package is a *physical volume*: **9.4 % of photons that
+geometrically hit a SiPM leave it again without ever reaching the
+photocathode**, which neither reference can do — for them every arrival
+is rolled, `DETECTED` or `MISSED`. Calibrating the film to 0.630 with a
+normal-incidence pencil beam therefore delivers only ~0.60 per geometric
+arrival once the angular droop (0.626 / 0.612 / 0.587 at 0 / 45 / 60°)
+and that 9.4 % escape are folded in.
+
+The EFFICIENCY input is therefore set to **0.6712** so the *in-situ*
+value matches the spec. Two cautions: a pencil-beam measurement of this
+film reads higher than 0.630 and is **not** the quantity to tune; and
+making the window absorbing to force termination is **wrong** — it gives
+4.03 (worse), because those photons are net recycled into later
+detections rather than lost.
 
 ### How both references are reproduced — and why they agree with each other
 

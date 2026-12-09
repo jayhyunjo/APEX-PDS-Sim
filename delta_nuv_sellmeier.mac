@@ -22,7 +22,7 @@
 
 # Broadcom-like PDE curve (approximate datasheet shape)
 /rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value1 [100.0,250.0,280.0,300.0,320.0,350.0,380.0,400.0,420.0,440.0,460.0,500.0,550.0,600.0,700.0,800.0,900.0]
-/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0000,0.0000,0.0506,0.1820,0.3337,0.4652,0.5764,0.6169,0.6371,0.6371,0.6169,0.5562,0.4551,0.3539,0.1820,0.0809,0.0000]
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0000,0.0000,0.0533,0.1918,0.3516,0.4901,0.6073,0.6499,0.6712,0.6712,0.6499,0.5860,0.4794,0.3729,0.1918,0.0852,0.0000]
 
 /rat/db/set OPTICS[LAr_delta] RINDEX_value1 [100.0,128.0,200.0,305.0,900.0]
 /rat/db/set OPTICS[LAr_delta] RINDEX_value2 [1.38,1.365,1.28,1.24,1.24]
