@@ -186,7 +186,7 @@ cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 | direct no-passthrough test | **done** — 4.17 ± 0.05 vs their 4.33 |
 | residual localized | **done** — see below; my earlier Fresnel guess was **wrong** |
 | oblique-incidence PDE after recalibration | **done** — 0.626 (0°), 0.612 (45°), 0.587 (60°) |
-| Vikuiti backplane cross-check | **inconclusive** — foil drives stuck tracks 2.0 → 19.1 % |
+| Vikuiti backplane cross-check | **valid, and it disagrees** — see below (the "artifact" was a misdiagnosis) |
 | SiPM-overhang sensitivity | **partial** — see below; the test confounds two effects |
 | FB118/PMMA measured curves | **blocked** — not public |
 | three questions for FLC/Valencia | **blocked** — unreachable |
@@ -194,11 +194,36 @@ cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 **Residual vs DELTA-sim, localized.** In the no-passthrough configuration we
 *produce* 3.4 % more 430 nm light than their pie implies (23.57 vs 22.79)
 but *deliver* 2.9 % less to the SiPMs (6.62 vs 6.82), i.e. our 430 nm
-transport is ~6 % less efficient. It decomposes as roughly: stuck-track
-artifact 1.4 % of the band, escape fraction 46.4 % vs their 44.1 %, and a
+transport is ~6 % less efficient. It decomposes as roughly: Vikuiti
+edge absorption 1.4 % of the band (real physics, not an artifact —
+see the correction below), escape fraction 46.4 % vs their 44.1 %, and a
 ~1 % PDE angular droop. **This refutes the sub-critical-Fresnel
 explanation given earlier** — Fresnel partial reflection would make us
 retain *more* light, not less.
+
+**Correction: the "stuck-track artifact" was a misdiagnosis.** Tracks whose
+last step is `Transportation` while still in `WLS` are *absorption at a
+Vikuiti surface* — Geant4's optical-boundary process is recorded under
+the `Transportation` label, and RAT's process map has no `OpBoundary`
+entry. Their final positions prove it: in the bare geometry 69 % end at
+|y| = 225.0 and 31 % at |z| = 247.5 (the edge reflectors); with the
+backplane added, 86 % end at x = +2.75 (the foil face). There is no
+artifact and no stuck track — Geant4 issues no such warning in either
+run. Two consequences: the 1.4 % term in the residual decomposition
+above is **real Vikuiti absorption, not an error of ours**, and the
+backplane cross-check below is **valid**.
+
+**Backplane cross-check — it runs, and it disagrees.** Adding the
+Vikuiti backplane costs us **12.9 %** of the final PCE (4.35 → 3.79 with
+matched optics). Total Vikuiti absorption of the 430 nm band rises from
+5.5 % (edges only) to 21.6 %, implying **~12 reflector hits per photon**.
+Valencia's implied cost is **38.8 %**, i.e. ~24 hits — a factor ~2 more
+bouncing than we get. *Caveat on their number*: 38.8 % assumes their
+4.38 % is their published 2.68 % configuration with only the foil
+removed, which is our inference, not their statement — their ladder also
+quotes 30 SiPMs per board against the 27+27 in the FLC box. So the
+disagreement is real in our sim; its interpretation depends on an
+assumption we cannot check.
 
 **The SiPM overhang is a large, unverified systematic.** Our 8.26 mm
 package overhangs the 5.5 mm plate edge, covering the 1 mm LAr gap and
