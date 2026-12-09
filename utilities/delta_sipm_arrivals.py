@@ -12,8 +12,15 @@ position of each photon, with no geometry change, so it is free of the
 coverage confound that spoils a "shrink the SiPM" test (ratpac's lappd
 solid is G4Box(width, width, thick) -- it cannot be made non-square).
 
-Needs a tracking-enabled file (/tracking/storeTrajectory 1 and
-/rat/procset include_tracking 1).
+Needs /tracking/storeTrajectory 1 in the macro.  With the ptk* summary
+branches present that is sufficient; only the slow full-trajectory
+fallback additionally needs /rat/procset include_tracking 1.
+
+Note this counts arrivals in ALL bands, which is the point here -- the
+sub-400 nm photons the overhang delivers are undetectable (the SiPM
+EFFICIENCY table is zero below 400 nm).  So the total printed below is
+roughly twice the "geometric arrivals" quoted in DELTA_README.md, which
+is the 430 nm band alone.
 
 Usage:  python3 utilities/delta_sipm_arrivals.py tracked.root [...]
 """

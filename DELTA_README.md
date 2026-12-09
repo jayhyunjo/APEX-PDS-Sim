@@ -89,6 +89,16 @@ convention is worth ~6 % on every number, so it must be quoted with them.
 | in-situ PDE per arrival | 0.637 | 0.635 | +0.3 % |
 | **PCE** | **4.25 ± 0.05 %** | **4.33 %** | **−1.9 %** |
 
+**"Arrivals" here means the 430 nm band only** — the detectable
+population, since the SiPM EFFICIENCY table is zero below 400 nm. Do not
+compare it against the number `delta_sipm_arrivals.py` prints, which
+counts *all* bands (≈ 12.9 % of generated) because the overhang study it
+serves is specifically about the undetectable sub-400 nm channel. Both
+are correct; they are different populations. Cross-check on a tracked
+no-passthrough run: 430 nm arrivals 7.35 %, detected/arrival 0.6304 —
+i.e. the in-situ calibration lands on its 0.630 target, and the 200k
+PCE of 4.212 % implies 4.212/0.6304 = 6.68 % arrivals.
+
 Both sub-quantities agree within ~1.5 σ. Transport and detection are
 separately consistent, so the earlier −13 % is fully accounted: ~70 % was
 their un-booked 350 nm passthrough and the rest was our SiPM calibration
