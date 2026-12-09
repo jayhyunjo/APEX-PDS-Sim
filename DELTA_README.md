@@ -187,7 +187,7 @@ cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 | residual localized | **done** — see below; my earlier Fresnel guess was **wrong** |
 | oblique-incidence PDE after recalibration | **done** — 0.626 (0°), 0.612 (45°), 0.587 (60°) |
 | Vikuiti backplane cross-check | **valid, and it disagrees** — see below (the "artifact" was a misdiagnosis) |
-| SiPM-overhang sensitivity | **partial** — see below; the test confounds two effects |
+| SiPM-overhang contribution | **measured** — 92 % of the sub-400 channel; drives 4.52 → 3.33 % if absent |
 | FB118/PMMA measured curves | **blocked** — not public |
 | three questions for FLC/Valencia | **blocked** — unreachable |
 
@@ -225,17 +225,31 @@ quotes 30 SiPMs per board against the 27+27 in the FLC box. So the
 disagreement is real in our sim; its interpretation depends on an
 assumption we cannot check.
 
-**The SiPM overhang is a large, unverified systematic.** Our 8.26 mm
-package overhangs the 5.5 mm plate edge, covering the 1 mm LAr gap and
-0.38 mm of the fused-silica edge; that overhang is what creates the
-sub-400 nm channel. Shrinking the package to 5.5 mm drops the total from
-4.52 to 2.58 %, but the `lappd` solid is `G4Box(width, width, thick)`, so
-this also cut the along-edge coverage — the test confounds two effects.
-Correcting for coverage (×0.666), the x-overhang alone is worth ~0.84 of
-the 1.29 % sub-400 channel. **If Valencia's SiPMs do not overhang the
-substrate, our comparable total would be ~3.7 %, i.e. below their
-4.38 %** rather than above it. Settling this needs either their exact
-SiPM placement or a non-square SiPM solid in our geometry.
+**The SiPM overhang, now measured.** The 8.26 mm package overhangs the
+5.5 mm plate edge, covering the 1 mm front LAr gap and 0.38 mm of the
+fused-silica edge. A "shrink the SiPM" test cannot isolate this —
+ratpac's `lappd` solid is `G4Box(width, width, thick)`, so shrinking also
+cuts along-edge coverage — so instead `utilities/delta_sipm_arrivals.py`
+reads the arrival position of every photon that reaches a sensor, with
+the geometry untouched:
+
+| arrivals | within the plate edge | on the overhang |
+|---|---|---|
+| 430 nm | **100.0 %** | 0.0 % |
+| sub-400 nm | 7.9 % | **92.1 %** |
+
+So the overhang contributes nothing to the 430 nm chain and is
+responsible for **92 %** of the sub-400 nm channel. Removing it (keeping
+coverage fixed) would give
+
+    3.232 (430 nm) + 0.079 × 1.288 (sub-400) = **3.33 %**
+
+against the 4.52 % we simulate. **Our agreement with Valencia's 4.38 %
+rests entirely on this one geometric assumption**: with the overhang we
+are 3 % above them, without it we are 24 % below. Nothing in the public
+material fixes whether their SiPMs overhang the substrate, and their own
+Sankey puts the equivalent 350 nm → SiPM branch below its 1 % display
+cut, which is more consistent with *no* overhang than with ours.
 
 ### Budget reconciliation with the slide-9 pie (dsim variant)
 
