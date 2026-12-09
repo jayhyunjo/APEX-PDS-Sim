@@ -96,9 +96,10 @@ weight them differently:
   result is 3.15 % of generated.  DELTA-sim gets 4.33 % from this channel
   *alone* because it (i) force-absorbs 100 % of the VUV where Fresnel
   removes ~18 % for an isotropic hemisphere, and (ii) books no 350 nm
-  passthrough of the plate (×1/0.89).  With the calibrated PDE the
-  same-setup run gives 3.78 ± 0.04 %, and applying the single passthrough
-  correction: 3.78 ÷ 0.89 = 4.25 ± 0.05, within 2 % of 4.33.
+  passthrough of the plate.  With the calibrated PDE the same-setup run
+  gives 3.78 ± 0.04 %; removing the passthrough directly in our sim gives
+  4.17 ± 0.05 % against their 4.33 % (see "What can and cannot be
+  claimed" below — the gap is mostly, not fully, accounted for).
 - **sub-400 nm channel**: the Broadcom AFBR-S4N44P044M is an NUV-MT
   device — datasheet PDE 48.7 % at 340 nm (packaged), 63 % peak at
   420 nm, sensitive down to 250 nm (Broadcom AFBR-S4N performance note,
@@ -139,13 +140,31 @@ can be tightened without waiting on FLC.
 
 ### What can and cannot be claimed
 
-- **vs DELTA-sim — same setup does _not_ give the same PCE, and that is
-  the finding.** With their stated parameters we get 3.78 ± 0.04 % against
-  their 4.33 %.  The entire −13 % is one transport difference: with
-  λ_abs = 2.7 mm an ~11 % passthrough of the 5.5 mm plate must exist, and
-  DELTA-sim books none (its pie leaves no room for it — see the slice
-  arithmetic above).  The right statement is "the discrepancy is isolated
-  and understood", not "we agree"; it should be raised with FLC.
+- **vs DELTA-sim — same setup does _not_ give the same PCE.** With their
+  stated parameters we get 3.78 ± 0.04 % against their 4.33 % (−13 %).
+  Walking the chain (% of generated) shows where it does and does not
+  agree:
+
+  | step | ours | DELTA-sim |
+  |---|---|---|
+  | 350 nm entering the plate | 25.1 | 25.32 |
+  | of which absorbed by BBT | 22.55 | 25.32 |
+  | → absorbed fraction | **0.898** | **1.000** |
+  | 430 nm produced (×0.90 PLQY) | 20.27 | 22.79 |
+  | 430 nm reaching a SiPM | 6.00 | 6.82 |
+  | → 430 transport efficiency | 0.296 | 0.299 |
+
+  Entry flux and waveguide transport agree; the sole structural
+  difference is that λ_abs = 2.7 mm in a 5.5 mm plate leaves an ~10 %
+  passthrough, which DELTA-sim's budget does not book.  **Direct test**
+  (`job_nopass.mac`: same dsim setup, λ_abs shortened so nothing survives
+  the plate) gives **4.17 ± 0.05 %** — so the passthrough accounts for
+  **~70 %** of the gap, not all of it.  A **residual −3.6 % relative
+  remains unexplained**, most plausibly our sub-critical Fresnel losses,
+  which their Snell+TIR-only transport does not have.  The honest
+  statement is "mostly explained, with a few-percent residual", not "we
+  agree"; both the passthrough and the residual are worth raising with
+  FLC.
 - **vs Valencia — consistent, but exact input parity is not yet
   possible.**  Same physics engine; with the closest public inputs the
   result spans 4.35–4.60 % (VUV-index choice) with their 4.38 % inside

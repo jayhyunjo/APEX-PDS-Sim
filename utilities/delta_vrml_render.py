@@ -233,7 +233,7 @@ def events_from_root(fname, n_events=2, seed=3):
     return lines, points
 
 
-def families_from_root(fname, n_show=4, seed=5):
+def families_from_root(fname, n_show=4, seed=5, mono=False):
     """Detected-photon families (true step points) from a tracked file."""
     import uproot
     f = uproot.open(fname)
@@ -244,7 +244,10 @@ def families_from_root(fname, n_show=4, seed=5):
                             "trackVolume", "ptkID", "ptkParentID",
                             "ptkWavelength0"], library="ak")
     sipm_codes = {k for k, v in vmap.items() if v.startswith("sipm_array")}
-    cols = {128: (0.25, 0.47, 0.95), 350: (0.95, 0.55, 0.10), 430: (0.15, 0.80, 0.42)}
+    # mono: Valencia slide-3 style -- every track the same green
+    GREEN = (0.22, 0.85, 0.44)
+    cols = ({128: GREEN, 350: GREEN, 430: GREEN} if mono else
+            {128: (0.25, 0.47, 0.95), 350: (0.95, 0.55, 0.10), 430: (0.15, 0.80, 0.42)})
     fams = []
     for iev in range(len(a["ptkID"])):
         ids = np.asarray(a["ptkID"][iev])
@@ -273,7 +276,7 @@ def families_from_root(fname, n_show=4, seed=5):
             pts = np.stack([np.asarray(a["trackPosX"][iev][ti]),
                             np.asarray(a["trackPosY"][iev][ti]),
                             np.asarray(a["trackPosZ"][iev][ti])], axis=1)
-            lines.append((cols[band], pts))
+            lines.append((cols[band], clip_track(pts)))
     print(f"{len(fams)} detected families from {fname}")
     return lines
 
@@ -352,6 +355,8 @@ if __name__ == "__main__":
     ap.add_argument("--root", default=None, help="tracked .root file: draw stored simulation tracks")
     ap.add_argument("-n", type=int, default=4, help="detected families to draw")
     ap.add_argument("--events", type=int, default=0, help="draw ALL tracks of this many complete events (incl. generated VUV)")
+    ap.add_argument("--mono", action="store_true", help="single-colour tracks, Valencia slide-3 style")
+    ap.add_argument("--seed", type=int, default=5, help="family selection seed")
     a = ap.parse_args()
     s, l = parse(a.wrl)
     if a.section:
@@ -361,7 +366,7 @@ if __name__ == "__main__":
     if a.root and a.events:
         l, pts = events_from_root(a.root, a.events)
     elif a.root:
-        l = families_from_root(a.root, a.n)
+        l = families_from_root(a.root, a.n, seed=a.seed, mono=a.mono)
     elif all(len(p) < 2 for _, p in l):
         l = []  # RAT writes single-point polylines for optical photons
     render(s, l, a.o, zoom=a.zoom, tracks=not a.no_tracks, flat=a.flat, points=pts)
