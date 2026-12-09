@@ -127,6 +127,79 @@ def extract(fnames, n_per_event):
     return tot, n_gen, d430, d350
 
 
+
+# ----------------------------------------------------------------------
+# Fast path: read the compact per-track summary (ptk* branches) instead of
+# full trajectories.  A 200k-photon run costs ~6 MB this way against
+# ~1.4 GB with include_tracking, and the lineage is exact rather than
+# inferred from wavelength.  Requires /tracking/storeTrajectory 1 but NOT
+# /rat/procset include_tracking 1.
+# ----------------------------------------------------------------------
+XL, XH, YH, ZH = -5.76, 2.76, 225.05, 247.55
+PLATE_HALF_X = 2.75
+
+
+def has_summary(fname):
+    return "ptkParentID" in uproot.open(fname)["output"].keys()
+
+
+def extract_summary(fnames, n_per_event):
+    """Same Counter contract as extract(), built from the ptk* summary."""
+    tot = Counter()
+    n_gen = 0
+    d430 = d350 = 0
+    for fn in fnames:
+        f = uproot.open(fn)
+        meta = f["meta"].arrays(library="ak")[0]
+        pmap = dict(zip(np.asarray(meta["processCodeMap.second"]).tolist(),
+                        list(meta["processCodeMap.first"])))
+        vmap = dict(zip(np.asarray(meta["volumeCodeMap.second"]).tolist(),
+                        list(meta["volumeCodeMap.first"])))
+        a = f["output"].arrays(
+            ["ptkWavelength0", "ptkLastProcess", "ptkLastVolume",
+             "ptkLastX", "ptkLastY", "ptkLastZ",
+             "mcpecount", "mcPEWavelength"], library="ak")
+        n_gen += len(a["mcpecount"]) * n_per_event
+        if len(a["mcPEWavelength"]):
+            w = np.concatenate([np.asarray(x) for x in a["mcPEWavelength"]]) * 1e6
+            d430 += int(np.sum(w >= 400.0))
+            d350 += int(np.sum(w < 400.0))
+        for iev in range(len(a["ptkWavelength0"])):
+            wl = np.asarray(a["ptkWavelength0"][iev])
+            if not len(wl):
+                continue
+            lp = np.asarray(a["ptkLastProcess"][iev])
+            lv = np.asarray(a["ptkLastVolume"][iev])
+            xs = np.asarray(a["ptkLastX"][iev])
+            ys = np.asarray(a["ptkLastY"][iev])
+            zs = np.asarray(a["ptkLastZ"][iev])
+            for i in range(len(wl)):
+                band = 128 if wl[i] < 200 else (350 if wl[i] < 400 else 430)
+                tot[f"n{band}"] += 1
+                proc, vol = pmap[int(lp[i])], vmap[int(lv[i])]
+                if vol.startswith("sipm_array"):
+                    fate = "sipm"
+                elif vol.startswith("vik_"):
+                    fate = "vikuiti"
+                elif vol == "world":
+                    # which face of the stack box did it leave through?
+                    dx = min(abs(xs[i] - XL), abs(xs[i] - XH))
+                    dy = abs(abs(ys[i]) - YH)
+                    dz = abs(abs(zs[i]) - ZH)
+                    if dx <= dy and dx <= dz:
+                        fate = "backward" if xs[i] < 0 else "behind"
+                    else:
+                        fate = "lateral"
+                elif vol == "WLS" and proc == "Attenuation":
+                    fate = "abs_wls"
+                elif vol == "PTPCoating" and proc == "Attenuation":
+                    fate = "abs_ptp"
+                else:
+                    fate = "other"
+                tot[f"{band}_{fate}"] += 1
+    return tot, n_gen, d430, d350
+
+
 def build_flows(c, n_gen, det_430, det_350):
     """Return (nodes, flows). Flow = (src, dst, value, label)."""
     n350, n430 = c["n350"], c["n430"]
@@ -478,7 +551,11 @@ def main():
                     help="apex = colour-coded; valencia = Ureña et al. slide style")
     args = ap.parse_args()
 
-    c, n_gen, det430, det350 = extract(args.rootfile, args.n)
+    if has_summary(args.rootfile[0]):
+        print('  using the ptk* summary (no full trajectories needed)')
+        c, n_gen, det430, det350 = extract_summary(args.rootfile, args.n)
+    else:
+        c, n_gen, det430, det350 = extract(args.rootfile, args.n)
     flows, detail = build_flows(c, n_gen, det430, det350)
     pce = 100.0 * (det430 + det350) / n_gen
     title = args.title or (

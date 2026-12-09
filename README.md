@@ -206,6 +206,38 @@ re-run — no recompile of C++ needed for geometry/material changes.
 
 ---
 
+
+## Working on more than one machine
+
+`/home` is shared over NFS between `aswork` and `wcgpu1`, but a CMake cache
+stores absolute paths to ROOT, Geant4 and the system libraries, and those
+differ per host. A single `build/` therefore gets corrupted by whichever
+machine configured it last, and the binary it produces links that machine's
+libraries. `make` now uses `build-$(hostname -s)` and
+`install-$(hostname -s)`, and symlinks `install` to the current host's tree
+so `source install/bin/ptp.sh` is unchanged.
+
+Per-host notes:
+
+| | aswork | wcgpu1 |
+|---|---|---|
+| ROOT | `/usr/local` | `~/root-install` |
+| xerces-c / Qt5 dev | installed | **missing** |
+| cores | 20 | 64 (+ 2x RTX 4090, unused — the stack is CPU-only) |
+
+On `wcgpu1` a **fresh `cmake` configure fails**: Geant4 was built with GDML
+and Qt, so its config requires XercesC and Qt5, and neither dev package is
+installed there. Incremental C++ builds work once a tree is configured.
+To configure cleanly on `wcgpu1`, ask for `libxerces-c-dev` and
+`qtbase5-dev`, or point CMake at copies in `~/miniforge3` — but note that
+mixing a conda-built xerces with a system-built Geant4 risks an ABI
+mismatch, so the system packages are the safer route.
+
+`~/compat-lib/` holds symlinks (`libQt5*.so`, `libxerces-c.so`, `libXmu.so`)
+from the `-dev` names to the versioned runtime libraries that *are* present
+on `wcgpu1`; the linker needs those names even though the runtime libraries
+exist.
+
 ## Versions
 
 External packages are **not** included in this repository. The combination

@@ -21,3 +21,6 @@ reference slides/
 !delta_sankey_valencia.png
 g4_*.wrl
 __pycache__/
+
+build-*/
+install-*/

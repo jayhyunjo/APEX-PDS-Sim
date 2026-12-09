@@ -36,6 +36,13 @@ class NtupleProc : public RAT::OutNtupleProc {
   std::vector<double> ptkWavelength0;  // nm, at track creation
   std::vector<int> ptkLastProcess;     // code into processCodeMap
   std::vector<int> ptkLastVolume;      // code into volumeCodeMap
+  std::vector<double> ptkLastX;        // mm, final step position -- lets the
+  std::vector<double> ptkLastY;        // escape direction (backward / lateral /
+  std::vector<double> ptkLastZ;        // behind the plate) be reconstructed
+  std::vector<double> ptkSiPMEntryX;   // mm, x where the track first entered a
+                                       // SiPM volume; NaN if it never did.
+                                       // Separates arrivals on the 5.5 mm plate
+                                       // edge from those on the package overhang.
   std::vector<int> ptkNBoundary;       // Transportation steps: boundary crossings
                                        // (TIR bounces + volume entries/exits).
                                        // Dominated by film-trapped 350 nm photons,

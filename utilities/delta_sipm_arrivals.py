@@ -26,6 +26,22 @@ PLATE_HALF_X = 2.75  # mm, WLS plate half-thickness
 
 def main(files):
     wl_all, xe_all, ngen = [], [], 0
+    # Fast path: the ptkSiPMEntryX branch records the arrival x directly,
+    # so no step-by-step trajectories are needed.
+    if "ptkSiPMEntryX" in uproot.open(files[0])["output"].keys():
+        print("  using the ptk* summary (no full trajectories needed)")
+        for fn in files:
+            a = uproot.open(fn)["output"].arrays(
+                ["ptkWavelength0", "ptkSiPMEntryX", "mcpecount"], library="ak")
+            ngen += len(a["mcpecount"]) * 100
+            for iev in range(len(a["ptkWavelength0"])):
+                wl = np.asarray(a["ptkWavelength0"][iev])
+                xe = np.asarray(a["ptkSiPMEntryX"][iev])
+                m = ~np.isnan(xe)
+                wl_all.extend(wl[m].tolist())
+                xe_all.extend(xe[m].tolist())
+        _report(np.array(wl_all), np.array(xe_all), ngen)
+        return
     for fn in files:
         f = uproot.open(fn)
         meta = f["meta"].arrays(library="ak")[0]
@@ -48,7 +64,10 @@ def main(files):
                 xs = np.asarray(a["trackPosX"][iev][i])
                 wl_all.append(1239.841984 / (ke[0] * 1e6))
                 xe_all.append(float(xs[j - 1] if j > 0 else xs[j]))
-    wl = np.array(wl_all); xe = np.array(xe_all)
+    _report(np.array(wl_all), np.array(xe_all), ngen)
+
+
+def _report(wl, xe, ngen):
     plate = np.abs(xe) <= PLATE_HALF_X
     print(f"generated {ngen};  arrivals at a SiPM: {len(xe)}")
     print(f"  arrival-x span {xe.min():.2f} .. {xe.max():.2f} mm "

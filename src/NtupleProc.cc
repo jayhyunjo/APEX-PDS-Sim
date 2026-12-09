@@ -8,6 +8,8 @@
 #include <RAT/DS/MC.hh>
 #include <RAT/DS/MCTrack.hh>
 #include <RAT/DS/MCTrackStep.hh>
+#include <cmath>
+#include <limits>
 #include <RAT/DS/Root.hh>
 #include <RAT/DS/RunStore.hh>
 #include <RAT/Log.hh>
@@ -34,6 +36,10 @@ void NtupleProc::AssignAdditionalAddresses() {
   this->outputTree->Branch("ptkWavelength0", &ptkWavelength0);
   this->outputTree->Branch("ptkLastProcess", &ptkLastProcess);
   this->outputTree->Branch("ptkLastVolume", &ptkLastVolume);
+  this->outputTree->Branch("ptkLastX", &ptkLastX);
+  this->outputTree->Branch("ptkLastY", &ptkLastY);
+  this->outputTree->Branch("ptkLastZ", &ptkLastZ);
+  this->outputTree->Branch("ptkSiPMEntryX", &ptkSiPMEntryX);
   this->outputTree->Branch("ptkNBoundary", &ptkNBoundary);
 }
 
@@ -47,6 +53,10 @@ void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
   ptkWavelength0.clear();
   ptkLastProcess.clear();
   ptkLastVolume.clear();
+  ptkLastX.clear();
+  ptkLastY.clear();
+  ptkLastZ.clear();
+  ptkSiPMEntryX.clear();
   ptkNBoundary.clear();
 
   RAT::DS::MC* mc = ds->GetMC();
@@ -74,10 +84,18 @@ void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
       volumeName.push_back(vol);
     }
 
-    // Count boundary transports (TIR bounces plus volume entries/exits).
+    // Count boundary transports (TIR bounces plus volume entries/exits), and
+    // record where the track first crossed into a SiPM package.  The volume
+    // name prefix is fixed by the pmtarray factory (<array>_pmtenv_<n>).
     int nBoundary = 0;
+    double sipmEntryX = std::numeric_limits<double>::quiet_NaN();
     for (int stp = 1; stp < nSteps; stp++) {
-      if (track->GetMCTrackStep(stp)->GetProcess() == "Transportation") nBoundary++;
+      RAT::DS::MCTrackStep *st = track->GetMCTrackStep(stp);
+      if (st->GetProcess() == "Transportation") nBoundary++;
+      if (std::isnan(sipmEntryX) && st->GetVolume().find("sipm") != std::string::npos) {
+        // position of the step BEFORE entry, i.e. as the photon arrives
+        sipmEntryX = track->GetMCTrackStep(stp - 1)->GetEndpoint().X();
+      }
     }
 
     // Creation kinetic energy -> wavelength in nm.
@@ -89,6 +107,11 @@ void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
     ptkWavelength0.push_back(wl);
     ptkLastProcess.push_back(processCodeMap[proc]);
     ptkLastVolume.push_back(volumeCodeMap[vol]);
+    const TVector3 endPos = last->GetEndpoint();
+    ptkLastX.push_back(endPos.X());
+    ptkLastY.push_back(endPos.Y());
+    ptkLastZ.push_back(endPos.Z());
+    ptkSiPMEntryX.push_back(sipmEntryX);
     ptkNBoundary.push_back(nBoundary);
   }
 }
