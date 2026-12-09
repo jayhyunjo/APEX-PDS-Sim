@@ -94,6 +94,16 @@ void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
 }
 
 void NtupleProc::AssignAdditionalMetaAddresses() {
+  // The base class writes the process/volume code maps only when
+  // `include_tracking` is on, but the ptk* summary encodes its fates with
+  // those same maps -- without them ptkLastProcess / ptkLastVolume cannot
+  // be decoded.  Add them here when the base class has not.
+  if (!this->metaTree->GetBranch("processCodeMap")) {
+    this->metaTree->Branch("processCodeMap", &processCodeMap);
+  }
+  if (!this->metaTree->GetBranch("volumeCodeMap")) {
+    this->metaTree->Branch("volumeCodeMap", &volumeCodeMap);
+  }
   this->metaTree->Branch("geo_index", &geo_index);
   this->metaTree->Branch("geo_file", &geo_file);
   this->metaTree->Branch("experiment", &experiment);
