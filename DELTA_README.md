@@ -178,40 +178,41 @@ cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 
 ### What drives the difference against DELTA-sim
 
-With their no-passthrough convention applied we sit at 4.17 ± 0.05 %
-against their 4.33 %. Splitting the 430 nm band shows where the 3.8
-points go:
+Splitting the chain at "arrives at a SiPM" localizes it completely
+(no-passthrough configuration, i.e. their setup, % of generated):
 
-| fate of the 430 nm band (%) | ours | FLC | Δ |
+| | ours | FLC | Δ |
 |---|---|---|---|
-| reaches a SiPM | 26.09 | 29.90 | **−3.81** |
-| absorbed in bulk PMMA | 24.92 | 23.90 | +1.02 |
-| escapes the faces | 46.35 | 44.10 | +2.25 |
-| absorbed on Vikuiti | 2.55 | 2.10 | +0.45 |
+| 430 nm produced | 23.57 | 22.79 | +3.4 % |
+| **arrives at a SiPM** | **6.85** | **6.82** | **+0.4 %** |
+| detected | 4.17 | 4.33 | −3.6 % |
+| **detected / arrived** | **0.609** | **0.635** | **−4.1 %** |
 
-Two observations pin it down. First, θc(PMMA/LAr) = 56.3° makes the
-non-TIR fraction **44.6 %** — FLC lose 44.1 %, i.e. *exactly* the photons
-born below TIR and no more, whereas we lose 46.4 %, so our trapped
-photons also leak. Second, the reflector encounter rate: FLC's own
-slide-9 check (Abs.Vik 0.47 % = 2 %/bounce × 0.23 bounces/generated)
-gives **1.03 Vikuiti hits per 430 nm photon**; we measure **2.83**, and
-f_cover = 23.6 % demands 3.2. Their 1.03 implies p(SiPM per edge
-encounter) ≈ 0.49 — and 27 × 8.26/450 = 0.496, the fraction of a *z*-edge
-that is instrumented. That is what transport which always arrives at an
-instrumented edge would give, i.e. effectively 1-D along z, never on the
-bare 495 mm y-edges.
+**Transport agrees to 0.4 %.** The entire residual is the photocathode:
+we convert 0.609 of arrivals where DELTA-sim assumes a flat 0.63.
+Correcting ours to their flat value gives 4.17 × 1.042 = **4.35 %**
+against their 4.33 %.
 
-**But the Vikuiti absorption itself is not the mechanism** —
-`delta_novikloss.mac` repeats the no-passthrough run with R = 1.0 and
-gives 4.165 ± 0.046 against 4.173 ± 0.046, i.e. no change. Photons saved
-from the reflector simply die another way. What costs us is the **longer
-path to a sensor** that the extra encounters imply, paid in bulk
-attenuation (+1.0) and leakage (+2.25), not in reflector loss (+0.45).
+**The cause is a calibration mistake of ours.** The SiPM film was tuned
+so the effective PDE is 0.630 *at normal incidence* — but photons do not
+arrive at normal incidence. The film droops with angle (measured 0.626 /
+0.612 / 0.587 at 0° / 45° / 60°), and averaged over the real arrival
+distribution it delivers **0.609**. DELTA-sim applies 0.63 regardless of
+angle. The fix is to calibrate against the in-situ arrival distribution
+rather than a normal-incidence pencil beam — scale the EFFICIENCY input
+by 0.630/0.609 = 1.034.
 
-So the leading explanation is a **transport-geometry difference, not an
-optical-constant difference**: our photons make ~3× more edge encounters
-before finding a SiPM. Whether that is because DELTA-sim treats the
-waveguide as effectively 1-D cannot be settled from the public material.
+Three other explanations were tested and **refuted**:
+
+- *sub-critical Fresnel* — wrong sign; partial reflection makes us retain
+  more light, not less.
+- *Vikuiti absorption* — `delta_novikloss.mac` repeats the run with
+  R = 1.0: 4.165 ± 0.046 against 4.173 ± 0.046, no change.
+- *non-terminal SiPM* — 2.97 % of the 430 nm band enters a package and
+  leaves again (86 % back through the entrance face), which DELTA-sim
+  cannot do. Making the window absorbing so arrival is terminal gives
+  **4.029**, i.e. *worse* — those photons are net recycled into later
+  detections, not lost.
 
 ### Check ledger (what has and has not been verified)
 
