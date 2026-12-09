@@ -115,10 +115,10 @@ weight them differently:
   Advanced DELTA).  The channel scales linearly with the assumed
   sub-400 PDE.
 
-So DELTA-sim (4.33) and Valencia (4.38) agree **by compensation**:
+An earlier reading of this was that DELTA-sim (4.33) and Valencia (4.38) agree **by compensation**:
 DELTA-sim's idealised 430 nm chain ≈ Valencia's honest 430 nm chain
 plus the real device's NUV channel.  APEX-PDS-Sim reproduces either reference
-once its respective convention is adopted.
+once its respective convention is adopted.  **This framing is no longer the leading hypothesis — see the verdict above.**
 
 Model uncertainty on the Valencia-convention number (±10–15 %): our
 sub-400 PDE curve is an approximation of the datasheet; the pTP emission
@@ -138,41 +138,41 @@ The Valencia inputs are citable (see "Source inputs" below), so these
 can be tightened without waiting on FLC.
 
 
-### What can and cannot be claimed
+### Verdict: not a validated agreement
 
-- **vs DELTA-sim — same setup does _not_ give the same PCE.** With their
-  stated parameters we get 3.78 ± 0.04 % against their 4.33 % (−13 %).
-  Walking the chain (% of generated) shows where it does and does not
-  agree:
+**We cannot currently claim agreement with either reference.**
 
-  | step | ours | DELTA-sim |
-  |---|---|---|
-  | 350 nm entering the plate | 25.1 | 25.32 |
-  | of which absorbed by BBT | 22.55 | 25.32 |
-  | → absorbed fraction | **0.898** | **1.000** |
-  | 430 nm produced (×0.90 PLQY) | 20.27 | 22.79 |
-  | 430 nm reaching a SiPM | 6.00 | 6.82 |
-  | → 430 transport efficiency | 0.296 | 0.299 |
+*vs DELTA-sim* — the only true like-for-like test. Their stated setup
+gives us 3.78 ± 0.04 % against 4.33 %. Forcing full plate absorption
+recovers 4.17 ± 0.05 %, so their un-booked passthrough accounts for
+~70 % of the gap and a **−3.6 % relative residual stays open**.
 
-  Entry flux and waveguide transport agree; the sole structural
-  difference is that λ_abs = 2.7 mm in a 5.5 mm plate leaves an ~10 %
-  passthrough, which DELTA-sim's budget does not book.  **Direct test**
-  (`job_nopass.mac`: same dsim setup, λ_abs shortened so nothing survives
-  the plate) gives **4.17 ± 0.05 %** — so the passthrough accounts for
-  **~70 %** of the gap, not all of it.  A **residual −3.6 % relative
-  remains unexplained**, most plausibly our sub-critical Fresnel losses,
-  which their Snell+TIR-only transport does not have.  The honest
-  statement is "mostly explained, with a few-percent residual", not "we
-  agree"; both the passthrough and the residual are worth raising with
-  FLC.
-- **vs Valencia — consistent, but exact input parity is not yet
-  possible.**  Same physics engine; with the closest public inputs the
-  result spans 4.35–4.60 % (VUV-index choice) with their 4.38 % inside
-  the band, and the un-modelled pTP red tail pulls the upper end down by
-  ~0.3.  Missing for parity: the MiB FB118/PMMA curves (not public),
-  Valencia's exact PDE digitization and SiPM placement.  The defensible
-  claim is *consistent at the ≤5 % level* — matching their own caveat
-  that the absolute PCE "may not be accurate".
+*vs Valencia* — like-for-like is impossible (inputs not public), and the
+apparent match does not survive scrutiny:
+
+- their Sankey reports **91.67 %** of generated VUV "WLSed by PTPc"; our
+  first stage absorbs **82.4 %** — we are ~10 % low before any transport.
+  (Note 91.67 % exceeds the 82 % ceiling that PLQY = 0.82 allows for
+  *re-emitted* photons, so the label must mean *absorbed* — worth
+  confirming with them.)
+- our sub-400 nm detection channel is 1.20 % of generated; the
+  equivalent branch in their diagram sits **below their 1 % display cut**,
+  i.e. plausibly several times smaller.
+- our total moves **4.35 → 4.60 %** on the VUV refractive index alone.
+
+**On the two references agreeing to 1.2 %** — that agreement is real
+evidence, and it argues *against* the compensation story this README
+previously led with. Two independent codes landing that close is more
+economically explained by both being approximately right than by two
+unrelated conventions cancelling. Under that reading **we are the
+outlier**: our 430 nm chain is low and our NUV channel is propping the
+total up to a number that only looks right.
+
+What would settle it: implement the published Sellmeier n_LAr(110–600 nm)
+from Babicz et al. (the single biggest lever, ±6 %); ask FLC/Valencia
+what "WLSed by PTPc" counts, how much sub-400 nm light their SiPM sees,
+and how the plate passthrough is booked; and run the Vikuiti-backplane
+cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 
 ### Budget reconciliation with the slide-9 pie (dsim variant)
 
