@@ -3,7 +3,7 @@
 
 This is the *actual simulated geometry*: every face below is read from
 the g4_XX.wrl file that Geant4's VRML driver writes (produced by running
-`ptp` with /vis/open VRML2FILE -- see the vrml macro in DELTA_README).
+`apexpds` with /vis/open VRML2FILE -- see the vrml macro in DELTA_README).
 Nothing is drawn by hand and nothing is exaggerated; trajectories are
 the simulated photon tracks, with the colours assigned by the
 drawByAttribute model in the macro.

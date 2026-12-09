@@ -95,9 +95,12 @@ compare it against the number `delta_sipm_arrivals.py` prints, which
 counts *all* bands (≈ 12.9 % of generated) because the overhang study it
 serves is specifically about the undetectable sub-400 nm channel. Both
 are correct; they are different populations. Cross-check on a tracked
-no-passthrough run: 430 nm arrivals 7.35 %, detected/arrival 0.6304 —
-i.e. the in-situ calibration lands on its 0.630 target, and the 200k
-PCE of 4.212 % implies 4.212/0.6304 = 6.68 % arrivals.
+no-passthrough run: 430 nm arrivals 7.35 % (a 20k sample, ±0.19, and on
+the high side — its own PCE came out 4.63 % against the 4.21 % of 200k),
+detected/arrival 0.6304. The *ratio* is the robust quantity here, not
+the 7.35 %: it lands on the in-situ calibration's 0.630 target, and the
+200k PCE of 4.212 % then implies 4.212/0.6304 = 6.68 % arrivals — the
+quoted 6.67 %.
 
 Both sub-quantities agree within ~1.5 σ. Transport and detection are
 separately consistent, so the earlier −13 % is fully accounted: ~70 % was

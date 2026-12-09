@@ -8,7 +8,7 @@ detector.
 
 ## For new students: read this first
 
-This project is **small** — it is just the `ptp` executable plus geometry and
+This project is **small** — it is just the `apexpds` executable plus geometry and
 material files. All of the heavy physics machinery lives in three external
 packages that you must install *before* you can build APEX-PDS-Sim:
 
@@ -141,7 +141,7 @@ make
 ```
 
 `make` runs CMake to configure the project, compiles it into `build/`, and
-installs the `ptp` executable and data files into `install/`. Both `build/` and
+installs the `apexpds` executable and data files into `install/`. Both `build/` and
 `install/` are git-ignored — they are yours to delete and rebuild anytime.
 
 If it fails, the first thing to check is that the dependency environment is
@@ -274,7 +274,7 @@ this code was developed and tested against:
 
 | Package                                              | Version                     |
 |------------------------------------------------------|-----------------------------|
-| ROOT                                                 | 6.30.04 (now at `~/root-install`) |
+| ROOT                                                 | 6.30.04 (`/usr/local` on aswork, `~/root-install` on wcgpu1) |
 | Geant4                                               | 11.2.1 (built with Qt)      |
 | [ratpac-two](https://github.com/rat-pac/ratpac-two)  | 2.3.0 (commit `27966eb`)    |
 | CMake                                                | ≥ 3.22                      |
@@ -292,10 +292,10 @@ but the above set is known-good.
 | `Could not find a package configuration file provided by "Geant4" ... COMPONENTS qt` | Your Geant4 was built without Qt. Rebuild Geant4/ratpac-setup with Qt enabled, and install `qtbase5-dev` (Stage 0). |
 | `apexpds: command not found` | You didn't `source install/bin/apexpds.sh` (Stage 3), or `make` didn't finish. |
 | Visualizer window doesn't open / OpenGL errors over SSH | You need X-forwarding (`ssh -X`) or a local display; the Qt/OpenGL visualizer needs a graphical session. Batch runs (`apexpds ptp.mac`) don't. |
-| `ptp: error while loading shared libraries: libCore.so` | ROOT moved on this machine: it is now at `/home/jjo/root-install`, not `/usr/local`. Add it to the runtime path: `export LD_LIBRARY_PATH=/home/jjo/root-install/lib:$LD_LIBRARY_PATH`. The Versions table below records which ROOT the binary was linked against. |
+| `apexpds: error while loading shared libraries: libCore.so` | ROOT isn't on the runtime path. On `aswork` it is `/usr/local/lib`; a second copy of the same 6.30.04 lives at `~/root-install/lib` and is what `wcgpu1` uses. Add whichever the binary was linked against: `ldd install/bin/apexpds \| grep libCore` tells you. |
 | `error while loading shared libraries: libRAT...` | The ratpac environment isn't sourced, or `LD_LIBRARY_PATH` was reset. Re-source Stage 1 + Stage 3. |
 | `c++ ... is not able to compile a simple test program` / `libstdc++.so: undefined reference to dladdr@GLIBC` | A conda/miniforge compiler is shadowing the system one. This project must be built with the **system** toolchain (the same one ratpac-two used). Put the system paths first for the build only: `export PATH=/usr/local/bin:/usr/bin:/bin` before `make`. Analysis scripts that need `uproot` still use the miniforge Python — that's fine, it's only the *build* that must avoid conda. |
-| `undefined reference to TFormula::...` / `ROOT::Minuit2::...` when linking `ptp` | Same cause: a conda `ld`/ROOT is being mixed with the system ROOT that ratpac-two was built against (`/usr/local`, 6.30.04). Clean `build/` and reconfigure with miniforge off the `PATH`. |
+| `undefined reference to TFormula::...` / `ROOT::Minuit2::...` when linking | A conda ROOT (6.38) is being mixed with the ROOT ratpac-two was built against (6.30.04) — `libRATPAC.so` needs symbols 6.38 dropped. `make` pins `ROOT_DIR` to defend against this, so if you see it, something overrode the pin: check `grep ROOT_DIR build-$(hostname -s)/CMakeCache.txt`. See "The conda trap" above. |
 | `CMakeCache.txt directory ... is different than the directory ... where CMakeCache.txt was created` | You moved or renamed the project directory. Run `make clean && make`; the cache stores absolute paths. |
 | Build succeeds but you edited `ratdb/*.geo` and see no change | Geometry is read at run time from this repo's `ratdb/`. Make sure `install/bin/apexpds.sh` is sourced so `APEXPDSDATA` points here; you do **not** need to rebuild for `ratdb` edits. |
 
