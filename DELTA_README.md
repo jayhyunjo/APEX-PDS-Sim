@@ -73,13 +73,38 @@ geometric arrival at a sensor is the 0.630 spec** — the quantity
 DELTA-sim and Valencia actually roll. See "SiPM calibration" below; this
 convention is worth ~6 % on every number, so it must be quoted with them.
 
-| configuration | PCE |
-|---|---|
-| full Fresnel, n_LAr = 1.24, flat 0.63 | 3.29 ± 0.04 % |
-| forced VUV absorption, flat 0.63 | 3.97 ± 0.05 % |
-| **forced VUV + no passthrough = DELTA-sim's own setup** | **4.25 ± 0.05 %** (FLC: 4.33) |
-| full Fresnel + Broadcom NUV curve | 4.53 ± 0.05 % |
-| **published Sellmeier n_LAr + NUV curve** | **4.75 ± 0.05 %** (Valencia: 4.38) |
+| configuration | macro | PCE |
+|---|---|---|
+| full Fresnel, n_LAr = 1.24, flat 0.63 | `delta.mac` | 3.29 ± 0.04 % |
+| forced VUV absorption, flat 0.63 | `delta_dsim.mac` | 3.97 ± 0.05 % |
+| **forced VUV + no passthrough = DELTA-sim's own setup** | `delta_nopass.mac` | **4.25 ± 0.05 %** (FLC: 4.33) |
+| full Fresnel + Broadcom NUV curve | `delta_nuv.mac` | 4.53 ± 0.05 % |
+| ad-hoc n_LAr(128) ≈ 1.37 + NUV curve | `delta_nuv_sellmeier.mac` | 4.75 ± 0.05 % |
+| **published Sellmeier n_LAr + NUV curve** | `delta_sellmeier.mac` | **4.75 ± 0.05 %** (Valencia: 4.38) |
+
+**Independent reproduction check, 2026-12-09.** Every row was re-run from
+scratch — fresh 200k photons / 4 seeds, on a different machine (`aswork`
+rather than `wcgpu1`) and a from-scratch rebuild with the newly pinned
+system compiler and ROOT. **All six reproduce within 1.6 σ**, so neither
+the host nor the rebuild moves the physics:
+
+| row | re-run | table | agreement |
+|---|---|---|---|
+| `delta.mac` | 3.22 ± 0.04 | 3.29 | 1.3 σ |
+| `delta_dsim.mac` | 3.97 ± 0.05 | 3.97 | 0.0 σ |
+| `delta_nopass.mac` | 4.21 ± 0.05 | 4.25 | 0.6 σ |
+| `delta_nuv.mac` | 4.64 ± 0.05 | 4.53 | 1.6 σ |
+| `delta_nuv_sellmeier.mac` | 4.82 ± 0.05 | 4.75 | 1.0 σ |
+| `delta_sellmeier.mac` | 4.83 ± 0.05 | 4.75 | 1.1 σ |
+
+The table keeps the original values; the re-run column is recorded so the
+spread between two independent 200k samples is visible rather than hidden.
+A second control reverted `delta_nuv.mac` to its pre-`a1c295b` form and
+recovered that era's published 4.35 to 0.3 σ (4.327 ± 0.047).
+
+Note the last two rows agree with each other to 0.1 σ in the re-run: the
+published Babicz curve and the earlier ad-hoc n_LAr(128) ≈ 1.37 two-point
+hack give the same answer, so that approximation was adequate.
 
 ### Against DELTA-sim at its own setup — now consistent
 
@@ -96,11 +121,11 @@ counts *all* bands (≈ 12.9 % of generated) because the overhang study it
 serves is specifically about the undetectable sub-400 nm channel. Both
 are correct; they are different populations. Cross-check on a tracked
 no-passthrough run: 430 nm arrivals 7.35 % (a 20k sample, ±0.19, and on
-the high side — its own PCE came out 4.63 % against the 4.21 % of 200k),
-detected/arrival 0.6304. The *ratio* is the robust quantity here, not
-the 7.35 %: it lands on the in-situ calibration's 0.630 target, and the
-200k PCE of 4.212 % then implies 4.212/0.6304 = 6.68 % arrivals — the
-quoted 6.67 %.
+the high side — that sample's own PCE was 4.63 %), detected/arrival
+**0.6304**. The *ratio* is the robust quantity here, not the 7.35 %: it
+lands on the in-situ calibration's 0.630 target, and dividing the PCE by
+it recovers the arrivals — 4.25/0.6304 = 6.74 %, or 4.21/0.6304 = 6.68 %
+using the 2026-12-09 re-run, against the 6.67 % quoted above.
 
 Both sub-quantities agree within ~1.5 σ. Transport and detection are
 separately consistent, so the earlier −13 % is fully accounted: ~70 % was
@@ -130,13 +155,14 @@ The detected light splits into two channels, and the two reference MCs
 weight them differently:
 
 - **430 nm chain** (VUV → pTP → PMMA/BBT → TIR → SiPM): our full-Fresnel
-  result is 3.15 % of generated.  DELTA-sim gets 4.33 % from this channel
+  result is 3.25 % of generated.  DELTA-sim gets 4.33 % from this channel
   *alone* because it (i) force-absorbs 100 % of the VUV where Fresnel
   removes ~18 % for an isotropic hemisphere, and (ii) books no 350 nm
-  passthrough of the plate.  With the calibrated PDE the same-setup run
-  gives 3.78 ± 0.04 %; removing the passthrough directly in our sim gives
-  4.17 ± 0.05 % against their 4.33 % (see "What can and cannot be
-  claimed" below — the gap is mostly, not fully, accounted for).
+  passthrough of the plate.  With the in-situ-calibrated PDE the
+  same-setup run gives 3.97 ± 0.05 %; removing the passthrough directly
+  in our sim gives **4.25 ± 0.05 % against their 4.33 %** (−1.9 %), with
+  arrivals and PDE agreeing separately — see "Against DELTA-sim at its
+  own setup" above.
 - **sub-400 nm channel**: the Broadcom AFBR-S4N44P044M is an NUV-MT
   device — datasheet PDE 48.7 % at 340 nm (packaged), 63 % peak at
   420 nm, sensitive down to 250 nm (Broadcom AFBR-S4N performance note,
@@ -145,8 +171,8 @@ weight them differently:
   fused-silica edge, so pTP light guided in the substrate/gap *is*
   detected by the real device.  With an approximate datasheet curve
   (0.46 at 350 nm — slightly conservative vs the quoted 0.50) this
-  channel adds **1.20 % of generated** in our geometry, and the
-  full-Fresnel total lands at **4.35 ± 0.05 %**, consistent with
+  channel adds **1.28 % of generated** in our geometry, and the
+  full-Fresnel total lands at **4.53 ± 0.05 %**, about 3 % above
   Valencia's 4.38 %.  DELTA-sim has no such channel in Reference DELTA
   (its FusSilica is "not instrumented"; PDE at 350 nm appears only in
   Advanced DELTA).  The channel scales linearly with the assumed
@@ -164,10 +190,10 @@ is a 350 nm line instead of the measured cryo [328, 434] nm spectrum
 window PDE); the package overhang position over the fused-silica edge is
 assumed centred on the PMMA; and our constant n_LAr = 1.24 absorbs 82 %
 of the VUV where Valencia's Sellmeier index absorbed 91.7 %.  The
-`_sellmeier` variant (n_LAr(128) ≈ 1.37) lands at 4.60 % — only +6 %,
+`_sellmeier` variants land at 4.75 % — only +5 %,
 because the VUV entry reflection is grazing-angle dominated (R → 1 as
 θ → 90° for any index pair).  The Valencia-convention results therefore
-span 4.35–4.60 %, consistent with their 4.38 %; note the one un-modelled
+span 4.53–4.75 %, i.e. 3–8 % *above* their 4.38 %; note the one un-modelled
 effect with a known sign — the real pTP spectrum's red tail (vs our
 350 nm line) *reduces* the 430 nm chain by roughly 10 % (~0.3 absolute) —
 pulls the Sellmeier end down toward 4.38 rather than away from it.
@@ -175,35 +201,44 @@ The Valencia inputs are citable (see "Source inputs" below), so these
 can be tightened without waiting on FLC.
 
 
-### Verdict: not a validated agreement
+### Verdict
 
-**We cannot currently claim agreement with either reference.**
+**DELTA-sim: reproduced at its own setup. Valencia: not validated.**
 
-*vs DELTA-sim* — the only true like-for-like test. Their stated setup
-gives us 3.78 ± 0.04 % against 4.33 %. Forcing full plate absorption
-recovers 4.17 ± 0.05 %, so their un-booked passthrough accounts for
-~70 % of the gap and a **−3.6 % relative residual stays open**.
+*vs DELTA-sim* — the only true like-for-like test, and it now passes.
+Their stated setup gives us **4.25 ± 0.05 % against 4.33 %** (−1.9 %),
+with arrivals and in-situ PDE agreeing *separately* (see "Against
+DELTA-sim at its own setup" above). The earlier −13 % gap is fully
+accounted: ~70 % was their un-booked 350 nm passthrough, the rest our
+SiPM calibration convention.
 
 *vs Valencia* — like-for-like is impossible (inputs not public), and the
-apparent match does not survive scrutiny:
+apparent match does not survive scrutiny. We sit **+8 % above**
+them (4.75 ± 0.05 vs 4.38), not alongside them:
 
 - their Sankey reports **91.67 %** of generated VUV "WLSed by PTPc"; our
-  first stage absorbs **82.4 %** — we are ~10 % low before any transport.
+  first stage absorbs **85.3 %** with the published Sellmeier n_LAr
+  (82.4 % with the constant n_LAr = 1.24) — so against the configuration
+  actually being compared we are ~7 % low before any transport. Measured
+  on a tracked run; the 350 nm re-emission is 69.9 % of generated, i.e.
+  exactly 0.82 × 85.3, confirming PLQY is applied as intended.
   (Note 91.67 % exceeds the 82 % ceiling that PLQY = 0.82 allows for
   *re-emitted* photons, so the label must mean *absorbed* — worth
   confirming with them.)
-- our sub-400 nm detection channel is 1.20 % of generated; the
+- our sub-400 nm detection channel is 1.28 % of generated; the
   equivalent branch in their diagram sits **below their 1 % display cut**,
   i.e. plausibly several times smaller.
-- our total moves **4.35 → 4.60 %** on the VUV refractive index alone.
+- our total moves **4.53 → 4.75 %** on the VUV refractive index alone.
 
 **On the two references agreeing to 1.2 %** — that agreement is real
-evidence, and it argues *against* the compensation story this README
-previously led with. Two independent codes landing that close is more
-economically explained by both being approximately right than by two
-unrelated conventions cancelling. Under that reading **we are the
-outlier**: our 430 nm chain is low and our NUV channel is propping the
-total up to a number that only looks right.
+evidence and still constrains us, but it no longer implies we are the
+outlier everywhere. We now match DELTA-sim at DELTA-sim's own setup to
+2.7 %; what we do *not* match is Valencia, and the discrepancy is
+concentrated in one geometric assumption. **92 % of our sub-400 nm
+channel comes from the SiPM package overhanging the plate edge.** Remove
+the overhang and we fall to ~3.5 %, i.e. 26 % *below* Valencia; keep it
+and we are 8 % above. Nothing public fixes which is right, so the
+honest range is **3.5–4.75 %**.
 
 What would settle it: implement the published Sellmeier n_LAr(110–600 nm)
 from Babicz et al. (the single biggest lever, ±6 %); ask FLC/Valencia
@@ -213,9 +248,14 @@ cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 
 
 
-### What drives the difference against DELTA-sim
+### What drove the difference against DELTA-sim (historical)
 
-Splitting the chain at "arrives at a SiPM" localizes it completely
+**This section records the diagnosis that led to the fix; its numbers
+are the pre-calibration ones and are superseded by "Against DELTA-sim at
+its own setup" above.** It is kept because the reasoning — splitting the
+chain at "arrives at a SiPM" — is what localized the gap.
+
+Splitting the chain at "arrives at a SiPM" localized it completely
 (no-passthrough configuration, i.e. their setup, % of generated):
 
 | | ours | FLC | Δ |
@@ -255,15 +295,15 @@ Three other explanations were tested and **refuted**:
 
 | check | state |
 |---|---|
-| published LAr dispersion (Babicz et al.) implemented + validated | **done** — n(128) = 1.3588 vs measured 1.358 ± 0.003; PCE 4.52 ± 0.05 |
+| published LAr dispersion (Babicz et al.) implemented + validated | **done** — n(128) = 1.3588 vs measured 1.358 ± 0.003; PCE 4.75 ± 0.05 |
 | SiPM effective PDE calibrated to the 0.63 spec | **done** — 0.626 ± 0.002 at normal incidence |
 | budget reconciliation vs the slide-9 pie | **done** — all flows match except the passthrough |
 | escape directions measured (not inferred) | **done** |
-| direct no-passthrough test | **done** — 4.17 ± 0.05 vs their 4.33 |
+| direct no-passthrough test | **done** — 4.25 ± 0.05 vs their 4.33 |
 | residual localized | **done** — see below; my earlier Fresnel guess was **wrong** |
 | oblique-incidence PDE after recalibration | **done** — 0.626 (0°), 0.612 (45°), 0.587 (60°) |
 | Vikuiti backplane cross-check | **valid, and it disagrees** — see below (the "artifact" was a misdiagnosis) |
-| SiPM-overhang contribution | **measured** — 92 % of the sub-400 channel; drives 4.52 → 3.33 % if absent |
+| SiPM-overhang contribution | **measured** — 92 % of the sub-400 channel; drives 4.75 → 3.50 % if absent |
 | FB118/PMMA measured curves | **blocked** — not public |
 | three questions for FLC/Valencia | **blocked** — unreachable |
 
@@ -314,15 +354,20 @@ the geometry untouched:
 | 430 nm | **100.0 %** | 0.0 % |
 | sub-400 nm | 7.9 % | **92.1 %** |
 
+(An independent tracked `delta_sellmeier` run on 2026-12-09 gives
+99.8 / 0.2 and 6.0 / 94.0 — same conclusion, and the floor below moves by
+less than 0.03 absolute either way.)
+
 So the overhang contributes nothing to the 430 nm chain and is
-responsible for **92 %** of the sub-400 nm channel. Removing it (keeping
-coverage fixed) would give
+responsible for **92 %** of the sub-400 nm channel. The Sellmeier
+configuration splits as 3.39 % (430 nm) + 1.36 % (sub-400) = 4.75 %, so
+removing the overhang at fixed coverage would give
 
-    3.232 (430 nm) + 0.079 × 1.288 (sub-400) = **3.33 %**
+    3.39 (430 nm) + 0.079 × 1.36 (sub-400) = **3.50 %**
 
-against the 4.52 % we simulate. **Our agreement with Valencia's 4.38 %
+against the 4.75 % we simulate. **Our agreement with Valencia's 4.38 %
 rests entirely on this one geometric assumption**: with the overhang we
-are 3 % above them, without it we are 24 % below. Nothing in the public
+are 8 % above them, without it we are 20 % below. Nothing in the public
 material fixes whether their SiPMs overhang the substrate, and their own
 Sankey puts the equivalent 350 nm → SiPM branch below its 1 % display
 cut, which is more consistent with *no* overhang than with ours.
@@ -530,6 +575,10 @@ replaces. Without `storeTrajectory` the `ptk*` vectors are silently empty.
    constant DELTA-sim (and our files) use — which roughly halves the
    LAr→pTP entry reflection. Not implemented here; it only affects the
    full-Fresnel variant's normalisation, not the dsim comparison.
-7. **Small residual artifact.** ~2 % of the 430 nm band ends as stuck
-   tracks at coincident surfaces ("Transportation @ WLS", ~0.4 % of
-   generated) — worth ≲0.05 % absolute on the PCE.
+7. ~~**Small residual artifact.**~~ **Withdrawn.** This listed ~2 % of
+   the 430 nm band as stuck tracks at coincident surfaces
+   ("Transportation @ WLS"). It is not an artifact: those tracks are real
+   absorption at a Vikuiti surface, which Geant4 records under the
+   `Transportation` label because RAT's process map has no `OpBoundary`
+   entry. See "Correction: the 'stuck-track artifact' was a
+   misdiagnosis" above — this item contradicted it and is removed.
