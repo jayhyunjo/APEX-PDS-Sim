@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.11...3.14)
-project(ptp VERSION 1.0.0
-        DESCRIPTION "Ptp Simulations"
+project(apexpds VERSION 1.0.0
+        DESCRIPTION "APEX PDS Simulations"
         LANGUAGES C CXX)
 
 ###########################################################
@@ -88,10 +88,10 @@ configure_file(${CMAKE_SOURCE_DIR}/config/Config.hh.in
   @ONLY NEWLINE_STYLE UNIX)
 
 # Configure local scripts
-set(PTPROOT ${CMAKE_INSTALL_PREFIX})
-set(PTPSHARE ${PROJECT_SOURCE_DIR})
-configure_file(${CMAKE_SOURCE_DIR}/config/ptp.sh.in
-  ${PROJECT_SOURCE_DIR}/ptp.sh
+set(APEXPDSROOT ${CMAKE_INSTALL_PREFIX})
+set(APEXPDSSHARE ${PROJECT_SOURCE_DIR})
+configure_file(${CMAKE_SOURCE_DIR}/config/apexpds.sh.in
+  ${PROJECT_SOURCE_DIR}/apexpds.sh
   @ONLY NEWLINE_STYLE UNIX)
 
 ###########################################################
@@ -102,26 +102,26 @@ add_subdirectory(src)
 # Installation
 
 # Configure global scripts
-set(PTPSHARE ${CMAKE_INSTALL_PREFIX}/share/ptp)
-configure_file(${CMAKE_SOURCE_DIR}/config/ptp.sh.in
-  ${PTP_BINARY_DIR}/ptp.sh
+set(APEXPDSSHARE ${CMAKE_INSTALL_PREFIX}/share/apexpds)
+configure_file(${CMAKE_SOURCE_DIR}/config/apexpds.sh.in
+  ${PTP_BINARY_DIR}/apexpds.sh
   @ONLY NEWLINE_STYLE UNIX)
 
 # Install the data files
-install(DIRECTORY ratdb/ DESTINATION ${PTPSHARE}/ratdb
+install(DIRECTORY ratdb/ DESTINATION ${APEXPDSSHARE}/ratdb
   PATTERN "ratdb/*")
 
-#install(DIRECTORY models/ DESTINATION ${PTPSHARE}/models
+#install(DIRECTORY models/ DESTINATION ${APEXPDSSHARE}/models
 #  PATTERN "models/*")
 
 # Install the python files
-install(DIRECTORY utilities/ DESTINATION ${PTPSHARE}/utilities
+install(DIRECTORY utilities/ DESTINATION ${APEXPDSSHARE}/utilities
   PATTERN "utilities/*")
 
 # Install the mac files
-install(DIRECTORY macros/ DESTINATION ${PTPSHARE}/macros
+install(DIRECTORY macros/ DESTINATION ${APEXPDSSHARE}/macros
   PATTERN "macros/*")
 
 # Install env files
-install(FILES ${PTP_BINARY_DIR}/ptp.sh
+install(FILES ${PTP_BINARY_DIR}/apexpds.sh
   DESTINATION bin)

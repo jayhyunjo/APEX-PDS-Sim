@@ -4,7 +4,7 @@
 # so a single `build/` gets silently corrupted by whichever host
 # configured it last, and the resulting binary links that host's
 # libraries.  `install` is symlinked to the current host's tree so
-# `source install/bin/ptp.sh` keeps working unchanged.
+# `source install/bin/apexpds.sh` keeps working unchanged.
 # To reuse an existing tree instead:  make build_directory=build
 # Pin the system toolchain by absolute path.  A conda/miniforge c++ earlier
 # on PATH has a libstdc++ with an unresolved dladdr@GLIBC_2.2.5 and fails
@@ -43,4 +43,4 @@ all:
 	ln -sfn $(install_directory) install
 
 clean:
-	rm -rf $(build_directory) $(install_directory) theia.sh
+	rm -rf $(build_directory) $(install_directory) apexpds.sh

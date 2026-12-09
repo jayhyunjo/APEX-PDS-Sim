@@ -55,9 +55,9 @@ pTP VUV absorption length 0.05 µm (opaque), λ_sc(pTP) = 2.75 mm.
 
 ```bash
 source ~/ratpac-two/install/bin/ratpac.sh
-export PTPDATA=$PWD                       # repo root, so ratdb/ edits are live
+export APEXPDSDATA=$PWD                   # repo root, so ratdb/ edits are live
 export LD_LIBRARY_PATH=$PWD/install/lib:$LD_LIBRARY_PATH
-./install/bin/ptp -o delta_out.root delta.mac        # ~1 h single-threaded
+./install/bin/apexpds -o delta_out.root delta.mac    # ~1 h single-threaded
 python3 utilities/delta_pce.py delta_out.root        # prints PCE
 ```
 

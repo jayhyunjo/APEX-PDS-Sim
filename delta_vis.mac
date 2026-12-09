@@ -1,7 +1,7 @@
 #------------------------------------------------------------
 # delta_vis.mac -- visualisation of the Reference DELTA geometry
 #
-#   ptp --vis delta_vis.mac
+#   apexpds --vis delta_vis.mac
 #
 # Produces an interactive OpenGL window (needs a display / ssh -X) and
 # writes delta_vis.png.  For a head-less render of the geometry alone,

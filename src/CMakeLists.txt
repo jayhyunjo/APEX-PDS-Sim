@@ -16,16 +16,16 @@ target_include_directories( PTP PUBLIC
 
 file(COPY include/ DESTINATION ${PTP_INCLUDE_DIR})
 
-add_executable(ptp ptp.cpp)
-target_link_libraries(ptp PUBLIC 
+add_executable(apexpds apexpds.cpp)
+target_link_libraries(apexpds PUBLIC 
   PTP ${ROOT_LIBRARIES} ${Geant4_LIBRARIES} ${Ratpac_LIBRARIES} ${NLOPT_LIBRARIES})
 
-set_target_properties(PTP ptp
+set_target_properties(PTP apexpds
   PROPERTIES
   ARCHIVE_OUTPUT_DIRECTORY ${PTP_LIBRARY_DIR}
   LIBRARY_OUTPUT_DIRECTORY ${PTP_LIBRARY_DIR})
 
-install(TARGETS PTP ptp 
+install(TARGETS PTP apexpds 
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib
   RUNTIME DESTINATION bin)

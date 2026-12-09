@@ -3,10 +3,10 @@
 namespace PTP {
 Ptp::Ptp(RAT::AnyParse* parser, int argc, char** argv) : Rat(parser, argc, argv) {
   // Append an additional data directory (for ratdb and geo)
-  char* ptpdata = getenv("PTPDATA");
-  if (ptpdata != NULL) {
-    ratdb_directories.insert(static_cast<std::string>(ptpdata) + "/ratdb");
-    model_directories.insert(static_cast<std::string>(ptpdata) + "/models");
+  char* apexpdsdata = getenv("APEXPDSDATA");
+  if (apexpdsdata != NULL) {
+    ratdb_directories.insert(static_cast<std::string>(apexpdsdata) + "/ratdb");
+    model_directories.insert(static_cast<std::string>(apexpdsdata) + "/models");
   }
   // Initialize a geometry factory
   new GeoPtpFactory();

@@ -7,7 +7,7 @@ theia.sh
 install/*
 build/*
 Config.hh
-ptp.sh
+apexpds.sh
 snapshots/
 *.png
 # internal collaboration slides -- never commit
