@@ -454,22 +454,30 @@ knowing before relying on it further:
    photons), so a 200k-photon tracked run would be ~1.4 GB. This is why
    the diagram above uses 30k photons rather than the standard 200k.
 
-**Proposed fix (not implemented):** add a compact *per-track summary* to
-`PTP::NtupleProc`, which already subclasses `RAT::OutNtupleProc` and has
-`AssignAdditionalAddresses()` / `FillEvent()` hooks — so no ratpac-two
-patching is needed. Six numbers per track:
+**Fixed (implemented in `PTP::NtupleProc`).** A compact *per-track
+summary* is written through the existing `AssignAdditionalAddresses()` /
+`FillEvent()` hooks, so no ratpac-two patching was needed. Ten scalars
+per track replace ~10 arrays × N<sub>steps</sub>:
 
 | branch | purpose |
 |---|---|
 | `ptkID`, `ptkParentID` | true lineage, robust to overlapping spectra |
-| `ptkWavelength0` | generation / band |
+| `ptkWavelength0` | generation / band, nm at track creation |
 | `ptkLastProcess`, `ptkLastVolume` | final fate (reuses the existing code maps) |
-| `ptkNBoundary` | TIR bounce count per photon |
+| `ptkLastX/Y/Z` | where the track ended — separates Vikuiti absorption from plate-edge escape |
+| `ptkSiPMEntryX` | x at first entry into any SiPM; NaN if it never arrived |
+| `ptkNBoundary` | `Transportation` steps = TIR bounce count per photon |
 
-That is ~6 scalars per track instead of ~10 arrays × N<sub>steps</sub>:
-roughly **20 MB for 200k photons instead of 1.4 GB (~70×)**, while making
-the Sankey exact rather than inferred and surviving the move to measured
-spectra.
+Measured cost: **34 B/photon**, i.e. ~7 MB for a 200k-photon run instead
+of ~1.4 GB (~200×). The Sankey is now read rather than inferred, and
+survives the move to measured spectra. `delta_sankey.py --style valencia`
+and `delta_sipm_arrivals.py` both take this fast path automatically when
+the `ptk*` branches are present.
+
+The branches still require `/tracking/storeTrajectory 1` in the macro
+(Geant4 must build the trajectories for us to summarise), but **not**
+`/rat/procset include_tracking 1` — that is the per-step dump the summary
+replaces. Without `storeTrajectory` the `ptk*` vectors are silently empty.
 
 ## Modelling choices & known differences vs DELTA-sim
 

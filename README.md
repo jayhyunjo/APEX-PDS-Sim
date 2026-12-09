@@ -238,6 +238,35 @@ from the `-dev` names to the versioned runtime libraries that *are* present
 on `wcgpu1`; the linker needs those names even though the runtime libraries
 exist.
 
+### The conda trap (bit us twice on `aswork`)
+
+`~/miniforge3/bin` sits ahead of `/usr/bin` on `PATH` and ships both a
+compiler and a ROOT. Neither is the one this project builds against, and
+both fail late and confusingly:
+
+| picked up | symptom |
+|---|---|
+| `miniforge3/bin/c++` (gcc 14) | `libstdc++.so: undefined reference to dladdr@GLIBC_2.2.5` — CMake can't compile its test program |
+| `miniforge3/bin/root-config` (ROOT 6.38) | configures fine, then a wall of `undefined reference` to `TF1`/`TChain`/`Minuit2` symbols at link |
+
+The ROOT one is the nastier of the two: it is *not* a missing library.
+ratpac-two was built against `/usr/local` ROOT 6.30.04, so `libRATPAC.so`
+needs 6.30 symbols that simply do not exist in 6.38.
+
+`make` now pins both by absolute path — `/usr/bin/c++`, `/usr/bin/cc`,
+and `-DROOT_DIR=/usr/local/cmake` (which also flips `CMakeLists.txt` to
+`NO_DEFAULT_PATH`, so `PATH` stops mattering for ROOT entirely). Override
+on a host where these live elsewhere:
+
+```bash
+make cxx_compiler=/path/to/c++ cc_compiler=/path/to/cc root_directory=/path/to/rootcmake
+```
+
+Note the variables are *not* called `CXX`/`CC`: make predefines those
+(`g++`, `cc`) with origin `default`, which `?=` will not overwrite — the
+pin would silently do nothing and the bare names would resolve back
+through `PATH`.
+
 ## Versions
 
 External packages are **not** included in this repository. The combination

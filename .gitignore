@@ -24,3 +24,6 @@ __pycache__/
 
 build-*/
 install-*/
+# `install` is a symlink to the current host's install-<host>/ tree, so the
+# `install/*` rule above (which only covers a directory's contents) misses it
+/install

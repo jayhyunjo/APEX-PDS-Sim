@@ -8,13 +8,13 @@
 #include <RAT/DS/MC.hh>
 #include <RAT/DS/MCTrack.hh>
 #include <RAT/DS/MCTrackStep.hh>
-#include <cmath>
-#include <limits>
 #include <RAT/DS/Root.hh>
 #include <RAT/DS/RunStore.hh>
 #include <RAT/Log.hh>
 #include <RAT/Processor.hh>
 #include <RAT/Rat.hh>
+#include <cmath>
+#include <limits>
 
 namespace PTP {
 
@@ -90,7 +90,7 @@ void NtupleProc::FillTrackSummary(RAT::DS::Root* ds) {
     int nBoundary = 0;
     double sipmEntryX = std::numeric_limits<double>::quiet_NaN();
     for (int stp = 1; stp < nSteps; stp++) {
-      RAT::DS::MCTrackStep *st = track->GetMCTrackStep(stp);
+      RAT::DS::MCTrackStep* st = track->GetMCTrackStep(stp);
       if (st->GetProcess() == "Transportation") nBoundary++;
       if (std::isnan(sipmEntryX) && st->GetVolume().find("sipm") != std::string::npos) {
         // position of the step BEFORE entry, i.e. as the photon arrives
