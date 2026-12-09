@@ -174,6 +174,44 @@ what "WLSed by PTPc" counts, how much sub-400 nm light their SiPM sees,
 and how the plate passthrough is booked; and run the Vikuiti-backplane
 cross-check (predicted ≈2.7 %) against an untuned Valencia number.
 
+
+### Check ledger (what has and has not been verified)
+
+| check | state |
+|---|---|
+| published LAr dispersion (Babicz et al.) implemented + validated | **done** — n(128) = 1.3588 vs measured 1.358 ± 0.003; PCE 4.52 ± 0.05 |
+| SiPM effective PDE calibrated to the 0.63 spec | **done** — 0.626 ± 0.002 at normal incidence |
+| budget reconciliation vs the slide-9 pie | **done** — all flows match except the passthrough |
+| escape directions measured (not inferred) | **done** |
+| direct no-passthrough test | **done** — 4.17 ± 0.05 vs their 4.33 |
+| residual localized | **done** — see below; my earlier Fresnel guess was **wrong** |
+| oblique-incidence PDE after recalibration | **done** — 0.626 (0°), 0.612 (45°), 0.587 (60°) |
+| Vikuiti backplane cross-check | **inconclusive** — foil drives stuck tracks 2.0 → 19.1 % |
+| SiPM-overhang sensitivity | **partial** — see below; the test confounds two effects |
+| FB118/PMMA measured curves | **blocked** — not public |
+| three questions for FLC/Valencia | **blocked** — unreachable |
+
+**Residual vs DELTA-sim, localized.** In the no-passthrough configuration we
+*produce* 3.4 % more 430 nm light than their pie implies (23.57 vs 22.79)
+but *deliver* 2.9 % less to the SiPMs (6.62 vs 6.82), i.e. our 430 nm
+transport is ~6 % less efficient. It decomposes as roughly: stuck-track
+artifact 1.4 % of the band, escape fraction 46.4 % vs their 44.1 %, and a
+~1 % PDE angular droop. **This refutes the sub-critical-Fresnel
+explanation given earlier** — Fresnel partial reflection would make us
+retain *more* light, not less.
+
+**The SiPM overhang is a large, unverified systematic.** Our 8.26 mm
+package overhangs the 5.5 mm plate edge, covering the 1 mm LAr gap and
+0.38 mm of the fused-silica edge; that overhang is what creates the
+sub-400 nm channel. Shrinking the package to 5.5 mm drops the total from
+4.52 to 2.58 %, but the `lappd` solid is `G4Box(width, width, thick)`, so
+this also cut the along-edge coverage — the test confounds two effects.
+Correcting for coverage (×0.666), the x-overhang alone is worth ~0.84 of
+the 1.29 % sub-400 channel. **If Valencia's SiPMs do not overhang the
+substrate, our comparable total would be ~3.7 %, i.e. below their
+4.38 %** rather than above it. Settling this needs either their exact
+SiPM placement or a non-square SiPM solid in our geometry.
+
 ### Budget reconciliation with the slide-9 pie (dsim variant)
 
 Every flow that can be cross-checked agrees with the pie and with
