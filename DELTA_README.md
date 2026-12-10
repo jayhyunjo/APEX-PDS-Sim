@@ -572,8 +572,14 @@ All three were verified to work before any PCE was quoted:
 
 | pTP film surface | PCE (FLC setup, 200k/4 seeds) | FLC |
 |---|---|---|
-| **ground** (= Lambertian, geometry default) | **11.21 +/- 0.08 %** | **11.04 %** (+1.5 %) |
-| polished (sigma_alpha = 0) | 19.35 +/- 0.10 % | -- |
+| **ground on all faces, Lambertian** (what `advanced_dsim.mac` pins) | **11.21 +/- 0.08 %** | **11.04 %** (+1.5 %) |
+| polished | 19.35 +/- 0.10 % | -- |
+| *frustrated rough film (the model that reproduces both References)* | *7.07 +/- 0.19 %* | *-- see the resolution section* |
+
+**Read this table with the resolution section below.**  Matching FLC's
+Advanced requires the max-retention Lambertian film, which is NOT the
+film that reproduces either Reference result; at the frustrated film
+that does, Advanced gives 7.07.
 
 The first Advanced run used the geometry default (polished, inherited
 from Reference) and came out +75 % above FLC.  Jay pointed at the film
@@ -601,7 +607,7 @@ was wrong.  Measured properly at 200k, within the `ground` family:
 
 | Advanced, FLC setup, ground film | PCE |
 |---|---|
-| sigma_alpha = 0 (geometry default) | 11.21 +/- 0.08 % |
+| sigma_alpha = 0 | 11.21 +/- 0.08 % |
 | sigma_alpha = 12 deg | 10.90 +/- 0.07 % |
 
 a 2.8 % effect (2.9 sigma) -- real but small.  The factor-1.7 lever is
@@ -729,10 +735,15 @@ free-face-rough film (the real detector) overshoots both Reference
 results by ~100 % and sits 40 % above FLC's Advanced.  All-faces-rough
 reproduces FLC's Advanced (+1.5 %) but overshoots both References;
 polished reproduces FLC's Reference (-2.9 %), sits +10 % from Valencia,
-and misses FLC's Advanced by 1.7x.  If FLC and Valencia both ran untuned surfaces,
-their three numbers are mutually inconsistent in our geometry -- that is
-a statement about the references, documented here with the untuned
-matrix, not something a surface knob of ours should paper over.
+and misses FLC's Advanced by 1.7x.
+
+**Refined by the Resolution section below.**  The "mutually
+inconsistent" reading was drawn before the frustrated-TIR film was
+tried.  With it, the two *Reference* numbers become mutually consistent
+-- one film reproduces FLC-Reference and Valencia simultaneously -- and
+the inconsistency narrows to FLC's **Advanced**, which needs a film
+that retains light where their own Reference needs one that loses it.
+The untuned matrix above stays as the parameter-free baseline.
 
 ### Why the ground film does not give the reference PCE
 
@@ -764,7 +775,14 @@ the rough film down, but not enough: lambda_abs 1 mm -> 7.30, 0.1 mm ->
 6.69, 0.02 mm -> 5.26, still 22 % above FLC at an absorption strength
 far beyond a small-Stokes-overlap tail.
 
-**3. The references simply do not contain rough-film physics.**  Their
+**3. (SUPERSEDED -- see "Resolution" below.)  The references do not
+contain *light-retaining* rough-film physics.**  This subsection
+concluded that the references are effectively specular and the
+disagreement is therefore expected.  That is half right: they are not
+Lambertian-rough.  But Jay pointed out they are not specular either --
+their rough film FRUSTRATES TIR, which the next section models and
+which reproduces both Reference results.  Kept for the Geant4 fact in
+it, which stands:  Their
 own published budgets are specular-transport budgets: FLC's 26.63 %
 backward + 30.08 % lateral + 25.32 % PMMA entry is reproduced
 bucket-by-bucket by our polished film and by nothing rough.  And
@@ -775,9 +793,10 @@ transports specularly unless someone deliberately builds a rough
 surface.  DELTA-sim (Python) has no film-transport physics at all.  So
 the reference numbers encode effectively-specular film transport by
 construction, our ground default models physics they never had, and the
-disagreement is expected, not a bug.  Which model describes the REAL
-film is a measurement question (reflectance / AFM / transmission of a
-witness coating).
+disagreement with a *Lambertian* film is expected.  Which model
+describes the REAL film is still a measurement question (reflectance /
+AFM / transmission of a witness coating), but the frustrated-TIR model
+below reproduces both references and matches the design's own premise.
 
 **Side finding that matters for the single-layer design:** under a
 POLISHED film, pTP self-absorption at 350 nm destroys the silica
@@ -891,37 +910,38 @@ need to be a controlled property of the real device.
 The planned single-layer design is the *opposite* choice from the
 physical Reference film: **polished pTP on purpose**, so that the 350 nm
 light stays locked in the first layer, with the SiPMs attached directly
-to that layer and no WLS-2 at all.  Everything above says that is the
-right instinct -- the lock is worth a factor ~1.8 in Advanced, and the
-only reason roughness helps Reference is that Reference leaves the
-locked layer unread.
+to that layer and no WLS-2 at all.  The frustrated-TIR result makes
+that case *stronger*, and also states its precondition sharply:
 
-We already have the relevant number measured, because Advanced DELTA
-reads the two layers independently: in the polished Advanced run the
-**350 nm channel alone delivers 13.19 % of all generated photons as
-detected PE**, from 28.3 % arriving at the silica edge.  That is
-essentially the single-layer figure of merit in this geometry -- it is
-collected without any help from the PMMA/BBT chain.
+- the double-WLS architecture exists **only** because a rough pTP film
+  frustrates TIR and cannot hold light in its substrate (the premise
+  that reproduces both Reference results);
+- so the single-layer concept is exactly the bet that this premise can
+  be engineered away.  In the Advanced geometry the same hardware gives
+  **19.35 % with a specular film vs 7.07 % with the frustrated one** --
+  a factor **2.7**, which is the value of winning that bet;
+- and it is all-or-nothing in the same sense: the gain lives in the
+  locked modes, so the surface has to stop frustrating TIR, not merely
+  be "better".
+
+We already have the figure of merit measured, because Advanced reads
+the two layers independently: in the polished run the **350 nm channel
+alone delivers 13.19 % of all generated photons as detected PE**, from
+28.3 % arriving at the silica edge, with no help from the PMMA/BBT
+chain.
 
 Caveats before treating 13 % as the single-layer answer: a real
 single-layer device has no PMMA, so its plate thickness, edge coverage
 and PDE-vs-wavelength all differ (the SiPM would see 350 nm at
 PDE ~0.50 across its whole face rather than on a 1.75 mm strip), and
-the lock is only as good as the surface -- the GLISUR scan above shows
-half the gain is gone by polish 0.90.  Building it as its own geometry
+the lock is only as good as the surface (the scans above: half the gain
+gone by polish 0.90, essentially all of it at the frustrated film), and
+self-absorption must be weak -- lambda_abs(350) = 0.1 mm alone drops
+silica arrivals 28.3 -> 2.6 %.  **Two film measurements gate this
+design: surface frustration and self-absorption.**  Building it as its
+own geometry
 is the natural next step; `Ptp/advanced.geo` plus
 `utilities/advanced_layout.py` are the template.
-
-### Design implication (the next study)
-
-The polished-vs-ground gap IS the design lever for a single-layer
-concept: an engineered smooth WLS surface (or pTP in a smooth matrix)
-nearly doubles the collector -- 10.90 -> 19.35 % in this geometry,
-carried by ~28 % of all generated photons arriving through the silica.
-The macros encode both limits: `advanced_dsim.mac` sets `ground`
-(FLC-faithful, realistic film), `advanced.mac` keeps `polished` (the
-smooth-film design limit).  Where between the two limits a real film
-sits is measured by the GLISUR polish scan below.
 
 ## Modelling choices & known differences vs DELTA-sim
 
