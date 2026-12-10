@@ -14,6 +14,8 @@ snapshots/
 reference_slides/
 reference slides/
 
+# the deck and its figures are tracked (all regenerable -- see slides/README.md)
+!slides/*.png
 # keep the reference Sankey figure (regenerable via utilities/delta_sankey.py)
 !delta_sankey.png
 !delta_sim_view.png
