@@ -2,11 +2,14 @@
 # delta_physical.mac -- OUR physical prediction for Reference DELTA.
 #
 # Identical to delta_sellmeier.mac (published Babicz LAr dispersion,
-# Broadcom NUV PDE curve, full Fresnel) EXCEPT that the pTP film keeps
-# the geometry default surface: GROUND, i.e. diffuse -- a real
-# vapour-deposited film is rough.  This is the configuration we believe,
-# as opposed to the FLC-benchmark runs, which override the film to
-# polished because FLC's Reference MC behaves specular.
+# Broadcom NUV PDE curve, full Fresnel) EXCEPT for the pTP film surface:
+# GLISUR with polish 0.97 -- a mostly-specular film with a small diffuse
+# component, which is what a decent evaporated coating should be.  This
+# value is anchored on Valencia: it reproduces their 4.38 % to +0.9 %
+# (4.42 +/- 0.05 at 200k), where a polished film overshoots by +10 %
+# and the fully-Lambertian limit (the bare geometry default) by +51 %.
+# The roughness curve is non-monotonic -- see "Can a rough film
+# reproduce FLC / Valencia Reference?" in DELTA_README.md.
 #
 # LAr dispersion: Babicz et al 2020 JINST 15 P09009, Table 7
 #   x  = a0 + aUV*l^2/(l^2-lUV^2) + aIR*l^2/(l^2-lIR^2)
@@ -30,6 +33,9 @@
 
 /rat/db/set OPTICS[LAr_delta] RINDEX_value1 [110.0,115.0,120.0,124.0,128.0,132.0,136.0,140.0,150.0,160.0,180.0,200.0,250.0,300.0,350.0,400.0,430.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0]
 /rat/db/set OPTICS[LAr_delta] RINDEX_value2 [2.6071,1.6131,1.4512,1.3937,1.3588,1.3355,1.3188,1.3063,1.2854,1.2727,1.2579,1.2498,1.2398,1.2353,1.2327,1.2310,1.2301,1.2296,1.2285,1.2274,1.2261,1.2226,1.2134,1.0018]
+
+/rat/db/set GEO[PTP] model "glisur"
+/rat/db/set GEO[PTP] polish 0.97
 
 /run/initialize
 

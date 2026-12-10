@@ -77,14 +77,14 @@ box_thickness: 247.5,
 position: [-0.999, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-// Surface finish: GROUND is the default -- a vapour-deposited pTP film
-// is rough, so the physical model of this detector scatters diffusely at
-// the film (with no property table attached, Geant4's unified model
-// makes every ground reflection pure Lambertian; sigma_alpha is inert).
-// The FLC-benchmark macros override this to "polished" at run time,
-// because FLC's Reference MC demonstrably behaves specular -- see
-// "What surface conditions Reference DELTA actually uses" in
-// DELTA_README.md.
+// Surface finish: GROUND is the default -- the physical film is rough,
+// not polished.  CAVEAT: with no property table attached, Geant4 turns
+// this into the fully-LAMBERTIAN extreme (SPECULARLOBECONSTANT defaults
+// to 0), which the reference comparisons exclude; a realistic
+// mostly-specular rough film is the GLISUR override used by
+// delta_physical.mac (model "glisur", polish 0.97, Valencia-anchored).
+// The FLC-benchmark macros override to "polished" instead.  See "Can a
+// rough film reproduce FLC / Valencia Reference?" in DELTA_README.md.
 finish: "ground",
 model: "unified",
 polish: 1.0,

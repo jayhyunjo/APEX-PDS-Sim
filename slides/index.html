@@ -406,7 +406,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   <ul style="font-size:31px">
     <li>their <span class="k">Reference</span> pie books 30 % lateral escape at the uninstrumented interfaces &mdash; light that exists only if the film <span class="k">guides</span> (specular). their <span class="k">Advanced</span> pie needs the same film to guide <span class="k">nothing</span></li>
     <li><span class="k">our geometry default is now ground</span> (the physical rough film). the 12 <code>delta*.mac</code> benchmark macros override it to <code>polished</code> with one documented line, because FLC&rsquo;s Reference MC behaves specular &mdash; that override is what their 4.33 % agreement requires</li>
-    <li><span class="k">our physical Reference prediction</span> (<code>delta_physical.mac</code>: ground film, published Sellmeier, NUV curve) is <span class="charge">6.61 &plusmn; 0.06 %</span>, against 4.83 % for the same optics with a polished film</li>
+    <li><span class="k">our physical Reference prediction</span> (<code>delta_physical.mac</code>: glisur 0.97 film, published Sellmeier, NUV curve) is <span class="charge">4.42 &plusmn; 0.05 %</span> &mdash; anchored on, and in +0.9 % agreement with, Valencia&rsquo;s 4.38</li>
     <li>roughness <span class="k">helps Reference, hurts Advanced</span> &mdash; and the reason is just <span class="k">where the SiPMs are</span>:
       <ul>
         <li><span class="k">Reference</span>: sensors only on the WLS2 edge. a polished film TIR-locks 350 nm inside pTP+silica, where it runs off an <span class="k">uninstrumented</span> edge and is lost. roughening lets it cross into WLS2 &mdash; measured: lateral silica escape <span class="num">11.8 &rarr; 1.0 %</span>, WLS2 absorption <span class="num">25.9 &rarr; 44.7 %</span></li>
@@ -419,21 +419,21 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 </section></div>
 
 <div class="slidewrap"><section class="slide">
-  <h2>Can a ground film reproduce FLC / Valencia Reference? <span class="charge">No</span></h2>
+  <h2>Can a rough film reproduce the references? <span class="k">Yes &mdash; Valencia almost exactly</span></h2>
   <table>
-    <tr class="headrow"><th>configuration</th><th>ground (physical)</th><th>polished (benchmark)</th></tr>
-    <tr><td>full Fresnel, flat 0.63</td><td class="num">6.10 &plusmn; 0.06 %</td><td class="num">3.22 %</td></tr>
-    <tr><td>forced VUV, flat 0.63</td><td class="num">7.39 &plusmn; 0.06 %</td><td class="num">3.97 %</td></tr>
-    <tr><td>forced VUV + no passthrough</td><td class="num">7.97 &plusmn; 0.06 %</td><td class="num charge">4.21 %</td></tr>
-    <tr><td>full Fresnel + NUV curve</td><td class="num">6.06 &plusmn; 0.06 %</td><td class="num">4.64 %</td></tr>
-    <tr><td>Sellmeier + NUV curve</td><td class="num">6.61 &plusmn; 0.06 %</td><td class="num">4.83 %</td></tr>
-    <tr class="hl"><td>FLC DELTA-sim / Valencia</td><td colspan="2" style="text-align:center"><span class="k">4.33 % / 4.38 %</span></td></tr>
+    <tr class="headrow"><th>pTP film</th><th>dsim conv. (FLC 4.33)</th><th>Sellmeier+NUV (Valencia 4.38)</th></tr>
+    <tr><td>polished (specular)</td><td class="num">4.21 &plusmn; 0.05</td><td class="num">4.83 &plusmn; 0.05</td></tr>
+    <tr><td>glisur polish 0.99</td><td class="num">3.99 &plusmn; 0.12</td><td class="num">4.27 &plusmn; 0.12</td></tr>
+    <tr class="hl"><td><span class="k">glisur polish 0.97</span></td><td class="num">4.04 &plusmn; 0.05 (200k)</td><td class="num charge">4.42 &plusmn; 0.05 (200k) &mdash; Valencia +0.9 %</td></tr>
+    <tr><td>glisur polish 0.90</td><td class="num">5.37 &plusmn; 0.13</td><td class="num">5.27 &plusmn; 0.13</td></tr>
+    <tr><td>Lambertian (unified/ground)</td><td class="num">7.97 &plusmn; 0.06</td><td class="num">6.61 &plusmn; 0.06</td></tr>
   </table>
-  <ul style="font-size:31px">
-    <li>every ground configuration overshoots by <span class="charge">40&ndash;85 %</span>; the whole convention matrix sits above the targets, so no VUV-entry / PDE / passthrough choice rescues it</li>
-    <li>not a calibration artifact: in-situ PDE per arrival is <span class="num">0.623 ground vs 0.630 polished</span> &mdash; the change is light <span class="k">delivery</span> (430 nm arrivals 7.34 &rarr; 12.01 % of generated)</li>
-    <li>the budget rules it out independently: FLC&rsquo;s pie books <span class="k">30.08 % escaping laterally at the interfaces</span> &mdash; film-guided light running off the dark silica edge. polished reproduces it (<span class="num">30.5</span>), ground destroys it (<span class="num">0.6</span>)</li>
-    <li>so the specular film isn&rsquo;t a choice we made to match a number &mdash; <span class="k">their own published budget forces it</span>. our physical prediction for the same hardware is <span class="charge">6.6 %</span>: a real rough film should collect ~50 % more than either reference MC says</li>
+  <ul style="font-size:30px">
+    <li>the curve is <span class="k">non-monotonic</span>: mild roughness first lowers the PCE below polished, the diffuse limit raises it &mdash; and Valencia sits in the dip</li>
+    <li>a <span class="k">mostly-specular film with a small diffuse component</span> (= a decent evaporated coating) reproduces Valencia to <span class="charge">+0.9 %</span>, far better than polished (+10 %); at polish 0.97 the FLC budget also holds (lateral 29.9 vs their 30.08)</li>
+    <li>only the <span class="k">fully-Lambertian extreme</span> is excluded (6.1&ndash;8.0 % across every convention)</li>
+    <li>consequence: at the Valencia-anchored roughness, <span class="k">Advanced gives ~18 %</span>, not FLC&rsquo;s 11.04 &mdash; the outlier is now specifically <span class="charge">FLC&rsquo;s Advanced</span>, which our scan reaches only in the diffuse extreme</li>
+    <li class="note">caveat: GLISUR polish is not a calibrated roughness; p = 0.97 is a one-parameter anchor on Valencia&rsquo;s PCE. the firm results are the curve&rsquo;s shape and the excluded extremes</li>
   </ul>
 </section></div>
 

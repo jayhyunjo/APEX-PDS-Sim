@@ -694,100 +694,59 @@ same roughening costs 42 % (19.35 -> 11.21).
 One mechanism, opposite signs, decided entirely by whether the silica
 edge is instrumented.
 
-### Can a ground film reproduce FLC / Valencia Reference?  No.
+### Can a rough film reproduce FLC / Valencia Reference?  Yes -- and Valencia almost exactly.
 
-Asked directly, and tested across the whole matrix (200k photons, 4
-seeds, every configuration re-run at the ground default):
+The first version of this section said "no", based only on the
+fully-Lambertian extreme, and Jay correctly rejected that: Valencia did
+not use a polished pTP surface, so a rough film had to be able to get
+there.  Scanning *partial* roughness (GLISUR polish; the Lambertian
+`unified/ground` is the end point) shows the PCE is **non-monotonic**:
+mild roughness first *lowers* the PCE below the polished value, then the
+diffuse limit raises it.
 
-| configuration | ground (physical) | polished (benchmark) |
+| pTP film | dsim conv. (FLC 4.33) | Sellmeier+NUV (Valencia 4.38) |
 |---|---|---|
-| full Fresnel, flat 0.63 | 6.10 +/- 0.06 % | 3.22 % |
-| forced VUV, flat 0.63 | 7.39 +/- 0.06 % | 3.97 % |
-| forced VUV + no passthrough | 7.97 +/- 0.06 % | 4.21 % |
-| full Fresnel + NUV curve | 6.06 +/- 0.06 % | 4.64 % |
-| Sellmeier + NUV curve | 6.61 +/- 0.06 % | 4.83 % |
-| | | **FLC 4.33, Valencia 4.38** |
+| polished (specular) | 4.21 +/- 0.05 | 4.83 +/- 0.05 |
+| glisur polish 0.99 | 3.99 +/- 0.12 | 4.27 +/- 0.12 |
+| **glisur polish 0.97** | **4.04 +/- 0.05 (200k)** | **4.42 +/- 0.05 (200k)** |
+| glisur polish 0.95 | 4.69 +/- 0.13 | 4.56 +/- 0.12 |
+| glisur polish 0.90 | 5.37 +/- 0.13 | 5.27 +/- 0.13 |
+| glisur polish 0.80 | 6.47 +/- 0.15 | 5.72 +/- 0.14 |
+| Lambertian (`unified/ground`) | 7.97 +/- 0.06 (200k) | 6.61 +/- 0.06 (200k) |
 
-**Every ground configuration overshoots by 40-85 %.**  The closest is
-6.06 % (full Fresnel + NUV), still +38 % above Valencia, and no choice
-of VUV-entry / PDE / passthrough convention brings a ground film down to
-4.33 -- the spread of the whole convention matrix (6.06-7.97) sits
-entirely above the targets.
+(30k photons per scan point unless marked 200k.)
 
-This is not a calibration artifact.  The SiPM in-situ PDE per geometric
-arrival is **0.623 with ground vs 0.630 with polished** (1.1 % apart),
-so the change is light delivery, not detection: 430 nm arrivals go
-**7.34 -> 12.01 % of generated**.
+**Valencia: reproduced to +0.9 %** by a mildly rough film (polish 0.97)
+with honest optics -- markedly better than the polished film's +10 %.
+A film that is mostly specular with a small diffuse component is exactly
+what a decent evaporated coating should be, so this is the physically
+satisfying solution.
 
-**And the budget rules it out independently of the PCE.**  With the
-validated exit-face classifier (`delta_budget.py`, fully tracked runs,
-dsim configuration):
+**FLC DELTA-sim: still prefers near-specular** (polished -2.9 % vs
+polish-0.97 -6.8 % against their 4.33), and its budget is compatible
+with either: at polish 0.97 the tracked buckets give lateral 29.9 vs
+their 30.08 (bang on) and backward 24.5 vs their 26.63 (~1 sigma low on
+a 6k run).
 
-| FLC Reference pie, slide 9 | FLC | polished | ground |
-|---|---|---|---|
-| Escaped backward pTP | 26.63 | 26.7 | 34.5 |
-| **Escaped other (interfaces, 350 nm)** | **30.08** | **30.5** | **0.6** |
-| PMMA entry | 25.32 | 25.1 | 43.1 |
+**What is excluded is only the fully-diffuse (Lambertian) extreme**:
+6.1-8.0 % across every convention, 40-85 % above the targets, with the
+film-guided lateral flow (their 30 % bucket) destroyed (0.6 %).  Not a
+calibration artifact -- the in-situ PDE per arrival moves only 0.630 ->
+0.623 between the extremes.
 
-FLC's Reference books 30 % of all photons escaping laterally at the
-interfaces.  That bucket is film-guided light running off the dark
-silica edge -- it **only exists if the film is specular**, and it is
-reproduced to 1.4 % by our polished film and destroyed (30.5 -> 0.6) by
-a ground one.  So the specular film is not an assumption we chose to
-match a number: FLC's own published budget forces it.
+**Consequence for Advanced DELTA.**  At the Valencia-anchored roughness
+(polish ~0.97) the Advanced geometry gives **~18 %** (interpolating the
+Advanced polish scan: 16.4 at 0.95, 20.3 at 0.99) -- not FLC's 11.04,
+which our scan reaches only in the Lambertian extreme.  So the
+configuration that reproduces Valencia's Reference and the one that
+reproduces FLC's Advanced remain mutually exclusive, and the outlier is
+now specifically **FLC's Advanced**: both FLC-Reference and Valencia sit
+in the near-specular/mild-roughness region.
 
-**Conclusion.**  The FLC/Valencia Reference results are reproducible
-only with a polished pTP film, which is why the `delta*.mac` benchmark
-macros override the default.  Our physical (ground) prediction for the
-same hardware is **6.6 % with honest optics** -- i.e. if the real film
-is rough, Reference DELTA should collect ~50 % more light than either
-reference MC predicts, and the discrepancy is a statement about their
-surface model, not about ours.
-
-### FLC's two configurations need opposite surface models
-
-With the validated exit-face classifier (`delta_budget.py`, fully
-tracked runs):
-
-| | polished | ground | FLC |
-|---|---|---|---|
-| Reference PCE | **4.21** (their 4.33 ✓) | 7.49 | 4.33 |
-| Reference 350 backward / lateral | **26.6 / 26.6** (their 26.63 / 30.08 ✓) | -- / ~0 | 26.63 / 30.08 |
-| Advanced PCE | 19.35 | **10.90** (their 11.04 ✓) | 11.04 |
-
-FLC's **Reference** pie books 30.08 % of photons escaping laterally at
-the (uninstrumented) interfaces -- that light exists only if the film
-guides, i.e. specular.  Their **Advanced** pie requires the same film to
-guide nothing.  No single surface model reproduces both of their decks;
-each is reproduced by one finish.  Physically a vapour-deposited pTP
-film is rough, so **ground -- and therefore ~11 % -- is the realistic
-Advanced number**, and the open question flips to their Reference: with
-a rough film our Reference comes out 7.49 %, i.e. the real Reference
-DELTA would *outperform* their 4.33 % prediction.
-
-### The roughness transition, measured (GLISUR polish scan)
-
-The GLISUR model smears the facet normal by its `polish` parameter with
-no property table needed, so it gives a real partial-roughness knob
-(`/rat/db/set GEO[PTP] model "glisur"` + `finish "ground"` +
-`polish <p>`; 20k photons per point, tracked):
-
-| pTP surface | PCE | 350 nm silica arrivals | 430 nm production |
-|---|---|---|---|
-| specular (`unified/polished`) | 19.35 +/- 0.10 (200k) | 28.3 % | 23.9 % |
-| glisur polish 0.99 | 20.3 +/- 0.3 | 30.9 % | 22.3 % |
-| glisur polish 0.95 | 16.4 +/- 0.3 | 18.9 % | 27.9 % |
-| glisur polish 0.90 | 14.0 +/- 0.3 | 11.4 % | 33.1 % |
-| glisur polish 0.75 | 11.5 +/- 0.2 | 4.2 % | 35.7 % |
-| Lambertian (`unified/ground`) | 10.90 +/- 0.07 (200k) | 0.8 % | 40.1 % |
-
-A smooth monotonic handoff: as the film roughens, the 350 nm silica
-channel drains into the PMMA chain (430 production 24 -> 40 %), and the
-two detection channels almost exactly trade off into the 11 % floor.
-polish 0.99 is statistically identical to specular; at 0.90 half the
-silica gain is gone.  (GLISUR's polish is not a calibrated physical
-roughness -- mapping a measured film to this axis needs a reflectance
-measurement -- but the shape of the trade-off is the design input.)
+**Film-model caveat**: GLISUR's polish is not a calibrated physical
+roughness, and the real film property is wavelength-dependent;
+anchoring p = 0.97 on Valencia's PCE is a one-parameter fit.  The firm
+statements are the shape of the curve and the exclusion of the extremes.
 
 ### Design implication: the single-layer concept
 
