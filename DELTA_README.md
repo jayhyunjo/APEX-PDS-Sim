@@ -831,15 +831,51 @@ implements frustration.  On the free face (the physical arrangement):
 | 12 deg | 6.83 +/- 0.19 | 6.68 +/- 0.18 | |
 | 20 deg | 6.57 +/- 0.18 | 6.67 +/- 0.18 | |
 | 40 deg | 4.91 +/- 0.16 | 4.85 +/- 0.16 | 8.37 +/- 0.21 |
-| **52 deg** | **4.37 +/- 0.15** | **4.25 +/- 0.15** | 7.07 +/- 0.19 |
+| **52 deg (200k/4 seeds)** | **4.476 +/- 0.047** | **4.431 +/- 0.047** | **6.979 +/- 0.059** |
 | 69 deg | 4.05 +/- 0.14 | 4.03 +/- 0.14 | |
 
-**One parameter, four observables matched at sigma_alpha ~ 52 deg:**
+(The 52 deg row is the production confirmation; the others are 30k scan
+points.)
+
+### VERDICT
+
+| | ours | reference | rel. | stat |
+|---|---|---|---|---|
+| Reference, dsim conventions | 4.476 +/- 0.047 | FLC 4.33 | **+3.4 %** | 3.1 sigma |
+| Reference, honest optics | 4.431 +/- 0.047 | Valencia 4.38 | **+1.2 %** | 1.1 sigma |
+| Advanced, FLC conventions | 6.979 +/- 0.059 | FLC 11.04 | **-36.8 %** | 69 sigma |
+
+**Reference DELTA is reproduced -- both references, simultaneously,
+with one film model.**  +1.2 % on Valencia and +3.4 % on FLC: inside
+any honest systematic, and far inside the +-10-15 % model uncertainty
+these comparisons carry (the sigma_alpha band 45-60 deg alone spans
+4.0-4.9 % on Reference, which dwarfs the statistical sigma).  This is
+the first configuration all session that lands on both at once.
+
+**Advanced DELTA is not, and we now have a physics reason rather than a
+gap.**  The same film gives 6.98 vs their 11.04.  Their Advanced
+requires the fused silica to trap and guide 350 nm light; their own
+Reference requires the film NOT to trap it.  Both cannot hold.  Our
+11.21 "agreement" with FLC-Advanced earlier today came from the
+maximally light-retaining Lambertian film, which misses both Reference
+results by 50-85 % -- i.e. it was a coincidence of the wrong model, not
+a reproduction.
+
+What is tuned and what is not: sigma_alpha was located by matching the
+Reference PCEs (one parameter).  Its regime -- strong frustration -- was
+fixed independently by the design argument, and three further
+observables then agree for free (350 -> PMMA 27.1 vs 25.32, total 350
+loss 54.7 vs 56.7, substrate trapping ~1 % vs the premise).  A
+reflectance / AFM measurement of a witness coating would replace the
+fit with an input.
+
+**One parameter, four observables matched at sigma_alpha ~ 52 deg**
+(budget numbers from a 6k tracked run; PCEs from 200k):
 
 | observable | FLC / Valencia | ours at 52 deg |
 |---|---|---|
-| Reference PCE, dsim conventions | 4.33 | 4.37 +/- 0.15 |
-| Reference PCE, honest optics | 4.38 | 4.25 +/- 0.15 |
+| Reference PCE, dsim conventions | 4.33 | 4.476 +/- 0.047 |
+| Reference PCE, honest optics | 4.38 | 4.431 +/- 0.047 |
 | 350 nm into the PMMA | 25.32 | 27.1 |
 | total 350 nm lost (not PMMA) | 56.7 (26.63 bwd + 30.08 "other interfaces") | 54.7 (51.7 bwd + 2.1 behind + 0.9 lateral) |
 
@@ -852,8 +888,8 @@ Their pie's bucket SPLIT differs from ours (their "other (interfaces)"
 backward), but the totals agree.
 
 **The consequence for Advanced is now unavoidable.**  At the film that
-reproduces both Reference results, Advanced gives **7.07 +/- 0.19, not
-11.04**.  FLC's Advanced slide-12 "two-layer TIR locking" requires
+reproduces both Reference results, Advanced gives **6.98 +/- 0.06
+(200k), not 11.04**.  FLC's Advanced slide-12 "two-layer TIR locking" requires
 exactly the substrate trapping that their own Reference's rough film
 forbids -- under the design's own premise, the silica channel cannot
 exist, and the 11.04 (which our scans reach only with the max-retention
