@@ -664,14 +664,35 @@ physical `ground` default:
 | `delta_sellmeier.mac` | polished | 4.83 +/- 0.05 % |
 | **`delta_physical.mac`** | **ground** | **6.61 +/- 0.06 %** |
 
-**The roughness helps Reference and hurts Advanced, and that is
-coherent.**  Roughening redirects 350 nm light out of the film+silica
-waveguide and into the PMMA chain.  In Reference the silica edge is
-dark, so that light was being wasted -- scattering it into the PMMA
-*gains* 37 %.  In Advanced the silica edge is instrumented and is the
-more efficient path, so the same scattering *costs* 42 %
-(19.35 -> 11.21).  One mechanism, opposite signs, set entirely by
-whether the silica is read out.
+**The roughness helps Reference and hurts Advanced, and the reason is
+simply where the SiPMs are.**
+
+*Reference*: the SiPMs touch only the WLS2 (PMMA) edge.  A polished film
+TIR-locks 350 nm light inside the pTP+fused-silica system, where it
+bounces until it runs off an uninstrumented edge -- it never reaches the
+layer that is read out.  Roughening breaks the lock and lets that light
+cross into the WLS2, where BBT converts it and the SiPMs see it.
+Measured on the 350 nm band (% of all generated):
+
+| 350 nm fate | polished | ground | |
+|---|---|---|---|
+| **crossed into WLS2** (absorbed by BBT) | 25.94 | **44.73** | **+18.8** |
+| escaped laterally at the silica/film edge | 11.79 | **0.97** | -10.8 |
+| escaped backward into the LAr | 41.48 | 36.45 | -5.0 |
+| reached a SiPM directly | 3.14 | 0.12 | -3.0 |
+
+The lateral-escape term -- the trapped light running off the dark silica
+edge -- essentially vanishes, and almost all of it reappears as WLS2
+absorption.  PCE 4.63 -> 7.49 % on this run.
+
+*Advanced*: the SiPMs span the fused silica **and** the WLS2, so the
+trapped light is no longer wasted -- it is read out directly at the
+silica edge, and that path is the more efficient of the two.  Breaking
+the lock now moves light off the better path onto the worse one, so the
+same roughening costs 42 % (19.35 -> 11.21).
+
+One mechanism, opposite signs, decided entirely by whether the silica
+edge is instrumented.
 
 ### FLC's two configurations need opposite surface models
 
