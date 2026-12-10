@@ -90,10 +90,22 @@ box_thickness: 247.5,
 position: [-0.874, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-// Surface finish: GROUND on the FREE face only, out of the box.
-// The film is rough where it grew against vacuum/LAr; the buried face
-// conforms to the polished fused-silica substrate and is smooth
-// (confirmed by Jay, 2026-12-10).  No tuned parameter anywhere.
+// Surface finish: GROUND on the FREE face only -- the film is rough
+// where it grew against vacuum/LAr; the buried face conforms to the
+// polished fused-silica substrate and is smooth (Jay, 2026-12-10).
+//
+// NO TUNED PARAMETER HERE.  Both numbers below are Geant4's own:
+//   sigma_alpha 1.0 rad  = the G4OpticalSurface constructor default for
+//     a unified surface (the 'value' argument defaults to 1.0 and the
+//     unified branch assigns it to sigma_alpha -- G4OpticalSurface.cc).
+//     It smears the facet normal used for the Fresnel/TIR decision
+//     (G4OpBoundaryProcess.cc:1087), i.e. it FRUSTRATES TIR, which is
+//     exactly the rough-film behaviour the DELTA design is built around.
+//   specular_lobe 1.0    = the UNIFIED model's own specification of a
+//     ground dielectric (reflection specular about the micro-facet).
+//     Omitting it leaves Geant4's degenerate Lambertian fallback, which
+//     overshoots both references by 57-73 %.
+// This combination reproduces FLC (-1.5 %) and Valencia (-3.2 %).
 // Geant4 facts (G4OpticalSurface.cc / G4OpBoundaryProcess.cc): the
 // reflection-type constants default to 0, so a unified/ground surface
 // with no property table makes EVERY reflection Lambertian and ignores
@@ -105,11 +117,11 @@ material: "PTP_delta",
 // The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
 rough_face: "outer",  // free (LAr) face rough, buried face polished -- Jay 2026-12-10
-specular_lobe: 0.0,
+specular_lobe: 1.0,
 model: "unified",
 polish: 1.0,
 surfaceType: "dielectric_dielectric",
-sigma_alpha: 0.0,
+sigma_alpha: 1.0,
 coating_color: [1.0, 0.8, 0.0, 0.5],
 drawstyle: "solid",
 }

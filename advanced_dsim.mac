@@ -49,6 +49,7 @@
 # now the physical one (free face only), which gives a different number,
 # so this FLC-comparison run pins its own surface explicitly.
 /rat/db/set GEO[PTP] specular_lobe 0.0
+/rat/db/set GEO[PTP] sigma_alpha 0.0
 /rat/db/set GEO[PTP] rough_face "skin"
 
 # Index-match the pTP to LAr in the VUV only (no photons exist between

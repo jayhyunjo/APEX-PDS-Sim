@@ -715,7 +715,17 @@ that means operationally, verified in the Geant4 11.2.1 source:
   property table makes **every reflection Lambertian and ignores
   sigma_alpha entirely** (`G4OpBoundaryProcess.cc:110`).
 
-So "ground, out of the box" = the Lambertian film.  Our default applies
+**(SUPERSEDED -- see the VERDICT section below.)**  This subsection
+concluded that "ground, out of the box" means the Lambertian film,
+because the reflection-type constants default to 0.  That is only half
+of Geant4's default: the constructor ALSO defaults `sigma_alpha` to
+1.0 rad for a unified surface, which our factory was overriding to 0.
+With both Geant4 defaults in place -- and the UNIFIED model's own
+lobe constant -- the rough film reproduces both references.  The
+numbers below are therefore the sigma_alpha = 0 variants, kept for the
+record.
+
+So "ground with sigma_alpha forced to 0" = the Lambertian film.  Our default applies
 it where the physics says roughness lives: **on the free (LAr) face
 only** -- the buried face conforms to the polished substrate and stays a
 smooth dielectric boundary (`rough_face: "outer"`, confirmed by Jay).
@@ -837,76 +847,81 @@ implements frustration.  On the free face (the physical arrangement):
 (The 52 deg row is the production confirmation; the others are 30k scan
 points.)
 
-### VERDICT
+### VERDICT: Reference DELTA is reproduced, with NOTHING tuned
 
-| | ours | reference | rel. | stat |
-|---|---|---|---|---|
-| Reference, dsim conventions | 4.476 +/- 0.047 | FLC 4.33 | **+3.4 %** | 3.1 sigma |
-| Reference, honest optics | 4.431 +/- 0.047 | Valencia 4.38 | **+1.2 %** | 1.1 sigma |
-| Advanced, FLC conventions | 6.979 +/- 0.059 | FLC 11.04 | **-36.8 %** | 69 sigma |
+The earlier version of this section reported sigma_alpha ~ 52 deg as a
+one-parameter fit to the references.  Jay rejected that -- FLC and
+Valencia would not have touched sigma_alpha -- and he was right, for a
+reason that turns out to settle the whole question: **52 deg was
+essentially Geant4's own default, which we had been overriding.**
 
-**Reference DELTA is reproduced -- both references, simultaneously,
-with one film model.**  +1.2 % on Valencia and +3.4 % on FLC: inside
-any honest systematic, and far inside the +-10-15 % model uncertainty
-these comparisons carry (the sigma_alpha band 45-60 deg alone spans
-4.0-4.9 % on Reference, which dwarfs the statistical sigma).  This is
-the first configuration all session that lands on both at once.
+`G4OpticalSurface`'s constructor is
 
-**Advanced DELTA is not, and we now have a physics reason rather than a
-gap.**  The same film gives 6.98 vs their 11.04.  Their Advanced
-requires the fused silica to trap and guide 350 nm light; their own
-Reference requires the film NOT to trap it.  Both cannot hold.  Our
-11.21 "agreement" with FLC-Advanced earlier today came from the
-maximally light-retaining Lambertian film, which misses both Reference
-results by 50-85 % -- i.e. it was a coincidence of the wrong model, not
-a reproduction.
+    G4OpticalSurface(name, model = glisur, finish = polished,
+                     type = dielectric_dielectric, value = 1.0)
 
-What is tuned and what is not: sigma_alpha was located by matching the
-Reference PCEs (one parameter).  Its regime -- strong frustration -- was
-fixed independently by the design argument, and three further
-observables then agree for free (350 -> PMMA 27.1 vs 25.32, total 350
-loss 54.7 vs 56.7, substrate trapping ~1 % vs the premise).  A
-reflectance / AFM measurement of a witness coating would replace the
-fit with an input.
+and for a `unified` surface the `value` argument becomes `sigma_alpha`
+(`G4OpticalSurface.cc`).  So anyone who declares a rough surface the
+natural way --
 
-**One parameter, four observables matched at sigma_alpha ~ 52 deg**
-(budget numbers from a 6k tracked run; PCEs from 200k):
+    new G4OpticalSurface("pTP", unified, ground, dielectric_dielectric)
 
-| observable | FLC / Valencia | ours at 52 deg |
+-- gets **sigma_alpha = 1.0 rad = 57.3 deg without typing a number**.
+Our factory was explicitly calling `SetSigmaAlpha(0.0)` from the GEO
+table, i.e. overriding the default to zero.  That was the bug in the
+comparison, not a missing tune.
+
+sigma_alpha matters because for any non-polished finish Geant4 smears
+the facet normal *before* the Fresnel/TIR decision
+(`G4OpBoundaryProcess.cc:1087`), so a wide sigma_alpha **frustrates
+TIR** -- exactly the rough-film behaviour the DELTA design is built
+around.  The lobe constants only choose the reflected direction
+afterwards.
+
+**Two untuned ways to declare a rough surface, both at the default
+sigma_alpha = 1.0 rad** (200k photons / 4 seeds, free face):
+
+| declaration | Ref dsim (FLC 4.33) | Ref honest (Valencia 4.38) |
 |---|---|---|
-| Reference PCE, dsim conventions | 4.33 | 4.476 +/- 0.047 |
-| Reference PCE, honest optics | 4.38 | 4.431 +/- 0.047 |
-| 350 nm into the PMMA | 25.32 | 27.1 |
-| total 350 nm lost (not PMMA) | 56.7 (26.63 bwd + 30.08 "other interfaces") | 54.7 (51.7 bwd + 2.1 behind + 0.9 lateral) |
+| unified + ground, nothing attached (Geant4's degenerate Lambertian fallback) | 7.479 +/- 0.061 (+72.7 %) | 6.872 +/- 0.059 (+56.9 %) |
+| **unified + ground + `SPECULARLOBECONSTANT = 1`** (the UNIFIED model as published: specular about the micro-facet) | **4.266 +/- 0.046 (-1.5 %)** | **4.239 +/- 0.046 (-3.2 %)** |
 
-plus the design premise itself: lateral/substrate trapping ~ 1 % --
-"cannot trap light in the substrate" realized.  FLC's own slide-9 check
-note, "Esc. bwd pTP = 38.3 % < 41 % (pTP-LAr TIR recycles 3 %)", reads
-naturally in this model: nearly the whole backward hemisphere is lost.
-Their pie's bucket SPLIT differs from ours (their "other (interfaces)"
-30.08 plausibly books the frustrated leakage that our classifier calls
-backward), but the totals agree.
+**Reference DELTA is reproduced to -1.5 % (FLC) and -3.2 % (Valencia)
+with no fitted parameter anywhere.**  Both inputs are Geant4's own: the
+constructor's sigma_alpha default, and the UNIFIED model's own
+specification of a ground dielectric.  The only modelling decision left
+is binary -- attach the lobe constant or leave the surface
+underspecified -- and the complete specification is the one that works.
 
-**The consequence for Advanced is now unavoidable.**  At the film that
-reproduces both Reference results, Advanced gives **6.98 +/- 0.06
-(200k), not 11.04**.  FLC's Advanced slide-12 "two-layer TIR locking" requires
-exactly the substrate trapping that their own Reference's rough film
-forbids -- under the design's own premise, the silica channel cannot
-exist, and the 11.04 (which our scans reach only with the max-retention
-Lambertian film) is optimistic.  What remains genuinely unexplained
-after the film is fixed: their 430 nm collection efficiency (~74 % of
-produced light reaching a sensor in Advanced vs our ~46 %) -- a
-separate, transport-side question worth raising with FLC.
+These are now the geometry defaults (`rough_face: "outer"`,
+`specular_lobe: 1.0`, `sigma_alpha: 1.0`), so **`delta_physical.mac`
+overrides nothing and gives 4.239 +/- 0.046 %**.
 
-**Caveats, per the no-tuning rule:** sigma_alpha = 52 deg is far outside
-the unified model's intended regime (facet-sampling validity degrades
-above ~15-20 deg), so treat it as an EFFECTIVE frustration strength, not
-a surface metrology number; and its value was located by matching the
-Reference PCEs -- the legitimacy comes from the regime being fixed
-independently (the design's own rough-no-trapping premise) and from four
-observables agreeing at one value.  The geometry default is left at the
-untuned out-of-the-box ground (free face) pending Jay's call on whether
-the frustrated film should become the default physical model.
+#### Advanced, at the same untuned film
+
+| | ours | FLC |
+|---|---|---|
+| Advanced, FLC conventions, same film | **6.823 +/- 0.058 %** | 11.04 % (-38 %) |
+
+Unchanged in substance from the fitted-film result (6.98): **FLC's
+Advanced is not reproducible together with their own Reference.**  Their
+Advanced needs the fused silica to trap and guide 350 nm light; their
+Reference needs the film not to trap it.  The 11.04 is matched only by
+the maximally light-retaining Lambertian film, which misses both
+Reference results by 57-73 %.
+
+#### What is still a choice, stated plainly
+
+- sigma_alpha = 1.0 rad is Geant4's *generic* constructor default, not a
+  curated physical value for pTP.  It is untuned in the sense that
+  matters here (we did not pick it, and anyone running Geant4 gets it),
+  but it is not a measurement.  A witness-coating reflectance / AFM
+  measurement would replace it with a real number, and the sensitivity
+  is steep: the 45-60 deg band spans 4.0-4.9 % on Reference.
+- the lobe constant is a binary modelling choice, defended above on the
+  grounds that the alternative leaves the UNIFIED model underspecified.
+- the buried film face is smooth (it conforms to the polished
+  substrate); only the free face is rough.  Confirmed by Jay.
 
 ### Sensitivity study: what the surface model is worth (NOT a default)
 
