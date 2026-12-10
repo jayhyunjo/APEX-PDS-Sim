@@ -77,19 +77,23 @@ box_thickness: 247.5,
 position: [-0.999, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-// Surface finish: GROUND is the default -- the physical film is rough,
-// not polished.  CAVEAT: with no property table attached, Geant4 turns
-// this into the fully-LAMBERTIAN extreme (SPECULARLOBECONSTANT defaults
-// to 0), which the reference comparisons exclude; a realistic
-// mostly-specular rough film is the GLISUR override used by
-// delta_physical.mac (model "glisur", polish 0.97, Valencia-anchored).
-// The FLC-benchmark macros override to "polished" instead.  See "Can a
-// rough film reproduce FLC / Valencia Reference?" in DELTA_README.md.
+// Surface finish: GROUND, period -- the physical film is rough, never
+// polished.  specular_lobe = 1 makes this the standard micro-facet
+// ground surface: every reflection is specular about a facet normal
+// smeared by sigma_alpha (the ONE unknown film parameter, radians).
+// Without specular_lobe Geant4 silently degrades "ground" to a pure
+// Lambertian scatterer, which the reference comparisons exclude.
+// sigma_alpha = 0.0105 (0.6 deg): anchored on Valencia -- this value
+// reproduces their 4.38 % to 0.5 % with honest optics; the full
+// sigma_alpha scan is in DELTA_README.md (Valencia-consistent band
+// is roughly 0.5-1 deg; by 2 deg the PCE is already 4.8).
+// The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
+specular_lobe: 1.0,
 model: "unified",
 polish: 1.0,
 surfaceType: "dielectric_dielectric",
-sigma_alpha: 0.0,
+sigma_alpha: 0.0105,
 coating_color: [1.0, 0.8, 0.0, 0.5],
 drawstyle: "solid",
 }

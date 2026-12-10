@@ -5,6 +5,7 @@
 #include <G4LogicalSkinSurface.hh>
 #include <G4LogicalVolume.hh>
 #include <G4Material.hh>
+#include <G4MaterialPropertiesTable.hh>
 #include <G4OpticalSurface.hh>
 #include <G4PVPlacement.hh>
 #include <G4ThreeVector.hh>
@@ -152,6 +153,36 @@ G4VPhysicalVolume* GeoPTPCoatingFactory::Construct(RAT::DBLinkPtr table) {
   ptpOpticalSurface->SetFinish(GetOpticalSurfaceFinish(ifinish));
   ptpOpticalSurface->SetSigmaAlpha(sigmaAlpha);
   ptpOpticalSurface->SetPolish(ipolish);
+
+  // UNIFIED-model reflection-type constants.  Without a property table
+  // Geant4 leaves SPECULARLOBECONSTANT etc. at 0, which silently turns a
+  // "ground" finish into a PURE LAMBERTIAN scatterer (every reflection
+  // diffuse) -- the extreme, not a realistic rough film.  The standard
+  // micro-facet treatment of a ground dielectric is specular reflection
+  // about the sigma_alpha-smeared facet normal: specular_lobe = 1.
+  // All three constants are optional table fields (default 0, i.e. the
+  // historical behaviour); the remainder to 1 is the diffuse fraction.
+  double lobe = 0.0, spike = 0.0, backscatter = 0.0;
+  try {
+    lobe = table->GetD("specular_lobe");
+  } catch (RAT::DBNotFoundError& e) {
+  }
+  try {
+    spike = table->GetD("specular_spike");
+  } catch (RAT::DBNotFoundError& e) {
+  }
+  try {
+    backscatter = table->GetD("backscatter");
+  } catch (RAT::DBNotFoundError& e) {
+  }
+  if (lobe > 0.0 || spike > 0.0 || backscatter > 0.0) {
+    G4MaterialPropertiesTable* surfMPT = new G4MaterialPropertiesTable();
+    std::vector<G4double> e = {1.0 * CLHEP::eV, 12.5 * CLHEP::eV};
+    surfMPT->AddProperty("SPECULARLOBECONSTANT", e, {lobe, lobe});
+    surfMPT->AddProperty("SPECULARSPIKECONSTANT", e, {spike, spike});
+    surfMPT->AddProperty("BACKSCATTERCONSTANT", e, {backscatter, backscatter});
+    ptpOpticalSurface->SetMaterialPropertiesTable(surfMPT);
+  }
 
   // Attach the optical surface to the entire logical volume (skin surface)
   new G4LogicalSkinSurface("PTPCoating_SkinSurface", coatingLog, ptpOpticalSurface);

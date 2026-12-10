@@ -638,7 +638,7 @@ FLC's own Reference MC demonstrably behaves specular.
 
 | surface | treatment | note |
 |---|---|---|
-| pTP film skin | **default `unified/ground`** (= Lambertian); benchmark macros set `polished` | the one switch worth a factor 1.7 |
+| pTP film skin | **default `unified/ground` + `specular_lobe 1` + `sigma_alpha 0.6 deg`** (micro-facet); benchmark macros set `polished`; `advanced_dsim.mac` sets `specular_lobe 0` (Lambertian, FLC-faithful) | the decisive surface |
 | silica-LAr, LAr-PMMA, PMMA faces | *no surface attached* -> Geant4 default | perfectly smooth Fresnel/Snell/TIR |
 | Vikuiti (y-edges + z-strips) | `glisur/polished/dielectric_metal`, R 0.98 | specular mirror |
 | PTFE back-reflector (Advanced) | `unified/groundfrontpainted/dielectric_dielectric`, R 0.98 | true Lambertian |
@@ -694,59 +694,57 @@ same roughening costs 42 % (19.35 -> 11.21).
 One mechanism, opposite signs, decided entirely by whether the silica
 edge is instrumented.
 
-### Can a rough film reproduce FLC / Valencia Reference?  Yes -- and Valencia almost exactly.
+### Can a ground film reproduce FLC / Valencia Reference?  Yes.
 
-The first version of this section said "no", based only on the
-fully-Lambertian extreme, and Jay correctly rejected that: Valencia did
-not use a polished pTP surface, so a rough film had to be able to get
-there.  Scanning *partial* roughness (GLISUR polish; the Lambertian
-`unified/ground` is the end point) shows the PCE is **non-monotonic**:
-mild roughness first *lowers* the PCE below the polished value, then the
-diffuse limit raises it.
+The configuration is **ground, period** -- no polished film anywhere in
+the physical model, and no GLISUR polish parameter.  What made earlier
+"ground" runs overshoot by 50-85 % was a Geant4 trap, not the finish:
+with no property table on the coating skin, SPECULARLOBECONSTANT
+defaults to 0 and every ground reflection is PURE LAMBERTIAN -- the
+extreme, not a rough film.  `GeoPTPCoatingFactory` now attaches the
+reflection-type constants (new optional GEO fields `specular_lobe`,
+`specular_spike`, `backscatter`), so `ground` + `specular_lobe: 1` is
+the standard micro-facet surface: every reflection is specular about a
+facet normal smeared by `sigma_alpha`, the one unknown film parameter.
 
-| pTP film | dsim conv. (FLC 4.33) | Sellmeier+NUV (Valencia 4.38) |
+The sigma_alpha scan (ground micro-facet, 30k/point):
+
+| sigma_alpha | dsim conv. (FLC 4.33) | Sellmeier+NUV (Valencia 4.38) |
 |---|---|---|
-| polished (specular) | 4.21 +/- 0.05 | 4.83 +/- 0.05 |
-| glisur polish 0.99 | 3.99 +/- 0.12 | 4.27 +/- 0.12 |
-| **glisur polish 0.97** | **4.04 +/- 0.05 (200k)** | **4.42 +/- 0.05 (200k)** |
-| glisur polish 0.95 | 4.69 +/- 0.13 | 4.56 +/- 0.12 |
-| glisur polish 0.90 | 5.37 +/- 0.13 | 5.27 +/- 0.13 |
-| glisur polish 0.80 | 6.47 +/- 0.15 | 5.72 +/- 0.14 |
-| Lambertian (`unified/ground`) | 7.97 +/- 0.06 (200k) | 6.61 +/- 0.06 (200k) |
+| 0.6 deg | 3.83 +/- 0.11 | **4.36 +/- 0.12** |
+| 2.0 deg | 5.33 +/- 0.13 | 4.84 +/- 0.13 |
+| 2.9 deg | 5.59 +/- 0.14 | 5.17 +/- 0.13 |
+| 6.0 deg | 6.43 +/- 0.15 | 5.73 +/- 0.14 |
+| 12 deg | 6.26 +/- 0.14 | 5.89 +/- 0.14 |
+| (Lambertian, lobe = 0) | 7.97 +/- 0.06 | 6.61 +/- 0.06 |
 
-(30k photons per scan point unless marked 200k.)
+**The geometry default is ground with sigma_alpha = 0.6 deg**, anchored
+on Valencia, and at 200 k photons the bare default --
+`delta_physical.mac`, which overrides nothing at all -- gives
 
-**Valencia: reproduced to +0.9 %** by a mildly rough film (polish 0.97)
-with honest optics -- markedly better than the polished film's +10 %.
-A film that is mostly specular with a small diffuse component is exactly
-what a decent evaporated coating should be, so this is the physically
-satisfying solution.
+    4.420 +/- 0.047 %   vs Valencia 4.38 %   (+0.9 %)
 
-**FLC DELTA-sim: still prefers near-specular** (polished -2.9 % vs
-polish-0.97 -6.8 % against their 4.33), and its budget is compatible
-with either: at polish 0.97 the tracked buckets give lateral 29.9 vs
-their 30.08 (bang on) and backward 24.5 vs their 26.63 (~1 sigma low on
-a 6k run).
+The Valencia-consistent band is sigma_alpha ~ 0.5-1 deg: a smooth
+evaporated film, rough at the sub-degree level.  By 2 deg the PCE
+already leaves their value, and the Lambertian limit (reachable by
+setting `specular_lobe 0`, which `advanced_dsim.mac` does to stay
+FLC-faithful) is excluded by 50 %+.
 
-**What is excluded is only the fully-diffuse (Lambertian) extreme**:
-6.1-8.0 % across every convention, 40-85 % above the targets, with the
-film-guided lateral flow (their 30 % bucket) destroyed (0.6 %).  Not a
-calibration artifact -- the in-situ PDE per arrival moves only 0.630 ->
-0.623 between the extremes.
+FLC's DELTA-sim (4.33, their conventions) sits between our polished
+(4.21, -2.9 %) and ground-0.6 deg (3.83, -11 %) -- a surface-less Python
+MC, closest to specular behaviour, and its pie's 30 % lateral bucket is
+film-guided light that requires the near-specular transport.
 
-**Consequence for Advanced DELTA.**  At the Valencia-anchored roughness
-(polish ~0.97) the Advanced geometry gives **~18 %** (interpolating the
-Advanced polish scan: 16.4 at 0.95, 20.3 at 0.99) -- not FLC's 11.04,
-which our scan reaches only in the Lambertian extreme.  So the
-configuration that reproduces Valencia's Reference and the one that
-reproduces FLC's Advanced remain mutually exclusive, and the outlier is
-now specifically **FLC's Advanced**: both FLC-Reference and Valencia sit
-in the near-specular/mild-roughness region.
+**Advanced DELTA at the same physical film: 19.24 +/- 0.18 %** (60 k;
+silica channel 13.1 %) -- a 0.6 deg film barely leaks the lock, so the
+physical Advanced prediction stays ~19 %, and FLC's 11.04 remains
+reachable only in the Lambertian extreme.  Under the single film model
+that reproduces Valencia's Reference, **FLC's Advanced is the outlier**.
 
-**Film-model caveat**: GLISUR's polish is not a calibrated physical
-roughness, and the real film property is wavelength-dependent;
-anchoring p = 0.97 on Valencia's PCE is a one-parameter fit.  The firm
-statements are the shape of the curve and the exclusion of the extremes.
+**Caveat**: sigma_alpha = 0.6 deg is a one-parameter anchor on
+Valencia's PCE, not a measured film property.  The firm results are the
+scan curve, the Valencia-consistent band, and the excluded Lambertian
+extreme.
 
 ### Design implication: the single-layer concept
 
