@@ -106,7 +106,10 @@ finish: "ground",
 rough_face: "outer",  // free (LAr) face rough, buried face polished -- Jay 2026-12-10
 specular_lobe: 1.0,
 model: "unified",
-polish: 1.0,
+polish: 1.0,        // INERT under model "unified" -- Geant4 reads
+                    // `polish` only for glisur and `sigma_alpha` only for
+                    // unified (G4OpBoundaryProcess::GetFacetNormal).  Changing
+                    // this number here does NOTHING; use sigma_alpha.
 surfaceType: "dielectric_dielectric",
 sigma_alpha: 1.0,
 coating_color: [1.0, 0.8, 0.0, 0.5],
