@@ -418,3 +418,64 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   </ul>
 </section></div>
 
+<div class="slidewrap"><section class="slide">
+  <h2>Can a ground film reproduce FLC / Valencia Reference? <span class="charge">No</span></h2>
+  <table>
+    <tr class="headrow"><th>configuration</th><th>ground (physical)</th><th>polished (benchmark)</th></tr>
+    <tr><td>full Fresnel, flat 0.63</td><td class="num">6.10 &plusmn; 0.06 %</td><td class="num">3.22 %</td></tr>
+    <tr><td>forced VUV, flat 0.63</td><td class="num">7.39 &plusmn; 0.06 %</td><td class="num">3.97 %</td></tr>
+    <tr><td>forced VUV + no passthrough</td><td class="num">7.97 &plusmn; 0.06 %</td><td class="num charge">4.21 %</td></tr>
+    <tr><td>full Fresnel + NUV curve</td><td class="num">6.06 &plusmn; 0.06 %</td><td class="num">4.64 %</td></tr>
+    <tr><td>Sellmeier + NUV curve</td><td class="num">6.61 &plusmn; 0.06 %</td><td class="num">4.83 %</td></tr>
+    <tr class="hl"><td>FLC DELTA-sim / Valencia</td><td colspan="2" style="text-align:center"><span class="k">4.33 % / 4.38 %</span></td></tr>
+  </table>
+  <ul style="font-size:31px">
+    <li>every ground configuration overshoots by <span class="charge">40&ndash;85 %</span>; the whole convention matrix sits above the targets, so no VUV-entry / PDE / passthrough choice rescues it</li>
+    <li>not a calibration artifact: in-situ PDE per arrival is <span class="num">0.623 ground vs 0.630 polished</span> &mdash; the change is light <span class="k">delivery</span> (430 nm arrivals 7.34 &rarr; 12.01 % of generated)</li>
+    <li>the budget rules it out independently: FLC&rsquo;s pie books <span class="k">30.08 % escaping laterally at the interfaces</span> &mdash; film-guided light running off the dark silica edge. polished reproduces it (<span class="num">30.5</span>), ground destroys it (<span class="num">0.6</span>)</li>
+    <li>so the specular film isn&rsquo;t a choice we made to match a number &mdash; <span class="k">their own published budget forces it</span>. our physical prediction for the same hardware is <span class="charge">6.6 %</span>: a real rough film should collect ~50 % more than either reference MC says</li>
+  </ul>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>What this means for the single-layer design</h2>
+  <ul>
+    <li>the single-layer concept makes the <span class="k">opposite</span> choice from the physical Reference film: <span class="k">polished pTP on purpose</span>, light locked in the first layer, SiPMs attached directly to it, no WLS-2</li>
+    <li>everything here says that is the right instinct &mdash; the lock is worth a factor <span class="k">~1.8</span>, and roughness only helps Reference because Reference leaves the locked layer <span class="k">unread</span></li>
+    <li>the number is already measured: in the polished Advanced run the <span class="k-350">350 nm channel alone</span> delivers <span class="charge">13.19 % of all generated photons as detected PE</span> (28.3 % arriving at the silica edge), with no help from the PMMA/BBT chain</li>
+    <li>before treating 13 % as the answer: a real single-layer device has no PMMA, so thickness, edge coverage and PDE-vs-&lambda; all differ &mdash; and the lock is only as good as the surface (half the gain gone by polish 0.90)</li>
+    <li><span class="k">next</span>: build it as its own geometry &mdash; <code>Ptp/advanced.geo</code> + <code>advanced_layout.py</code> are the template</li>
+  </ul>
+</section></div>
+
+</div>
+<script>
+(function(){
+  const W=1920,H=1080;
+  const slides=[...document.querySelectorAll('.slide')];
+  const content=slides.filter(function(sl){return !sl.classList.contains('cover');});
+  content.forEach(function(sl,i){
+    const d=document.createElement('div'); d.className='pagenum';
+    d.textContent=(i+1)+' / '+content.length; sl.appendChild(d);
+  });
+  function fit(){
+    const w=Math.min(window.innerWidth-16,1920);
+    const s=w/W;
+    document.querySelectorAll('.slidewrap').forEach(function(wr){
+      wr.style.width=w+'px'; wr.style.height=(H*s)+'px';
+      wr.firstElementChild.style.transform='scale('+s+')';
+    });
+  }
+  window.addEventListener('resize',fit); fit();
+  window.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='PageDown'&&e.key!=='PageUp')return;
+    const wraps=[...document.querySelectorAll('.slidewrap')];
+    const y=window.scrollY+10;
+    let i=wraps.findIndex(function(w){return w.offsetTop+w.offsetHeight>y;});
+    i+= (e.key==='ArrowRight'||e.key==='PageDown')?1:-1;
+    i=Math.max(0,Math.min(wraps.length-1,i));
+    wraps[i].scrollIntoView({behavior:'smooth'});
+    e.preventDefault();
+  });
+})();
+</script>

@@ -694,6 +694,56 @@ same roughening costs 42 % (19.35 -> 11.21).
 One mechanism, opposite signs, decided entirely by whether the silica
 edge is instrumented.
 
+### Can a ground film reproduce FLC / Valencia Reference?  No.
+
+Asked directly, and tested across the whole matrix (200k photons, 4
+seeds, every configuration re-run at the ground default):
+
+| configuration | ground (physical) | polished (benchmark) |
+|---|---|---|
+| full Fresnel, flat 0.63 | 6.10 +/- 0.06 % | 3.22 % |
+| forced VUV, flat 0.63 | 7.39 +/- 0.06 % | 3.97 % |
+| forced VUV + no passthrough | 7.97 +/- 0.06 % | 4.21 % |
+| full Fresnel + NUV curve | 6.06 +/- 0.06 % | 4.64 % |
+| Sellmeier + NUV curve | 6.61 +/- 0.06 % | 4.83 % |
+| | | **FLC 4.33, Valencia 4.38** |
+
+**Every ground configuration overshoots by 40-85 %.**  The closest is
+6.06 % (full Fresnel + NUV), still +38 % above Valencia, and no choice
+of VUV-entry / PDE / passthrough convention brings a ground film down to
+4.33 -- the spread of the whole convention matrix (6.06-7.97) sits
+entirely above the targets.
+
+This is not a calibration artifact.  The SiPM in-situ PDE per geometric
+arrival is **0.623 with ground vs 0.630 with polished** (1.1 % apart),
+so the change is light delivery, not detection: 430 nm arrivals go
+**7.34 -> 12.01 % of generated**.
+
+**And the budget rules it out independently of the PCE.**  With the
+validated exit-face classifier (`delta_budget.py`, fully tracked runs,
+dsim configuration):
+
+| FLC Reference pie, slide 9 | FLC | polished | ground |
+|---|---|---|---|
+| Escaped backward pTP | 26.63 | 26.7 | 34.5 |
+| **Escaped other (interfaces, 350 nm)** | **30.08** | **30.5** | **0.6** |
+| PMMA entry | 25.32 | 25.1 | 43.1 |
+
+FLC's Reference books 30 % of all photons escaping laterally at the
+interfaces.  That bucket is film-guided light running off the dark
+silica edge -- it **only exists if the film is specular**, and it is
+reproduced to 1.4 % by our polished film and destroyed (30.5 -> 0.6) by
+a ground one.  So the specular film is not an assumption we chose to
+match a number: FLC's own published budget forces it.
+
+**Conclusion.**  The FLC/Valencia Reference results are reproducible
+only with a polished pTP film, which is why the `delta*.mac` benchmark
+macros override the default.  Our physical (ground) prediction for the
+same hardware is **6.6 % with honest optics** -- i.e. if the real film
+is rough, Reference DELTA should collect ~50 % more light than either
+reference MC predicts, and the discrepancy is a statement about their
+surface model, not about ours.
+
 ### FLC's two configurations need opposite surface models
 
 With the validated exit-face classifier (`delta_budget.py`, fully
@@ -738,6 +788,32 @@ polish 0.99 is statistically identical to specular; at 0.90 half the
 silica gain is gone.  (GLISUR's polish is not a calibrated physical
 roughness -- mapping a measured film to this axis needs a reflectance
 measurement -- but the shape of the trade-off is the design input.)
+
+### Design implication: the single-layer concept
+
+The planned single-layer design is the *opposite* choice from the
+physical Reference film: **polished pTP on purpose**, so that the 350 nm
+light stays locked in the first layer, with the SiPMs attached directly
+to that layer and no WLS-2 at all.  Everything above says that is the
+right instinct -- the lock is worth a factor ~1.8 in Advanced, and the
+only reason roughness helps Reference is that Reference leaves the
+locked layer unread.
+
+We already have the relevant number measured, because Advanced DELTA
+reads the two layers independently: in the polished Advanced run the
+**350 nm channel alone delivers 13.19 % of all generated photons as
+detected PE**, from 28.3 % arriving at the silica edge.  That is
+essentially the single-layer figure of merit in this geometry -- it is
+collected without any help from the PMMA/BBT chain.
+
+Caveats before treating 13 % as the single-layer answer: a real
+single-layer device has no PMMA, so its plate thickness, edge coverage
+and PDE-vs-wavelength all differ (the SiPM would see 350 nm at
+PDE ~0.50 across its whole face rather than on a 1.75 mm strip), and
+the lock is only as good as the surface -- the GLISUR scan above shows
+half the gain is gone by polish 0.90.  Building it as its own geometry
+is the natural next step; `Ptp/advanced.geo` plus
+`utilities/advanced_layout.py` are the template.
 
 ### Design implication (the next study)
 
