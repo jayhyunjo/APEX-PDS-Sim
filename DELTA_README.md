@@ -568,52 +568,80 @@ All three were verified to work before any PCE was quoted:
   The Reference calibration factor does transfer -- but it was checked,
   not assumed.
 
-### Result, and the one big disagreement
+### Result: reproduced -- and the pTP surface finish is the whole game
 
-| | ours | FLC | delta |
+| pTP film surface | PCE (FLC setup, 200k/4 seeds) | FLC |
+|---|---|---|
+| **ground** (sigma_alpha 12 deg) | **10.90 +/- 0.07 %** | **11.04 %** (-1.3 %) |
+| polished (sigma_alpha = 0) | 19.35 +/- 0.10 % | -- |
+
+The first Advanced run used the geometry default (polished, inherited
+from Reference) and came out +75 % above FLC.  Jay pointed at the film
+finish: a real evaporated pTP layer is not smooth, and the whole silica
+channel rides on TIR at the pTP/LAr interface -- even the silica-locked
+modes re-enter the film on every bounce (n rises into pTP), so one rough
+surface touches every locked photon hundreds of times.
+
+Setting the coating skin to `ground` reproduces FLC **bucket by
+bucket**, not just in the total:
+
+| flow (% of generated) | ours, ground | FLC slide-15 pie |
+|---|---|---|
+| 350 nm escaping backward | 36.4 | 38.31 |
+| 430 nm production | 40.1 | (their bulk+faces book ~40 into the chain) |
+| 430 nm arrivals | 16.8 | 16.6 (implied: det 11.04 + missed 6.73, mean PDE 0.621 ~ 0.63) |
+| 350 nm silica-edge arrivals | 0.8 | ~1 (implied by the same PDE arithmetic) |
+| detected | 10.90 | 11.04 |
+
+**The cliff is a step, not a slope.**  sigma_alpha = 12 deg, 3 deg and
+0.6 deg all give the same ~11.2 % -- a photon that must survive hundreds
+of specular bounces is destroyed by ANY finite facet smearing.  Only
+sigma_alpha = 0 exactly (Geant4 `polished`) carries the waveguide.
+
+**The polished limit is validated physics, not an artifact.**  At
+sigma_alpha = 0 the three 350 nm flows match the analytic Snell/TIR
+partition of isotropic emission inside an n = 1.65 film between LAr
+(1.24) and silica (1.46): escape cone |mu| > 0.660, film-locked
+|mu| < 0.466, silica-locked in between, film-locked light recycled by
+the lambda_sc = 2.75 mm scattering --
+
+| 350 nm flow (% of generated) | Snell/TIR analytic | measured (polished) |
+|---|---|---|
+| backward escape | 26.1 | 26.6 |
+| into the PMMA chain | 26.1 | 24.6 |
+| silica-guided to the edges | 29.8 | 28.3 |
+
+### FLC's two configurations need opposite surface models
+
+With the validated exit-face classifier (`delta_budget.py`, fully
+tracked runs):
+
+| | polished | ground | FLC |
 |---|---|---|---|
-| PCE, FLC's own setup (`advanced_dsim.mac`) | **19.35 +/- 0.10 %** | 11.04 % | **+75 %** |
-| of which 430 nm | 6.16 % | - | |
-| of which 350 nm (silica channel) | **13.19 %** | - | |
-| SiPM arrivals, all bands | 38.1 % | 17.8 % | +114 % |
+| Reference PCE | **4.21** (their 4.33 ✓) | 7.49 | 4.33 |
+| Reference 350 backward / lateral | **26.6 / 26.6** (their 26.63 / 30.08 ✓) | -- / ~0 | 26.63 / 30.08 |
+| Advanced PCE | 19.35 | **10.90** (their 11.04 ✓) | 11.04 |
 
-200k photons, 4 seeds.  FLC's arrival figure is inferred from their pie:
-detected 11.04 % + "Missed SiPM (1-PDE)" 6.73 %.
+FLC's **Reference** pie books 30.08 % of photons escaping laterally at
+the (uninstrumented) interfaces -- that light exists only if the film
+guides, i.e. specular.  Their **Advanced** pie requires the same film to
+guide nothing.  No single surface model reproduces both of their decks;
+each is reproduced by one finish.  Physically a vapour-deposited pTP
+film is rough, so **ground -- and therefore ~11 % -- is the realistic
+Advanced number**, and the open question flips to their Reference: with
+a rough film our Reference comes out 7.49 %, i.e. the real Reference
+DELTA would *outperform* their 4.33 % prediction.
 
-**We are high, and the entire excess is the 350 nm silica channel.**
-Our 430 nm chain is sane -- 6.2 % detected, up from 4.2 % in Reference,
-which is about what doubling the sensors plus PTFE recycling should buy.
-The silica channel is what runs away: 28.3 % of all generated photons
-reach a SiPM through the fused silica.
+### Design implication (the next study)
 
-### Why Reference agreement did NOT validate this
-
-In Reference DELTA the same 350 nm population existed and was a **pure
-loss term**: measured in the identical convention, 350 nm escaping to
-the world was **55.2 %** of generated, and only 3.6 % reached a sensor.
-Instrumenting the silica edge converts that loss into signal -- in our
-model, 350 nm -> SiPM goes 3.6 % -> 24.7 % and 350 nm -> world drops
-55.2 % -> 31.4 %.
-
-Reference DELTA's PCE was therefore completely insensitive to how much
-350 nm light the silica carries, so reproducing 4.33 % told us nothing
-about it.  Advanced DELTA depends on almost nothing else.
-
-### What was tested, and what it did not explain
-
-| test | result |
-|---|---|
-| PTFE R = 0.98 -> 0 | 19.78 -> 18.70 % -- real but small, not the discrepancy |
-| pTP scattering off (lambda_sc 2.75 -> 1000 mm) | 19.68 -> 13.56 %, but silica arrivals go **up** (28.5 -> 30.3 %); scattering feeds the *430* chain, not the silica one |
-| pTP film 2.0 -> 0.5 um (FLC's stated thickness) | 16.39 %, but 350 nm production falls 82 -> 66 %, i.e. the thin film no longer absorbs all the VUV and breaks FLC's own "PLQY fail = 17.92 % of all photons".  Our 2 um is the self-consistent choice |
-
-So the silica channel is robust to every knob we can turn, which means
-the disagreement is structural: either FLC's model couples far less
-350 nm light into the silica than Snell's law at a pTP/FusSilica
-interface implies, or their SiPM does not see the silica edge as fully
-as slide 11 states.  **Quote Advanced DELTA as our own prediction of
-~19 %, not as a reproduction of 11.04 %**, and say which channel the
-claim rests on.
+The polished-vs-ground gap IS the design lever for a single-layer
+concept: an engineered smooth WLS surface (or pTP in a smooth matrix)
+nearly doubles the collector -- 10.90 -> 19.35 % in this geometry,
+carried by ~28 % of all generated photons arriving through the silica.
+The macros encode both limits: `advanced_dsim.mac` sets `ground`
+(FLC-faithful, realistic film), `advanced.mac` keeps `polished` (the
+smooth-film design limit).  The sigma_alpha scan says there is no
+halfway: the surface must be specular at the hundreds-of-bounces level.
 
 ## Modelling choices & known differences vs DELTA-sim
 

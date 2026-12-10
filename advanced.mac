@@ -28,6 +28,14 @@
 /rat/db/set DETECTOR experiment "Ptp"
 /rat/db/set DETECTOR geo_file "Ptp/advanced.geo"
 
+# pTP surface finish: POLISHED (the geometry default), i.e. the
+# smooth-film design limit.  This is deliberate and is the number a
+# future single-layer design with an engineered smooth pTP/matrix
+# surface would aim at: the film+silica TIR waveguide then carries ~28 %
+# of all generated photons to the silica edge and the PCE nearly doubles
+# (19.35 vs 10.90 % ground).  For the FLC comparison use
+# advanced_dsim.mac, which sets the film to ground.
+
 # Broadcom AFBR-S4N44P044M NUV-MT datasheet-shaped PDE curve (peak
 # scaled to 0.6712 by the in-situ calibration).  The curve gives ~0.49
 # at 350 nm on its own, close to the 0.50 FLC assume for the silica

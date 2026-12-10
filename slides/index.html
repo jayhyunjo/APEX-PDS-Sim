@@ -333,7 +333,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
       <ul>
         <li>Vikuiti backplane cross-check (&asymp;2.7% expected) &mdash; cheap, untuned validation</li>
         <li>realistic spectra: <code>PMMA_BBT_real</code> + cryo pTP spectrum together; FB118 curves still need MiB</li>
-        <li><span class="k">Advanced DELTA</span> &mdash; built and run; see the slides that follow. We get 19.35 &plusmn; 0.10 % against their 11.04 %, and the excess is a 350 nm channel Reference DELTA could not test</li>
+        <li><span class="k">Advanced DELTA</span> &mdash; built, run, and <span class="k">reproduced</span>: 10.90 &plusmn; 0.07 % vs their 11.04 % with a ground pTP film. The surface finish is worth a factor 1.8 &mdash; see the Advanced slides</li>
       </ul></li>
   </ul>
 </section></div>
@@ -355,6 +355,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   </table>
   <ul style="font-size:32px">
     <li>new files only &mdash; <code>Ptp/advanced.geo</code>, <code>advanced.ratdb</code>, <code>advanced*.mac</code>. <code>delta*.mac</code> and <code>Ptp/delta.geo</code> are untouched, so Reference stays reproducible</li>
+    <li>plus one property that turned out to decide everything: the <span class="k">pTP film surface finish</span> &mdash; <code>advanced_dsim.mac</code> sets it to <span class="k">ground</span> (realistic film, FLC-faithful), <code>advanced.mac</code> keeps <span class="k">polished</span> (the smooth-film design limit)</li>
     <li>PMMA stays centred at x = 0 in both, so every coordinate is directly comparable</li>
   </ul>
 </section></div>
@@ -366,7 +367,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 </section></div>
 
 <div class="slidewrap"><section class="slide">
-  <h2>All three mechanisms verified before quoting a PCE</h2>
+  <h2>All three mechanisms verified before quoting a PCE <span class="note">(polished-film runs)</span></h2>
   <ul>
     <li><span class="k">Two-layer readout works.</span> <code>ptkSiPMEntryX</code> gives the arrival position on the 8.26 mm package:
       <ul>
@@ -380,70 +381,33 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 </section></div>
 
 <div class="slidewrap"><section class="slide">
-  <h2>Result &mdash; and we are high</h2>
+  <h2>Result &mdash; the pTP surface finish is the whole game</h2>
   <table>
-    <tr class="headrow"><th>&nbsp;</th><th>ours</th><th>FLC</th><th>&Delta;</th></tr>
-    <tr class="hl"><td>PCE at FLC&rsquo;s own setup</td><td class="num charge">19.35 &plusmn; 0.10 %</td><td class="num">11.04 %</td><td class="num charge">+75 %</td></tr>
-    <tr><td>&nbsp;&nbsp;of which 430 nm (PMMA chain)</td><td class="num">6.16 %</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-    <tr><td>&nbsp;&nbsp;of which 350 nm (silica channel)</td><td class="num charge">13.19 %</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-    <tr><td>SiPM arrivals, all bands <span class="note">(20k tracked)</span></td><td class="num">38.0 %</td><td class="num">17.8 %</td><td class="num">+114 %</td></tr>
+    <tr class="headrow"><th>pTP film surface</th><th>PCE (FLC setup, 200k / 4 seeds)</th><th>FLC</th></tr>
+    <tr class="hl"><td><span class="k">ground</span> (&sigma;<sub>&alpha;</sub> = 12&deg;)</td><td class="num charge">10.90 &plusmn; 0.07 %</td><td class="num">11.04 % &nbsp;(&minus;1.3 %)</td></tr>
+    <tr><td>polished (&sigma;<sub>&alpha;</sub> = 0)</td><td class="num">19.35 &plusmn; 0.10 %</td><td class="num">&mdash;</td></tr>
   </table>
-  <ul style="font-size:32px">
-    <li>PCE rows: 200k photons, 4 seeds. Arrival rows: a separate 20k tracking-enabled run &mdash; the per-track summary needs <code>/tracking/storeTrajectory</code>, which the production runs omit</li>
-    <li>FLC arrivals inferred from their pie (detected 11.04 + missed 6.73)</li>
-    <li>our <span class="k-430">430 nm chain is sane</span>: 4.2 % in Reference &rarr; 6.2 % here, about what doubling the sensors plus PTFE recycling should buy</li>
-    <li>the <span class="k-350">350 nm silica channel</span> is what runs away &mdash; 28.3 % of all generated photons reach a sensor through the fused silica (20k tracked)</li>
+  <ul style="font-size:31px">
+    <li>our first run used the geometry default (polished, inherited from Reference) and sat <span class="charge">+75 %</span> above FLC &mdash; the whole excess was 350 nm light TIR-locked in the film + silica (28 % of all generated arriving at the silica edge)</li>
+    <li>the locked modes re-enter the pTP on <span class="k">every</span> bounce, so one rough surface touches each photon hundreds of times &mdash; <span class="k">ground kills the channel</span> and pumps that light into the PMMA chain instead (430 nm production 24 &rarr; 40 %)</li>
+    <li>with ground, FLC is reproduced <span class="k">bucket by bucket</span>: 350 backward 36.4 vs their 38.3, 430 arrivals 16.8 vs their implied 16.6, silica channel 0.8 vs ~1, detected 10.90 vs 11.04</li>
+    <li>the polished limit is validated physics, not a bug: backward / PMMA-feed / silica-guided = 26.6 / 24.6 / 28.3 % measured vs <span class="k">26.1 / 26.1 / 29.8 % from Snell + TIR analytically</span></li>
   </ul>
 </section></div>
 
 <div class="slidewrap"><section class="slide">
-  <h2>Why reproducing Reference DELTA did <span class="charge">not</span> validate this</h2>
-  <ul>
-    <li>the same 350 nm population exists in Reference &mdash; measured there in the identical convention it is a <span class="k">pure loss term</span>:
-      <ul>
-        <li>350 nm escaping to the world: <span class="charge">55.2 %</span> of generated</li>
-        <li>350 nm reaching a sensor: <span class="charge">3.6 %</span></li>
-      </ul></li>
-    <li>instrumenting the silica edge converts that loss into signal: 350 nm &rarr; SiPM goes <span class="k">3.6 &rarr; 24.7 %</span>, 350 nm &rarr; world drops <span class="k">55.2 &rarr; 31.4 %</span></li>
-    <li>so Reference DELTA&rsquo;s PCE was <span class="k">insensitive</span> to how much 350 nm light the silica carries &mdash; reproducing 4.33 % told us nothing about it, and Advanced DELTA depends on almost nothing else</li>
-    <li>three knobs tested, none explains the gap:
-      <ul>
-        <li>PTFE off &rarr; 18.70 % (small)</li>
-        <li>pTP scattering off &rarr; 13.56 %, but silica arrivals go <span class="k">up</span> (28.5 &rarr; 30.3 %) &mdash; scattering feeds the 430 chain, not this one</li>
-        <li>pTP film 2.0 &rarr; 0.5 &micro;m &rarr; 16.39 %, but then only 66 % of the VUV is absorbed, breaking FLC&rsquo;s own 17.92 % PLQY-fail</li>
-      </ul></li>
-    <li><span class="k">Quote Advanced DELTA as our prediction of ~19 %</span>, not as a reproduction of 11.04 % &mdash; and name the channel it rests on</li>
+  <h2>FLC&rsquo;s two configurations need opposite surface models</h2>
+  <table>
+    <tr class="headrow"><th>&nbsp;</th><th>polished</th><th>ground</th><th>FLC</th></tr>
+    <tr><td>Reference PCE</td><td class="num charge">4.21 &nbsp;&#10003;</td><td class="num">7.49</td><td class="num">4.33</td></tr>
+    <tr><td>Reference 350 nm backward / lateral</td><td class="num charge">26.6 / 26.6 &nbsp;&#10003;</td><td class="num">&mdash; / ~0</td><td class="num">26.63 / 30.08</td></tr>
+    <tr><td>Advanced PCE</td><td class="num">19.35</td><td class="num charge">10.90 &nbsp;&#10003;</td><td class="num">11.04</td></tr>
+  </table>
+  <ul style="font-size:31px">
+    <li>their <span class="k">Reference</span> pie books 30 % lateral escape at the uninstrumented interfaces &mdash; light that exists only if the film <span class="k">guides</span> (specular). their <span class="k">Advanced</span> pie needs the same film to guide <span class="k">nothing</span></li>
+    <li>no single surface model reproduces both of their decks; we reproduce each with one finish</li>
+    <li>a vapour-deposited pTP film is rough &rarr; <span class="charge">ground, ~11 %, is the realistic Advanced number</span> &mdash; and with a rough film their <span class="k">Reference</span> flips to 7.49 %, i.e. the real Reference DELTA would beat their 4.33 % prediction</li>
+    <li><span class="k">design lever for the single-layer concept</span>: an engineered smooth WLS surface nearly doubles the collector (10.90 &rarr; 19.35 %). the &sigma;<sub>&alpha;</sub> scan (12&deg;, 3&deg;, 0.6&deg; all give ~11.2 %) says there is <span class="k">no halfway</span> &mdash; the surface must be specular at the hundreds-of-bounces level</li>
   </ul>
 </section></div>
 
-</div>
-<script>
-(function(){
-  const W=1920,H=1080;
-  const slides=[...document.querySelectorAll('.slide')];
-  const content=slides.filter(function(sl){return !sl.classList.contains('cover');});
-  content.forEach(function(sl,i){
-    const d=document.createElement('div'); d.className='pagenum';
-    d.textContent=(i+1)+' / '+content.length; sl.appendChild(d);
-  });
-  function fit(){
-    const w=Math.min(window.innerWidth-16,1920);
-    const s=w/W;
-    document.querySelectorAll('.slidewrap').forEach(function(wr){
-      wr.style.width=w+'px'; wr.style.height=(H*s)+'px';
-      wr.firstElementChild.style.transform='scale('+s+')';
-    });
-  }
-  window.addEventListener('resize',fit); fit();
-  window.addEventListener('keydown',function(e){
-    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='PageDown'&&e.key!=='PageUp')return;
-    const wraps=[...document.querySelectorAll('.slidewrap')];
-    const y=window.scrollY+10;
-    let i=wraps.findIndex(function(w){return w.offsetTop+w.offsetHeight>y;});
-    i+= (e.key==='ArrowRight'||e.key==='PageDown')?1:-1;
-    i=Math.max(0,Math.min(wraps.length-1,i));
-    wraps[i].scrollIntoView({behavior:'smooth'});
-    e.preventDefault();
-  });
-})();
-</script>
