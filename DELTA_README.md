@@ -572,7 +572,7 @@ All three were verified to work before any PCE was quoted:
 
 | pTP film surface | PCE (FLC setup, 200k/4 seeds) | FLC |
 |---|---|---|
-| **ground** (= Lambertian; sigma_alpha inert, see below) | **10.90 +/- 0.07 %** | **11.04 %** (-1.3 %) |
+| **ground** (= Lambertian, geometry default) | **11.21 +/- 0.08 %** | **11.04 %** (+1.5 %) |
 | polished (sigma_alpha = 0) | 19.35 +/- 0.10 % | -- |
 
 The first Advanced run used the geometry default (polished, inherited
@@ -593,19 +593,27 @@ bucket**, not just in the total:
 | 350 nm silica-edge arrivals | 0.8 | ~1 (implied by the same PDE arithmetic) |
 | detected | 10.90 | 11.04 |
 
-**Correction on the sigma_alpha scan (it tested nothing).**  The first
-version of this section claimed the polished->ground transition is a
-step because sigma_alpha = 12, 3 and 0.6 deg all gave ~11.2 %.  That is
-a Geant4-defaults artifact, confirmed in the source: our coating skin
-carries no G4MaterialPropertiesTable, so in the UNIFIED model
-SPECULARLOBECONSTANT defaults to 0 (G4OpBoundaryProcess.cc:110,
-`fProb_sl = 0`) and every `ground` reflection is PURE LAMBERTIAN --
-sigma_alpha is inert.  The three "scan points" were three identical
-diffuse surfaces.  So: our `ground` is the fully-diffuse limit (which is
-what reproduces FLC), our `polished` is the fully-specular limit, and
-the transition against *partial* roughness is measured separately with
-the GLISUR model's `polish` parameter, which smears the facet normal
-without needing a property table -- see the polish scan below.
+**Correction on the sigma_alpha scan.**  The first version of this
+section claimed the polished->ground transition is a step because
+sigma_alpha = 12, 3 and 0.6 deg all gave ~11.2 %.  Those 20k points were
+simply too imprecise to resolve the dependence, and the "step" reading
+was wrong.  Measured properly at 200k, within the `ground` family:
+
+| Advanced, FLC setup, ground film | PCE |
+|---|---|
+| sigma_alpha = 0 (geometry default) | 11.21 +/- 0.08 % |
+| sigma_alpha = 12 deg | 10.90 +/- 0.07 % |
+
+a 2.8 % effect (2.9 sigma) -- real but small.  The factor-1.7 lever is
+*specular vs diffuse*, not the roughness parameter inside the diffuse
+family: the same geometry with a polished film gives 19.35 %.  The
+reason sigma_alpha matters so little is that with no
+G4MaterialPropertiesTable on the coating skin, Geant4's unified model
+leaves SPECULARLOBECONSTANT at 0 (G4OpBoundaryProcess.cc:110), so every
+`ground` reflection is Lambertian whatever sigma_alpha is; sigma_alpha
+only tilts the micro-facet that the Fresnel/TIR decision is taken
+against.  For a genuine partial-roughness axis use GLISUR -- see the
+polish scan below.
 
 **The polished limit is validated physics, not an artifact.**  At
 sigma_alpha = 0 the three 350 nm flows match the analytic Snell/TIR
@@ -620,26 +628,50 @@ the lambda_sc = 2.75 mm scattering --
 | into the PMMA chain | 26.1 | 24.6 |
 | silica-guided to the edges | 29.8 | 28.3 |
 
-### What surface conditions Reference DELTA actually uses
+### What surface conditions we use, and which is the default
 
-Full inventory of the optical surfaces in `Ptp/delta.geo` (Advanced
-inherits all of it except where its macros override the pTP skin):
+**The geometry default is now `ground`** in `Ptp/delta.geo`,
+`Ptp/delta_foil.geo` and `Ptp/advanced.geo`: a vapour-deposited pTP film
+is rough, so that is the physical detector.  The FLC-benchmark macros
+override it to `polished` at run time with one documented line, because
+FLC's own Reference MC demonstrably behaves specular.
 
-| surface | treatment | consequence |
+| surface | treatment | note |
 |---|---|---|
-| pTP film (both faces, skin) | `unified / polished / polish 1.0 / sigma_alpha 0` | perfectly specular Fresnel + TIR |
-| silica-LAr, LAr-PMMA, PMMA faces | *no surface attached* -> Geant4 default | perfectly smooth dielectric Fresnel/Snell/TIR |
-| Vikuiti (y-edges + z-strips) | `glisur / polished / dielectric_metal, R 0.98` | specular mirror |
+| pTP film skin | **default `unified/ground`** (= Lambertian); benchmark macros set `polished` | the one switch worth a factor 1.7 |
+| silica-LAr, LAr-PMMA, PMMA faces | *no surface attached* -> Geant4 default | perfectly smooth Fresnel/Snell/TIR |
+| Vikuiti (y-edges + z-strips) | `glisur/polished/dielectric_metal`, R 0.98 | specular mirror |
+| PTFE back-reflector (Advanced) | `unified/groundfrontpainted/dielectric_dielectric`, R 0.98 | true Lambertian |
 | SiPM photocathode | GLG4 PMT thin-film model behind smooth epoxy | terminal, calibrated per arrival |
 
-So **Reference is specular everywhere**, and that is not incidental: it
-is what reproduces FLC's Reference (4.21 vs 4.33; 350 nm
-backward/lateral 26.6/26.6 vs their 26.63/30.08).  Note what the
-lateral number means: 26.6 % of all photons leave through the silica
-edges in Reference -- the film+silica waveguide IS active there, in our
-model and in FLC's Reference pie alike, it just dumps onto
-uninstrumented edges.  A rough film in Reference (`ground`) gives
-7.49 %, which matches nothing of theirs.
+Which macro is which:
+
+| macro | pTP film | purpose |
+|---|---|---|
+| `delta*.mac` (all 12) | `polished` (override) | reproduce FLC Reference |
+| `advanced.mac` | `polished` (override) | smooth-film design limit |
+| **`advanced_dsim.mac`** | **`ground`** (default) | reproduce FLC Advanced |
+| **`delta_physical.mac`** | **`ground`** (default) | **our physical Reference prediction** |
+
+### Our physical Reference prediction: 6.61 %
+
+`delta_physical.mac` is `delta_sellmeier.mac` (published Babicz LAr
+dispersion, Broadcom NUV curve, full Fresnel) with the film left at the
+physical `ground` default:
+
+| Reference DELTA, honest optics | pTP film | PCE |
+|---|---|---|
+| `delta_sellmeier.mac` | polished | 4.83 +/- 0.05 % |
+| **`delta_physical.mac`** | **ground** | **6.61 +/- 0.06 %** |
+
+**The roughness helps Reference and hurts Advanced, and that is
+coherent.**  Roughening redirects 350 nm light out of the film+silica
+waveguide and into the PMMA chain.  In Reference the silica edge is
+dark, so that light was being wasted -- scattering it into the PMMA
+*gains* 37 %.  In Advanced the silica edge is instrumented and is the
+more efficient path, so the same scattering *costs* 42 %
+(19.35 -> 11.21).  One mechanism, opposite signs, set entirely by
+whether the silica is read out.
 
 ### FLC's two configurations need opposite surface models
 

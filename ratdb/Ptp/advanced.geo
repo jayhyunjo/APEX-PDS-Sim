@@ -90,7 +90,15 @@ box_thickness: 247.5,
 position: [-0.874, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-finish: "polished",
+// Surface finish: GROUND is the default -- a vapour-deposited pTP film
+// is rough, so the physical model of this detector scatters diffusely at
+// the film (with no property table attached, Geant4's unified model
+// makes every ground reflection pure Lambertian; sigma_alpha is inert).
+// The FLC-benchmark macros override this to "polished" at run time,
+// because FLC's Reference MC demonstrably behaves specular -- see
+// "What surface conditions Reference DELTA actually uses" in
+// DELTA_README.md.
+finish: "ground",
 model: "unified",
 polish: 1.0,
 surfaceType: "dielectric_dielectric",

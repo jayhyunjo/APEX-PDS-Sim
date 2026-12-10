@@ -24,6 +24,13 @@
 /rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value1 [100.0,250.0,280.0,300.0,320.0,350.0,380.0,400.0,420.0,440.0,460.0,500.0,550.0,600.0,700.0,800.0,900.0]
 /rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0000,0.0000,0.0533,0.1918,0.3516,0.4901,0.6073,0.6499,0.6712,0.6712,0.6499,0.5860,0.4794,0.3729,0.1918,0.0852,0.0000]
 
+# pTP surface: POLISHED override for this FLC-benchmark run.  The
+# geometry default is now "ground" (the physical film is rough), but
+# FLC's Reference MC behaves specular -- its pie books 30.08 % lateral
+# film-guided escape, and this run's agreement with FLC requires the
+# specular film.  Our physical-film prediction is delta_physical.mac.
+/rat/db/set GEO[PTP] finish "polished"
+
 /run/initialize
 
 # BEGIN EVENT LOOP

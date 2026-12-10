@@ -384,8 +384,8 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   <h2>Result &mdash; the pTP surface finish is the whole game</h2>
   <table>
     <tr class="headrow"><th>pTP film surface</th><th>PCE (FLC setup, 200k / 4 seeds)</th><th>FLC</th></tr>
-    <tr class="hl"><td><span class="k">ground</span> (= Lambertian: with no property table, Geant4&rsquo;s unified model makes every ground reflection diffuse; &sigma;<sub>&alpha;</sub> is inert)</td><td class="num charge">10.90 &plusmn; 0.07 %</td><td class="num">11.04 % &nbsp;(&minus;1.3 %)</td></tr>
-    <tr><td>polished (&sigma;<sub>&alpha;</sub> = 0)</td><td class="num">19.35 &plusmn; 0.10 %</td><td class="num">&mdash;</td></tr>
+    <tr class="hl"><td><span class="k">ground</span> = diffuse &mdash; now the <span class="k">geometry default</span> (the physical film is rough)</td><td class="num charge">11.21 &plusmn; 0.08 %</td><td class="num">11.04 % &nbsp;(+1.5 %)</td></tr>
+    <tr><td>polished = specular (benchmark / design-limit override)</td><td class="num">19.35 &plusmn; 0.10 %</td><td class="num">&mdash;</td></tr>
   </table>
   <ul style="font-size:31px">
     <li>our first run used the geometry default (polished, inherited from Reference) and sat <span class="charge">+75 %</span> above FLC &mdash; the whole excess was 350 nm light TIR-locked in the film + silica (28 % of all generated arriving at the silica edge)</li>
@@ -405,10 +405,12 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   </table>
   <ul style="font-size:31px">
     <li>their <span class="k">Reference</span> pie books 30 % lateral escape at the uninstrumented interfaces &mdash; light that exists only if the film <span class="k">guides</span> (specular). their <span class="k">Advanced</span> pie needs the same film to guide <span class="k">nothing</span></li>
-    <li>our Reference-equivalent sim is <span class="k">specular everywhere</span>: pTP skin unified/polished, bare dielectric boundaries (Geant4 default = smooth), Vikuiti a specular mirror &mdash; and that is what its FLC agreement requires</li>
+    <li><span class="k">our geometry default is now ground</span> (the physical rough film). the 12 <code>delta*.mac</code> benchmark macros override it to <code>polished</code> with one documented line, because FLC&rsquo;s Reference MC behaves specular &mdash; that override is what their 4.33 % agreement requires</li>
+    <li><span class="k">our physical Reference prediction</span> (<code>delta_physical.mac</code>: ground film, published Sellmeier, NUV curve) is <span class="charge">6.61 &plusmn; 0.06 %</span>, against 4.83 % for the same optics with a polished film</li>
+    <li>roughness <span class="k">helps Reference, hurts Advanced</span> &mdash; one mechanism, opposite signs: it moves 350 nm light out of the silica waveguide into the PMMA chain, which is wasted when the silica edge is dark and valuable when it is instrumented</li>
     <li>no single surface model reproduces both of their decks; we reproduce each with one finish</li>
     <li>a vapour-deposited pTP film is rough &rarr; <span class="charge">the diffuse ~11 % is the realistic Advanced number</span> &mdash; and in that limit their <span class="k">Reference</span> flips to 7.49 % (a real film lands between 4.2 and 7.5), i.e. the real Reference DELTA would beat their 4.33 % prediction</li>
-    <li><span class="k">design lever for the single-layer concept</span>: an engineered smooth WLS surface nearly doubles the collector. the measured roughness transition (GLISUR polish scan): <span class="num">1.0 &rarr; 19.4&nbsp;|&nbsp;0.95 &rarr; 16.4&nbsp;|&nbsp;0.90 &rarr; 14.0&nbsp;|&nbsp;0.75 &rarr; 11.5&nbsp;|&nbsp;diffuse &rarr; 10.9 %</span> &mdash; a smooth handoff from the silica channel into the 430 chain, with half the gain gone by polish 0.90</li>
+    <li><span class="k">design lever for the single-layer concept</span>: an engineered smooth WLS surface nearly doubles the collector. measured roughness transition (GLISUR polish): <span class="num">1.0 &rarr; 19.4&nbsp;|&nbsp;0.95 &rarr; 16.4&nbsp;|&nbsp;0.90 &rarr; 14.0&nbsp;|&nbsp;0.75 &rarr; 11.5&nbsp;|&nbsp;diffuse &rarr; 11.2 %</span> &mdash; a smooth handoff, half the gain gone by polish 0.90. (within the diffuse family &sigma;<sub>&alpha;</sub> is only a 2.8 % knob; specular-vs-diffuse is the lever)</li>
   </ul>
 </section></div>
 

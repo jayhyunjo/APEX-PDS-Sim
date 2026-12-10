@@ -24,6 +24,13 @@
 /rat/db/set OPTICS[PTP_delta] RINDEX_value2 [1.24,1.24,1.65,1.65]
 
 /rat/db/set OPTICS[PMMA_BBT] ABSLENGTH_value2 [0.5,0.5,2000.0,2000.0]
+# pTP surface: POLISHED override for this FLC-benchmark run.  The
+# geometry default is now "ground" (the physical film is rough), but
+# FLC's Reference MC behaves specular -- its pie books 30.08 % lateral
+# film-guided escape, and this run's agreement with FLC requires the
+# specular film.  Our physical-film prediction is delta_physical.mac.
+/rat/db/set GEO[PTP] finish "polished"
+
 /run/initialize
 
 # BEGIN EVENT LOOP

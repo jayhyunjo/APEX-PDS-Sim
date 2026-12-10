@@ -26,6 +26,13 @@
 /rat/db/set GEO[PTP] box_length 0.15
 /rat/db/set GEO[PTP] position [-0.85,0.0,0.0]
 
+# pTP surface: POLISHED override for this FLC-benchmark run.  The
+# geometry default is now "ground" (the physical film is rough), but
+# FLC's Reference MC behaves specular -- its pie books 30.08 % lateral
+# film-guided escape, and this run's agreement with FLC requires the
+# specular film.  Our physical-film prediction is delta_physical.mac.
+/rat/db/set GEO[PTP] finish "polished"
+
 /run/initialize
 
 /vis/open OGLSQt
