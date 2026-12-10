@@ -881,13 +881,36 @@ afterwards.
 **Two untuned ways to declare a rough surface, both at the default
 sigma_alpha = 1.0 rad** (200k photons / 4 seeds, free face):
 
-| declaration | Ref dsim (FLC 4.33) | Ref honest (Valencia 4.38) |
+| declaration | FLC conventions (`delta_nopass`, FLC 4.33) | honest optics (`delta_sellmeier`, Valencia 4.38) |
 |---|---|---|
-| unified + ground, nothing attached (Geant4's degenerate Lambertian fallback) | 7.479 +/- 0.061 (+72.7 %) | 6.872 +/- 0.059 (+56.9 %) |
-| **unified + ground + `SPECULARLOBECONSTANT = 1`** (the UNIFIED model as published: specular about the micro-facet) | **4.266 +/- 0.046 (-1.5 %)** | **4.239 +/- 0.046 (-3.2 %)** |
+| unified + ground, nothing attached (Geant4's degenerate Lambertian fallback) | -- | 6.872 +/- 0.059 (+56.9 %) |
+| **unified + ground + `SPECULARLOBECONSTANT = 1`** (the UNIFIED model as published: specular about the micro-facet) | **4.654 +/- 0.048 (+7.5 %)** | **4.239 +/- 0.046 (-3.2 %)** |
 
-**Reference DELTA is reproduced to -1.5 % (FLC) and -3.2 % (Valencia)
-with no fitted parameter anywhere.**  Both inputs are Geant4's own: the
+(An earlier version of this table put `delta_dsim.mac` in the FLC
+column.  That is the wrong macro: FLC's 4.33 includes their
+no-passthrough booking, which is `delta_nopass.mac`.  The `delta_dsim`
+numbers at this film are 4.266 +/- 0.046 with the lobe and 7.479 +/-
+0.061 without.)
+
+**What `finish: "ground"` and `sigma_alpha` each do**, measured on
+`delta_dsim` at 200k so the four cells are comparable:
+
+| finish / sigma_alpha / lobe | PCE | what it actually is |
+|---|---|---|
+| polished | 3.97 +/- 0.05 | smooth |
+| ground, sigma_alpha = 0, lobe 1 | 3.930 +/- 0.044 | **identical to polished** -- `GetFacetNormal` returns the flat normal when sigma_alpha is 0, so "ground" with zero width is not rough at all |
+| ground, sigma_alpha = 0, lobe 0 | 9.884 +/- 0.070 | incoherent hybrid: flat-normal TIR (retains everything) + Lambertian scatter |
+| ground, sigma_alpha = 1.0, lobe 0 | 7.479 +/- 0.061 | rough TIR decision, Lambertian scatter |
+| **ground, sigma_alpha = 1.0, lobe 1** | **4.266 +/- 0.046** | genuinely rough, frustrates TIR |
+
+So `finish` is the switch and `sigma_alpha` is the amount: **a "ground"
+surface with sigma_alpha = 0 is a polished surface.**  Roughness only
+exists if sigma_alpha > 0.
+
+**Reference DELTA is reproduced to +7.5 % (FLC) and -3.2 %
+(Valencia) with no fitted parameter anywhere** -- the honest-optics
+comparison against Valencia being the cleaner of the two, since it does
+not require adopting FLC's bookkeeping conventions.  Both inputs are Geant4's own: the
 constructor's sigma_alpha default, and the UNIFIED model's own
 specification of a ground dielectric.  The only modelling decision left
 is binary -- attach the lobe constant or leave the surface
