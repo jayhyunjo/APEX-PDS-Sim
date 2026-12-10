@@ -47,10 +47,10 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 </style>
 <div id="deck">
 <div class="slidewrap"><section class="slide cover">
-  <h1>Reference DELTA simulation in APEX-PDS-Sim</h1>
+  <h1>Reference &amp; Advanced DELTA in APEX-PDS-Sim</h1>
   <p class="author">Jay Hyun Jo &nbsp;(BNL)</p>
   <p class="date">December 9, 2026</p>
-  <p class="note">ratpac-two / Geant4 reproduction of the FLC &ldquo;Reference DELTA&rdquo; photon collector</p>
+  <p class="note">ratpac-two / Geant4 study of the FLC DELTA photon collector &mdash; Reference reproduced, Advanced predicted</p>
 </section></div>
 
 <div class="slidewrap"><section class="slide">
@@ -333,8 +333,86 @@ tr.hl td{background:var(--boxfill);font-weight:700}
       <ul>
         <li>Vikuiti backplane cross-check (&asymp;2.7% expected) &mdash; cheap, untuned validation</li>
         <li>realistic spectra: <code>PMMA_BBT_real</code> + cryo pTP spectrum together; FB118 curves still need MiB</li>
-        <li><span class="k">Advanced DELTA</span>: 54+54 SiPMs, instrumented 1.75 mm fused silica, PTFE back-reflector &mdash; target 11.04%</li>
+        <li><span class="k">Advanced DELTA</span> &mdash; built and run; see the slides that follow. We get 19.35 &plusmn; 0.10 % against their 11.04 %, and the excess is a 350 nm channel Reference DELTA could not test</li>
       </ul></li>
+  </ul>
+</section></div>
+
+<div class="slidewrap"><section class="slide cover" style="background:#c75b12">
+  <h1 style="color:#fff">Advanced DELTA</h1>
+  <p class="author" style="color:#fff">three design changes beyond Reference</p>
+  <p class="note" style="color:#ffe3cc">same code, same materials, new geometry &mdash; Reference DELTA left runnable throughout</p>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>What changes &mdash; and what deliberately does not</h2>
+  <table>
+    <tr class="headrow"><th>&nbsp;</th><th>Reference DELTA</th><th>Advanced DELTA</th></tr>
+    <tr><td><span class="k">SiPMs</span></td><td>27+27, f<sub>cover</sub> 23.6 % of the edge perimeter</td><td class="charge">54+54, f<sub>cover</sub> 47.2 % &mdash; 73.7 cm&sup2; of package</td></tr>
+    <tr><td><span class="k">fused silica</span></td><td>2.0 mm, <span class="k">not</span> instrumented &mdash; pTP carrier only</td><td class="charge">1.75 mm, <span class="k">instrumented</span>: the 8.26 mm package spans FusSi(1.75)+gap(1.0)+PMMA(5.5) = 8.25 mm</td></tr>
+    <tr><td><span class="k">back face</span></td><td>bare LAr</td><td class="charge">PTFE, R = 0.98 Lambertian, behind a 1 mm gap</td></tr>
+    <tr><td>PMMA plate, pTP, Vikuiti, LAr</td><td colspan="2" style="text-align:center">unchanged</td></tr>
+  </table>
+  <ul style="font-size:32px">
+    <li>new files only &mdash; <code>Ptp/advanced.geo</code>, <code>advanced.ratdb</code>, <code>advanced*.mac</code>. <code>delta*.mac</code> and <code>Ptp/delta.geo</code> are untouched, so Reference stays reproducible</li>
+    <li>PMMA stays centred at x = 0 in both, so every coordinate is directly comparable</li>
+  </ul>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>Advanced DELTA geometry &mdash; from the simulation</h2>
+  <img src="advanced_sim_section.png" alt="Advanced DELTA cross-section" style="width:100%;max-height:760px;object-fit:contain">
+  <p class="note">Cross-section at y = 0, true scale. Every rectangle, every thickness and every label is read from the Geant4 VRML export of the geometry this run used &mdash; nothing is drawn by hand. The SiPM (teal) spans all three layers.</p>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>All three mechanisms verified before quoting a PCE</h2>
+  <ul>
+    <li><span class="k">Two-layer readout works.</span> <code>ptkSiPMEntryX</code> gives the arrival position on the 8.26 mm package:
+      <ul>
+        <li>350 nm lands <span class="charge">99.5 %</span> on the fused-silica face</li>
+        <li>430 nm lands <span class="charge">99.2 %</span> on the PMMA face</li>
+        <li>one row of sensors really is reading two waveguides</li>
+      </ul></li>
+    <li><span class="k">PTFE works.</span> A/B at R = 0.98 vs R = 0: PCE <span class="charge">19.78 vs 18.70 %</span> (+1.08 &plusmn; 0.44, 2.5&sigma;). 430 nm <span class="k">production</span> also rises 21.86 &rarr; 23.88 % &mdash; 350 nm that would have left the bottom face is sent back into the BBT</li>
+    <li><span class="k">Per-band PDE re-measured in situ</span>, not assumed to transfer: <span class="charge">0.491</span> at 350 nm (spec 0.50), <span class="charge">0.632</span> at 430 nm (spec 0.63)</li>
+  </ul>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>Result &mdash; and we are high</h2>
+  <table>
+    <tr class="headrow"><th>&nbsp;</th><th>ours</th><th>FLC</th><th>&Delta;</th></tr>
+    <tr class="hl"><td>PCE at FLC&rsquo;s own setup</td><td class="num charge">19.35 &plusmn; 0.10 %</td><td class="num">11.04 %</td><td class="num charge">+75 %</td></tr>
+    <tr><td>&nbsp;&nbsp;of which 430 nm (PMMA chain)</td><td class="num">6.16 %</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr><td>&nbsp;&nbsp;of which 350 nm (silica channel)</td><td class="num charge">13.19 %</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr><td>SiPM arrivals, all bands <span class="note">(20k tracked)</span></td><td class="num">38.0 %</td><td class="num">17.8 %</td><td class="num">+114 %</td></tr>
+  </table>
+  <ul style="font-size:32px">
+    <li>PCE rows: 200k photons, 4 seeds. Arrival rows: a separate 20k tracking-enabled run &mdash; the per-track summary needs <code>/tracking/storeTrajectory</code>, which the production runs omit</li>
+    <li>FLC arrivals inferred from their pie (detected 11.04 + missed 6.73)</li>
+    <li>our <span class="k-430">430 nm chain is sane</span>: 4.2 % in Reference &rarr; 6.2 % here, about what doubling the sensors plus PTFE recycling should buy</li>
+    <li>the <span class="k-350">350 nm silica channel</span> is what runs away &mdash; 28.3 % of all generated photons reach a sensor through the fused silica (20k tracked)</li>
+  </ul>
+</section></div>
+
+<div class="slidewrap"><section class="slide">
+  <h2>Why reproducing Reference DELTA did <span class="charge">not</span> validate this</h2>
+  <ul>
+    <li>the same 350 nm population exists in Reference &mdash; measured there in the identical convention it is a <span class="k">pure loss term</span>:
+      <ul>
+        <li>350 nm escaping to the world: <span class="charge">55.2 %</span> of generated</li>
+        <li>350 nm reaching a sensor: <span class="charge">3.6 %</span></li>
+      </ul></li>
+    <li>instrumenting the silica edge converts that loss into signal: 350 nm &rarr; SiPM goes <span class="k">3.6 &rarr; 24.7 %</span>, 350 nm &rarr; world drops <span class="k">55.2 &rarr; 31.4 %</span></li>
+    <li>so Reference DELTA&rsquo;s PCE was <span class="k">insensitive</span> to how much 350 nm light the silica carries &mdash; reproducing 4.33 % told us nothing about it, and Advanced DELTA depends on almost nothing else</li>
+    <li>three knobs tested, none explains the gap:
+      <ul>
+        <li>PTFE off &rarr; 18.70 % (small)</li>
+        <li>pTP scattering off &rarr; 13.56 %, but silica arrivals go <span class="k">up</span> (28.5 &rarr; 30.3 %) &mdash; scattering feeds the 430 chain, not this one</li>
+        <li>pTP film 2.0 &rarr; 0.5 &micro;m &rarr; 16.39 %, but then only 66 % of the VUV is absorbed, breaking FLC&rsquo;s own 17.92 % PLQY-fail</li>
+      </ul></li>
+    <li><span class="k">Quote Advanced DELTA as our prediction of ~19 %</span>, not as a reproduction of 11.04 % &mdash; and name the channel it rests on</li>
   </ul>
 </section></div>
 

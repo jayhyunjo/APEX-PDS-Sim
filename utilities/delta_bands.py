@@ -111,8 +111,14 @@ def main(argv):
     # arrivals are only detectable in bands the EFFICIENCY table covers;
     # the per-band in-situ PDE is detected/arrived and must be checked
     # against the spec in EVERY geometry -- it does not transfer.
-    print("\n  in-situ PDE per geometric arrival (all bands pooled): "
-          f"{detected / max(sum(arrivals.values()), 1):.4f}")
+    total_arr = sum(arrivals.values())
+    if not sum(produced.values()):
+        print("\n  WARNING: the ptk* branches are empty -- this file was run"
+              "\n  without /tracking/storeTrajectory 1, so only the PCE above"
+              "\n  is meaningful.  Re-run with tracking for a budget.")
+    elif total_arr:
+        print("\n  in-situ PDE per geometric arrival (all bands pooled): "
+              f"{detected / total_arr:.4f}")
 
 
 if __name__ == "__main__":
