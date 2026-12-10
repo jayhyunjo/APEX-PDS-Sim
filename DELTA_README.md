@@ -572,7 +572,7 @@ All three were verified to work before any PCE was quoted:
 
 | pTP film surface | PCE (FLC setup, 200k/4 seeds) | FLC |
 |---|---|---|
-| **ground** (sigma_alpha 12 deg) | **10.90 +/- 0.07 %** | **11.04 %** (-1.3 %) |
+| **ground** (= Lambertian; sigma_alpha inert, see below) | **10.90 +/- 0.07 %** | **11.04 %** (-1.3 %) |
 | polished (sigma_alpha = 0) | 19.35 +/- 0.10 % | -- |
 
 The first Advanced run used the geometry default (polished, inherited
@@ -593,10 +593,19 @@ bucket**, not just in the total:
 | 350 nm silica-edge arrivals | 0.8 | ~1 (implied by the same PDE arithmetic) |
 | detected | 10.90 | 11.04 |
 
-**The cliff is a step, not a slope.**  sigma_alpha = 12 deg, 3 deg and
-0.6 deg all give the same ~11.2 % -- a photon that must survive hundreds
-of specular bounces is destroyed by ANY finite facet smearing.  Only
-sigma_alpha = 0 exactly (Geant4 `polished`) carries the waveguide.
+**Correction on the sigma_alpha scan (it tested nothing).**  The first
+version of this section claimed the polished->ground transition is a
+step because sigma_alpha = 12, 3 and 0.6 deg all gave ~11.2 %.  That is
+a Geant4-defaults artifact, confirmed in the source: our coating skin
+carries no G4MaterialPropertiesTable, so in the UNIFIED model
+SPECULARLOBECONSTANT defaults to 0 (G4OpBoundaryProcess.cc:110,
+`fProb_sl = 0`) and every `ground` reflection is PURE LAMBERTIAN --
+sigma_alpha is inert.  The three "scan points" were three identical
+diffuse surfaces.  So: our `ground` is the fully-diffuse limit (which is
+what reproduces FLC), our `polished` is the fully-specular limit, and
+the transition against *partial* roughness is measured separately with
+the GLISUR model's `polish` parameter, which smears the facet normal
+without needing a property table -- see the polish scan below.
 
 **The polished limit is validated physics, not an artifact.**  At
 sigma_alpha = 0 the three 350 nm flows match the analytic Snell/TIR
@@ -610,6 +619,27 @@ the lambda_sc = 2.75 mm scattering --
 | backward escape | 26.1 | 26.6 |
 | into the PMMA chain | 26.1 | 24.6 |
 | silica-guided to the edges | 29.8 | 28.3 |
+
+### What surface conditions Reference DELTA actually uses
+
+Full inventory of the optical surfaces in `Ptp/delta.geo` (Advanced
+inherits all of it except where its macros override the pTP skin):
+
+| surface | treatment | consequence |
+|---|---|---|
+| pTP film (both faces, skin) | `unified / polished / polish 1.0 / sigma_alpha 0` | perfectly specular Fresnel + TIR |
+| silica-LAr, LAr-PMMA, PMMA faces | *no surface attached* -> Geant4 default | perfectly smooth dielectric Fresnel/Snell/TIR |
+| Vikuiti (y-edges + z-strips) | `glisur / polished / dielectric_metal, R 0.98` | specular mirror |
+| SiPM photocathode | GLG4 PMT thin-film model behind smooth epoxy | terminal, calibrated per arrival |
+
+So **Reference is specular everywhere**, and that is not incidental: it
+is what reproduces FLC's Reference (4.21 vs 4.33; 350 nm
+backward/lateral 26.6/26.6 vs their 26.63/30.08).  Note what the
+lateral number means: 26.6 % of all photons leave through the silica
+edges in Reference -- the film+silica waveguide IS active there, in our
+model and in FLC's Reference pie alike, it just dumps onto
+uninstrumented edges.  A rough film in Reference (`ground`) gives
+7.49 %, which matches nothing of theirs.
 
 ### FLC's two configurations need opposite surface models
 
@@ -632,6 +662,30 @@ Advanced number**, and the open question flips to their Reference: with
 a rough film our Reference comes out 7.49 %, i.e. the real Reference
 DELTA would *outperform* their 4.33 % prediction.
 
+### The roughness transition, measured (GLISUR polish scan)
+
+The GLISUR model smears the facet normal by its `polish` parameter with
+no property table needed, so it gives a real partial-roughness knob
+(`/rat/db/set GEO[PTP] model "glisur"` + `finish "ground"` +
+`polish <p>`; 20k photons per point, tracked):
+
+| pTP surface | PCE | 350 nm silica arrivals | 430 nm production |
+|---|---|---|---|
+| specular (`unified/polished`) | 19.35 +/- 0.10 (200k) | 28.3 % | 23.9 % |
+| glisur polish 0.99 | 20.3 +/- 0.3 | 30.9 % | 22.3 % |
+| glisur polish 0.95 | 16.4 +/- 0.3 | 18.9 % | 27.9 % |
+| glisur polish 0.90 | 14.0 +/- 0.3 | 11.4 % | 33.1 % |
+| glisur polish 0.75 | 11.5 +/- 0.2 | 4.2 % | 35.7 % |
+| Lambertian (`unified/ground`) | 10.90 +/- 0.07 (200k) | 0.8 % | 40.1 % |
+
+A smooth monotonic handoff: as the film roughens, the 350 nm silica
+channel drains into the PMMA chain (430 production 24 -> 40 %), and the
+two detection channels almost exactly trade off into the 11 % floor.
+polish 0.99 is statistically identical to specular; at 0.90 half the
+silica gain is gone.  (GLISUR's polish is not a calibrated physical
+roughness -- mapping a measured film to this axis needs a reflectance
+measurement -- but the shape of the trade-off is the design input.)
+
 ### Design implication (the next study)
 
 The polished-vs-ground gap IS the design lever for a single-layer
@@ -640,8 +694,8 @@ nearly doubles the collector -- 10.90 -> 19.35 % in this geometry,
 carried by ~28 % of all generated photons arriving through the silica.
 The macros encode both limits: `advanced_dsim.mac` sets `ground`
 (FLC-faithful, realistic film), `advanced.mac` keeps `polished` (the
-smooth-film design limit).  The sigma_alpha scan says there is no
-halfway: the surface must be specular at the hundreds-of-bounces level.
+smooth-film design limit).  Where between the two limits a real film
+sits is measured by the GLISUR polish scan below.
 
 ## Modelling choices & known differences vs DELTA-sim
 
