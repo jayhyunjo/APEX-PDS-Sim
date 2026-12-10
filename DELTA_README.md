@@ -537,6 +537,84 @@ The branches still require `/tracking/storeTrajectory 1` in the macro
 `/rat/procset include_tracking 1` — that is the per-step dump the summary
 replaces. Without `storeTrajectory` the `ptk*` vectors are silently empty.
 
+## Advanced DELTA (slides 10-15)
+
+Reference DELTA is left completely untouched -- `delta*.mac`,
+`ratdb/Ptp/delta.geo` and every `_delta` material still run exactly as
+before.  Advanced DELTA is new files only: `ratdb/Ptp/advanced.geo`,
+`ratdb/advanced.ratdb`, `advanced.mac`, `advanced_dsim.mac`,
+`advanced_vis.mac`, `utilities/advanced_layout.py`.
+
+### The three design changes, and what each is worth
+
+| | Reference | Advanced |
+|---|---|---|
+| SiPMs | 27+27 | **54+54** (f_cover of the edge perimeter 23.6 -> 47.2 %, 73.7 cm^2 of package) |
+| fused silica | 2.0 mm, **not** instrumented | **1.75 mm, instrumented** -- the 8.26 mm package now spans FusSi(1.75) + gap(1.0) + PMMA(5.5) = 8.25 mm |
+| back face | bare LAr | **PTFE**, R = 0.98 Lambertian, behind a 1 mm gap |
+
+All three were verified to work before any PCE was quoted:
+
+- **Two-layer readout.** `ptkSiPMEntryX` says where on the 8.26 mm
+  package each photon lands: 350 nm arrives **99.5 %** on the silica
+  face, 430 nm **99.2 %** on the PMMA face.  One row of sensors really
+  is reading two waveguides.
+- **PTFE.** A/B at R = 0.98 vs R = 0: PCE 19.78 vs 18.70 % (+1.08 +/-
+  0.44, 2.5 sigma), and 430 nm *production* rises 21.86 -> 23.88 %
+  because 350 nm light that would have left the PMMA bottom face is
+  sent back into the BBT.
+- **Per-band PDE.** Measured in situ per geometric arrival:
+  **0.491** at 350 nm (spec 0.50) and **0.632** at 430 nm (spec 0.63).
+  The Reference calibration factor does transfer -- but it was checked,
+  not assumed.
+
+### Result, and the one big disagreement
+
+| | ours | FLC | delta |
+|---|---|---|---|
+| PCE, FLC's own setup (`advanced_dsim.mac`) | **19.35 +/- 0.10 %** | 11.04 % | **+75 %** |
+| of which 430 nm | 6.16 % | - | |
+| of which 350 nm (silica channel) | **13.19 %** | - | |
+| SiPM arrivals, all bands | 38.1 % | 17.8 % | +114 % |
+
+200k photons, 4 seeds.  FLC's arrival figure is inferred from their pie:
+detected 11.04 % + "Missed SiPM (1-PDE)" 6.73 %.
+
+**We are high, and the entire excess is the 350 nm silica channel.**
+Our 430 nm chain is sane -- 6.2 % detected, up from 4.2 % in Reference,
+which is about what doubling the sensors plus PTFE recycling should buy.
+The silica channel is what runs away: 28.3 % of all generated photons
+reach a SiPM through the fused silica.
+
+### Why Reference agreement did NOT validate this
+
+In Reference DELTA the same 350 nm population existed and was a **pure
+loss term**: measured in the identical convention, 350 nm escaping to
+the world was **55.2 %** of generated, and only 3.6 % reached a sensor.
+Instrumenting the silica edge converts that loss into signal -- in our
+model, 350 nm -> SiPM goes 3.6 % -> 24.7 % and 350 nm -> world drops
+55.2 % -> 31.4 %.
+
+Reference DELTA's PCE was therefore completely insensitive to how much
+350 nm light the silica carries, so reproducing 4.33 % told us nothing
+about it.  Advanced DELTA depends on almost nothing else.
+
+### What was tested, and what it did not explain
+
+| test | result |
+|---|---|
+| PTFE R = 0.98 -> 0 | 19.78 -> 18.70 % -- real but small, not the discrepancy |
+| pTP scattering off (lambda_sc 2.75 -> 1000 mm) | 19.68 -> 13.56 %, but silica arrivals go **up** (28.5 -> 30.3 %); scattering feeds the *430* chain, not the silica one |
+| pTP film 2.0 -> 0.5 um (FLC's stated thickness) | 16.39 %, but 350 nm production falls 82 -> 66 %, i.e. the thin film no longer absorbs all the VUV and breaks FLC's own "PLQY fail = 17.92 % of all photons".  Our 2 um is the self-consistent choice |
+
+So the silica channel is robust to every knob we can turn, which means
+the disagreement is structural: either FLC's model couples far less
+350 nm light into the silica than Snell's law at a pTP/FusSilica
+interface implies, or their SiPM does not see the silica edge as fully
+as slide 11 states.  **Quote Advanced DELTA as our own prediction of
+~19 %, not as a reproduction of 11.04 %**, and say which channel the
+claim rests on.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the

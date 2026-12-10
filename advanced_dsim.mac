@@ -1,0 +1,63 @@
+#------------------------------------------------------------
+# advanced_dsim.mac -- Advanced DELTA at FLC's own setup.
+#
+# This is the like-for-like comparison against the FLC Advanced-DELTA
+# result (slides 10-15): PCE = 11.04 %, 22 TIR bounces per detected
+# photon, FoM 14.7x.
+#
+# Three design changes vs Reference DELTA, all in Ptp/advanced.geo:
+#   1. 54+54 SiPMs (f_cover of the edge perimeter 23.6 -> 47.2 %)
+#   2. fused silica thinned 2.0 -> 1.75 mm and read out: the same 8.26 mm
+#      packages span FusSilica + front gap + PMMA = 8.25 mm, so one row
+#      sees 430 nm from the PMMA and 350 nm guided in the silica
+#   3. PTFE back-reflector, R = 0.98 Lambertian, behind a 1 mm back gap
+#
+# FLC conventions adopted here, same as delta_dsim.mac:
+#   - 100 % of the VUV is absorbed in the pTP (their pie's
+#     "Absorbed pTP (PLQY fail)" is 17.92 % = 1 - 0.82 of ALL photons,
+#     so no VUV is reflected away at the LAr/pTP interface)
+#   - flat PDE per band rather than a datasheet curve: 0.63 at 430 nm
+#     and 0.50 at 350 nm (slide 11)
+#
+# 2000 events x 100 photons = 200k photons.
+# PCE = sum(mcpecount) / 200000  -- see utilities/delta_pce.py
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/advanced.geo"
+
+# Index-match the pTP to LAr in the VUV only (no photons exist between
+# 129 and 349 nm, so the interpolated region is irrelevant).
+/rat/db/set OPTICS[PTP_delta] RINDEX_value1 [100.0,130.0,305.0,900.0]
+/rat/db/set OPTICS[PTP_delta] RINDEX_value2 [1.24,1.24,1.65,1.65]
+
+# Two-level flat PDE: 0.50 for the 350 nm band read out through the
+# fused silica, 0.63 for the 430 nm band read out through the PMMA.
+# Both are scaled by 0.6712/0.630 = 1.0654, the factor that makes the
+# IN-SITU detection probability per GEOMETRIC ARRIVAL equal the spec --
+# see "SiPM calibration" in DELTA_README.md.  The per-band in-situ
+# values are re-measured in the Advanced geometry; do not assume the
+# Reference factor transfers (the 350 nm photons arrive through a
+# different material at a different angular mix).
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value1 [100.0,300.0,310.0,395.0,405.0,900.0]
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0,0.0,0.5327,0.5327,0.6712,0.6712]
+
+/run/initialize
+
+# BEGIN EVENT LOOP
+/rat/proc count
+/rat/procset update 200
+
+/rat/proclast ptpntuple
+
+##### GENERATOR #################
+# 0.1 mm above the pTP face, which now sits at x = -5.500 (the fused
+# silica is thinner), so the source plane moves -5.8505 -> -5.6005.
+/generator/add combo gun2:fill:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 90 9.68627e-6 9.68627e-6 0 0 0 100
+/generator/pos/set -5.6005 0.0 0.0
+
+/run/beamOn 2000

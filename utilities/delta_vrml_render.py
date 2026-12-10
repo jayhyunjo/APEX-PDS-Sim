@@ -28,6 +28,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection
 
+# A VRML coordinate can be written in scientific notation with a NEGATIVE
+# exponent (e.g. 6.80359e-05 for the 2 um pTP film).  The obvious
+# character-class pattern "-?[\d.eE+]+" stops at the "e" and then reads
+# "-05" as a separate number, which silently corrupts every face in the
+# shape -- so match a float properly.
+NUM = r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?"
+
 
 def parse(fname):
     """Return (shapes, lines).
@@ -43,7 +50,7 @@ def parse(fname):
     # after solids), then alternating name, body
     def grab_points(body):
         m = re.search(r"point\s*\[(.*?)\]", body, re.S)
-        pts = np.array([float(v) for v in re.findall(r"-?[\d.eE+]+", m.group(1))])
+        pts = np.array([float(v) for v in re.findall(NUM, m.group(1))])
         return pts.reshape(-1, 3)
 
     for i in range(1, len(blocks) - 1, 2):
@@ -72,7 +79,7 @@ def parse(fname):
             r"[^{}]*?emissiveColor[^}]*\}\s*\}\s*geometry\s+IndexedLineSet"
             r".*?point\s*\[(.*?)\]", txt, re.S):
         col = tuple(float(v) for v in m.groups()[:3])
-        pts = np.array([float(v) for v in re.findall(r"-?[\d.eE+]+", m.group(4))])
+        pts = np.array([float(v) for v in re.findall(NUM, m.group(4))])
         lines.append((col, pts.reshape(-1, 3)))
     return shapes, lines
 
@@ -290,20 +297,32 @@ def section(shapes, out):
     is genuinely invisible at any honest scale)."""
     import matplotlib.patches as mp
     fig, ax = plt.subplots(figsize=(13.5, 8))
-    names = {"substrate": ("#aeb8d4", "fused silica  2.0 mm  (n 1.46)"),
-             "WLS": ("#8fa0dc", "PMMA + BBT plate  5.5 mm  (n 1.49)"),
+    names = {"substrate": ("#aeb8d4", "fused silica"),
+             "WLS": ("#8fa0dc", "PMMA + BBT plate"),
              "PTPCoating": ("#e3b505", None),
-             "sipm_array_pmtenv": ("#17807a", "SiPM package  8.26 x 4 mm"),
+             "ptfe_back": ("#d8d2bb", "PTFE back-reflector"),
+             "sipm_array_pmtenv": ("#17807a", "SiPM package"),
              "vik_zp": ("#9a9a9a", "Vikuiti strip"),
              "vik_zm": ("#9a9a9a", None)}
     drawn = set()
+    # measured straight off the export, so the labels cannot drift from
+    # the geometry the run actually used
+    span = {}
     for name, col, tra, faces in shapes:
         fam = next((k for k in names if name.startswith(k)), None)
         if fam is None or name.startswith("sipm_array_vacuum"):
             continue
         pts = np.vstack(faces)
         if pts[:, 1].min() > 0 or pts[:, 1].max() < 0:
-            continue  # not crossed by the y = 0 plane
+            # Not crossed by the y = 0 plane.  Keep the SiPM nearest to it
+            # anyway: with 54 packages per edge the 0.073 mm inter-package
+            # gap lands exactly on y = 0, so a strict test would drop the
+            # sensor from the drawing entirely.
+            if fam != "sipm_array_pmtenv":
+                continue
+            ymid = 0.5 * (pts[:, 1].min() + pts[:, 1].max())
+            if abs(ymid) > 0.5 * 8.34:
+                continue
         x0, x1 = pts[:, 0].min(), pts[:, 0].max()
         z0, z1 = pts[:, 2].min(), pts[:, 2].max()
         c, lab = names[fam]
@@ -311,23 +330,48 @@ def section(shapes, out):
                                   edgecolor="#333333", lw=0.8,
                                   alpha=0.9 if fam != "WLS" else 0.75))
         drawn.add(fam)
+        lo, hi = span.get(fam, (x0, x1))
+        span[fam] = (min(lo, x0), max(hi, x1))
 
-    # annotations (true coordinates)
+    # Annotations.  Every thickness and position below is READ from the
+    # export above (`span`), never hard-coded -- the same function then
+    # labels Reference and Advanced correctly without being told which.
+    def thick(fam):
+        lo, hi = span.get(fam, (0.0, 0.0))
+        return hi - lo
+
+    adv = "ptfe_back" in drawn
+    fs_lo, fs_hi = span.get("substrate", (0.0, 0.0))
+    pm_lo, pm_hi = span.get("WLS", (0.0, 0.0))
+    gap = pm_lo - fs_hi
+    gen_x = fs_lo - 0.1005
+
     A = dict(fontsize=12.5, color="#222222")
-    ax.annotate("LAr bulk  (n 1.24) — 128 nm photons from above", (233, -7.2), **A)
-    ax.annotate("generation plane (0.1 mm above pTP)", (233, -6.25),
+    ax.annotate("LAr bulk  (n 1.24) — 128 nm photons from above", (233, gen_x - 1.4), **A)
+    ax.annotate("generation plane (0.1 mm above pTP)", (233, gen_x - 0.45),
                 fontsize=11, color="#555555")
-    ax.plot([230, 256], [-5.8505, -5.8505], ls="--", lw=1.2, color="#777777")
+    ax.plot([230, 256], [gen_x, gen_x], ls="--", lw=1.2, color="#777777")
     ax.annotate("pTP film  2 µm  (n 1.65) — on the outer substrate face,\ntoo thin to draw at true scale",
-                (233, -4.6), fontsize=11.5, color="#8a6d03")
-    ax.annotate("", xy=(232.3, -5.75), xytext=(233.0, -4.75),
+                (233, fs_lo + 1.15), fontsize=11.5, color="#8a6d03")
+    ax.annotate("", xy=(232.3, fs_lo), xytext=(233.0, fs_lo + 1.0),
                 arrowprops=dict(arrowstyle="->", color="#8a6d03", lw=1.4))
-    ax.annotate("fused silica  2.0 mm  (n 1.46)", (233, -4.0), **A)
-    ax.annotate("LAr gap  1.0 mm", (233, -3.1), **A)
-    ax.annotate("PMMA + BBT  5.5 mm  (n 1.49) — TIR waveguide", (233, 0.4), **A)
-    ax.annotate("LAr  (bare back face, no reflector)", (233, 4.6), **A)
-    ax.annotate("SiPM package\n8.26 × 4 mm\n(overhangs the\n5.5 mm edge)",
-                (251.9, -1.4), fontsize=11.5, color="#0d5c57")
+    ax.annotate(f"fused silica  {thick('substrate'):.2f} mm  (n 1.46)"
+                + ("  — 350 nm TIR waveguide, instrumented" if adv else "  — NOT instrumented"),
+                (233, fs_hi - 0.3), **A)
+    ax.annotate(f"LAr gap  {gap:.1f} mm", (233, pm_lo - 0.35), **A)
+    ax.annotate(f"PMMA + BBT  {thick('WLS'):.1f} mm  (n 1.49) — TIR waveguide",
+                (233, 0.4), **A)
+    if adv:
+        pt_lo, pt_hi = span["ptfe_back"]
+        ax.annotate(f"LAr gap  {pt_lo - pm_hi:.1f} mm", (233, pm_hi + 0.75), **A)
+        ax.annotate(f"PTFE back-reflector  {thick('ptfe_back'):.1f} mm  —  R = 0.98 Lambertian",
+                    (233, pt_lo + 1.3), **A)
+    else:
+        ax.annotate("LAr  (bare back face, no reflector)", (233, pm_hi + 1.9), **A)
+    sp_lo, sp_hi = span.get("sipm_array_pmtenv", (0.0, 0.0))
+    nlayer = "spans silica + gap + PMMA" if adv else "overhangs the\n5.5 mm edge"
+    ax.annotate(f"SiPM package\n{sp_hi - sp_lo:.2f} mm tall\n({nlayer})",
+                (251.9, sp_lo + 1.0), fontsize=11.5, color="#0d5c57")
     ax.plot([247.5, 247.5], [-8, 6], ls=":", lw=1.0, color="#999999")
     ax.annotate("plate edge  z = 247.5 mm", (247.6, 5.4), fontsize=10, color="#777777")
 
@@ -336,7 +380,8 @@ def section(shapes, out):
     ax.set_aspect("equal")
     ax.set_xlabel("z  [mm]   (toward the instrumented edge)", fontsize=12)
     ax.set_ylabel("x  [mm]   (stack direction)", fontsize=12)
-    ax.set_title("Reference DELTA — cross-section at y = 0, true scale\n"
+    ax.set_title(("Advanced" if adv else "Reference")
+                 + " DELTA — cross-section at y = 0, true scale\n"
                  "(geometry as exported by Geant4)", fontsize=14)
     ax.set_facecolor("#f6f9ff")
     fig.tight_layout()

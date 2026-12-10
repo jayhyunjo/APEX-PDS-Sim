@@ -1,0 +1,94 @@
+#------------------------------------------------------------
+# advanced_vis.mac -- visualisation of the Advanced DELTA geometry
+#
+#   apexpds --vis advanced_vis.mac
+#
+# Head-less: writes g4_00.wrl (VRML2FILE), which
+# utilities/delta_vrml_render.py turns into the slide figures.  Every
+# face in those figures is read from this export -- nothing is drawn
+# by hand.
+#
+# Photon colours follow the WLS chain:
+#   128 nm VUV   blue      (LAr scintillation)
+#   350 nm       orange    (pTP emission, WLS-1)
+#   430 nm       green     (BBT emission, WLS-2, TIR-guided to the SiPMs)
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  1.0
+/glg4debug/glg4param omit_hadronic_processes  1.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/advanced.geo"
+
+# VISUALISATION-ONLY EXAGGERATION: the pTP film is 2 um and would be
+# invisible.  Draw it 0.3 mm thick (300x), anchored on the substrate's
+# LAr-facing surface.  NOT physics-faithful -- physics runs use
+# delta.mac, which leaves ratdb/Ptp/delta.geo untouched.
+/rat/db/set GEO[PTP] box_length 0.15
+/rat/db/set GEO[PTP] position [-0.725,0.0,0.0]
+
+/run/initialize
+
+/vis/open VRML2FILE
+/vis/viewer/set/autoRefresh false
+/vis/viewer/set/background 1 1 1
+
+/vis/scene/create
+/vis/scene/add/volume
+/vis/sceneHandler/attach
+
+# ---- volume colours ------------------------------------------------
+/vis/geometry/set/visibility world         0 false
+/vis/geometry/set/visibility inner_surface 0 false
+/vis/geometry/set/colour     substrate     0 0.75 0.78 0.85 0.45
+/vis/geometry/set/forceSolid substrate     0 true
+/vis/geometry/set/colour     WLS           0 0.35 0.45 0.95 0.30
+/vis/geometry/set/forceSolid WLS           0 true
+/vis/geometry/set/colour     ptfe_back     0 0.95 0.93 0.85 0.55
+/vis/geometry/set/forceSolid ptfe_back     0 true
+/vis/geometry/set/visibility genVol        0 false
+
+# ---- photon trajectory colouring by wavelength ---------------------
+/vis/modeling/trajectories/create/drawByAttribute
+/vis/modeling/trajectories/drawByAttribute-0/setAttribute IKE
+/vis/modeling/trajectories/drawByAttribute-0/addInterval VUV 6.5 eV 11.0 eV
+/vis/modeling/trajectories/drawByAttribute-0/addInterval W350 3.0 eV  6.5 eV
+/vis/modeling/trajectories/drawByAttribute-0/addInterval W430 1.8 eV  3.0 eV
+/vis/modeling/trajectories/drawByAttribute-0/VUV/setLineColourRGBA  0.10 0.35 0.85 1.0
+/vis/modeling/trajectories/drawByAttribute-0/W350/setLineColourRGBA 0.95 0.55 0.10 1.0
+/vis/modeling/trajectories/drawByAttribute-0/W430/setLineColourRGBA 0.10 0.70 0.35 1.0
+/vis/modeling/trajectories/select drawByAttribute-0
+
+/vis/scene/add/trajectories rich smooth
+/vis/scene/add/hits
+/vis/scene/endOfEventAction accumulate
+
+/vis/viewer/set/upVector 0.0 1.0 0.0
+/vis/viewer/set/viewpointThetaPhi 65 25
+/vis/viewer/set/style surface
+/vis/viewer/set/lineWidth 2
+/vis/viewer/zoom 1.4
+
+/vis/set/textLayout left
+/vis/set/textColour 0.1 0.1 0.1
+/vis/scene/add/text2D -0.95 0.92 16 0 0 Advanced DELTA (APEX-PDS-Sim)
+/vis/set/textColour 0.10 0.35 0.85
+/vis/scene/add/text2D -0.95 0.84 12 0 0 128 nm VUV
+/vis/set/textColour 0.95 0.55 0.10
+/vis/scene/add/text2D -0.95 0.79 12 0 0 350 nm (pTP)
+/vis/set/textColour 0.10 0.70 0.35
+/vis/scene/add/text2D -0.95 0.74 12 0 0 430 nm (BBT, TIR-guided)
+/vis/scene/add/scale 100 mm x 0.2 0.2 0.2 manual 0 -260 0 mm
+/vis/scene/add/axes 0 0 0 100 mm
+
+/vis/viewer/set/autoRefresh true
+
+# a handful of photons so individual tracks stay legible
+/rat/proc count
+/rat/procset update 1
+/generator/add combo gun2:fill:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 90 9.68627e-6 9.68627e-6 0 0 0 4
+/generator/pos/set -5.8505 0.0 0.0
+/run/beamOn 6
+
+# (VRML2FILE writes g4_00.wrl; no OGL export in head-less mode)
