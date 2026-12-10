@@ -709,21 +709,27 @@ that means operationally, verified in the Geant4 11.2.1 source:
   property table makes **every reflection Lambertian and ignores
   sigma_alpha entirely** (`G4OpBoundaryProcess.cc:110`).
 
-So "ground, out of the box" = the Lambertian film.  Our defaults encode
-exactly that (`specular_lobe: 0`, `sigma_alpha: 0` -- both inert), and
-the untuned results are:
+So "ground, out of the box" = the Lambertian film.  Our default applies
+it where the physics says roughness lives: **on the free (LAr) face
+only** -- the buried face conforms to the polished substrate and stays a
+smooth dielectric boundary (`rough_face: "outer"`, confirmed by Jay).
+`specular_lobe: 0` and `sigma_alpha: 0` remain inert, i.e. nothing is
+tuned.  The untuned results:
 
 | untuned configuration | Reference, honest optics | Reference, dsim conv. | Advanced, FLC conv. |
 |---|---|---|---|
-| **ground, out of the box** (geometry default) | **6.61 +/- 0.06 %** | 7.97 +/- 0.06 % | **11.21 +/- 0.08 %** |
+| **free face rough, buried face smooth** (geometry default -- the physical film, confirmed by Jay) | **8.88 +/- 0.07 %** | 10.06 +/- 0.22 % | 15.55 +/- 0.16 % |
+| all faces rough (`rough_face "skin"`; what `advanced_dsim.mac` pins, FLC-faithful) | 6.61 +/- 0.06 % | 7.97 +/- 0.06 % | **11.21 +/- 0.08 %** |
 | polished (benchmark override) | 4.83 +/- 0.05 % | 4.21 +/- 0.05 % | 19.35 +/- 0.10 % |
 | *references* | *Valencia 4.38* | *FLC 4.33* | *FLC 11.04* |
 
 **No single untuned configuration reproduces all three reference
-numbers.**  Out-of-the-box ground reproduces FLC's Advanced (+1.5 %) and
-overshoots both Reference results by 50 %+; polished reproduces FLC's
-Reference (-2.9 %) and sits +10 % from Valencia, but misses FLC's
-Advanced by a factor 1.7.  If FLC and Valencia both ran untuned surfaces,
+numbers -- and the physical one reproduces none of them.**  The
+free-face-rough film (the real detector) overshoots both Reference
+results by ~100 % and sits 40 % above FLC's Advanced.  All-faces-rough
+reproduces FLC's Advanced (+1.5 %) but overshoots both References;
+polished reproduces FLC's Reference (-2.9 %), sits +10 % from Valencia,
+and misses FLC's Advanced by 1.7x.  If FLC and Valencia both ran untuned surfaces,
 their three numbers are mutually inconsistent in our geometry -- that is
 a statement about the references, documented here with the untuned
 matrix, not something a surface knob of ours should paper over.
@@ -781,6 +787,71 @@ waveguide -- arrivals 28.3 -> 2.6 % at lambda_abs = 0.1 mm, 0.5 % at
 BOTH a smooth surface AND weak self-absorption (lambda_abs >~ 1 mm at
 the emission wavelength); measuring the film's self-absorption is as
 important as measuring its roughness.
+
+### Resolution: the references' rough film FRUSTRATES TIR -- and that reproduces both of them
+
+Jay rejected the "references are specular" conclusion on design grounds:
+FLC/Valencia knew the film is rough -- **the whole reason for the
+double-WLS design is that a rough pTP surface cannot trap light in its
+substrate**.  That pointed at the real modelling fork, which is not
+rough-vs-smooth but what rough DOES:
+
+- **Geant4's bare `ground` (Lambertian)**: TIR still happens with
+  probability 1; only the reflected direction randomizes.  Roughness
+  RETAINS light and recycles it -- which is why every such run of ours
+  overshot.
+- **Frustrated TIR** (the references' conception): micro-facets present
+  tilted local normals, so light that would be trapped couples OUT into
+  the LAr.  Roughness LOSES light -- hence the second layer.
+
+The micro-facet surface (`specular_lobe 1`) with large `sigma_alpha`
+implements frustration.  On the free face (the physical arrangement):
+
+| sigma_alpha | Ref dsim (FLC 4.33) | Ref honest (Valencia 4.38) | Advanced (FLC 11.04) |
+|---|---|---|---|
+| 12 deg | 6.83 +/- 0.19 | 6.68 +/- 0.18 | |
+| 20 deg | 6.57 +/- 0.18 | 6.67 +/- 0.18 | |
+| 40 deg | 4.91 +/- 0.16 | 4.85 +/- 0.16 | 8.37 +/- 0.21 |
+| **52 deg** | **4.37 +/- 0.15** | **4.25 +/- 0.15** | 7.07 +/- 0.19 |
+| 69 deg | 4.05 +/- 0.14 | 4.03 +/- 0.14 | |
+
+**One parameter, four observables matched at sigma_alpha ~ 52 deg:**
+
+| observable | FLC / Valencia | ours at 52 deg |
+|---|---|---|
+| Reference PCE, dsim conventions | 4.33 | 4.37 +/- 0.15 |
+| Reference PCE, honest optics | 4.38 | 4.25 +/- 0.15 |
+| 350 nm into the PMMA | 25.32 | 27.1 |
+| total 350 nm lost (not PMMA) | 56.7 (26.63 bwd + 30.08 "other interfaces") | 54.7 (51.7 bwd + 2.1 behind + 0.9 lateral) |
+
+plus the design premise itself: lateral/substrate trapping ~ 1 % --
+"cannot trap light in the substrate" realized.  FLC's own slide-9 check
+note, "Esc. bwd pTP = 38.3 % < 41 % (pTP-LAr TIR recycles 3 %)", reads
+naturally in this model: nearly the whole backward hemisphere is lost.
+Their pie's bucket SPLIT differs from ours (their "other (interfaces)"
+30.08 plausibly books the frustrated leakage that our classifier calls
+backward), but the totals agree.
+
+**The consequence for Advanced is now unavoidable.**  At the film that
+reproduces both Reference results, Advanced gives **7.07 +/- 0.19, not
+11.04**.  FLC's Advanced slide-12 "two-layer TIR locking" requires
+exactly the substrate trapping that their own Reference's rough film
+forbids -- under the design's own premise, the silica channel cannot
+exist, and the 11.04 (which our scans reach only with the max-retention
+Lambertian film) is optimistic.  What remains genuinely unexplained
+after the film is fixed: their 430 nm collection efficiency (~74 % of
+produced light reaching a sensor in Advanced vs our ~46 %) -- a
+separate, transport-side question worth raising with FLC.
+
+**Caveats, per the no-tuning rule:** sigma_alpha = 52 deg is far outside
+the unified model's intended regime (facet-sampling validity degrades
+above ~15-20 deg), so treat it as an EFFECTIVE frustration strength, not
+a surface metrology number; and its value was located by matching the
+Reference PCEs -- the legitimacy comes from the regime being fixed
+independently (the design's own rough-no-trapping premise) and from four
+observables agreeing at one value.  The geometry default is left at the
+untuned out-of-the-box ground (free face) pending Jay's call on whether
+the frustrated film should become the default physical model.
 
 ### Sensitivity study: what the surface model is worth (NOT a default)
 

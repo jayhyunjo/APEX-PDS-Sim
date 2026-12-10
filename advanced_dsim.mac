@@ -44,9 +44,12 @@
 # NOTE: FLC's own Reference pie needs the OPPOSITE (specular) behaviour
 # -- see "The pTP surface finish" in DELTA_README.md.
 /rat/db/set GEO[PTP] finish "ground"
-# Pin the out-of-the-box ground behaviour (Lambertian) explicitly, so
-# this FLC-comparison run is immune to future geometry-default changes.
+# Pin the configuration that reproduces FLC's Advanced (11.21 vs their
+# 11.04): Lambertian ground on ALL film faces.  The geometry default is
+# now the physical one (free face only), which gives a different number,
+# so this FLC-comparison run pins its own surface explicitly.
 /rat/db/set GEO[PTP] specular_lobe 0.0
+/rat/db/set GEO[PTP] rough_face "skin"
 
 # Index-match the pTP to LAr in the VUV only (no photons exist between
 # 129 and 349 nm, so the interpolated region is irrelevant).

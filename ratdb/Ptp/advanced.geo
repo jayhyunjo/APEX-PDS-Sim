@@ -90,7 +90,10 @@ box_thickness: 247.5,
 position: [-0.874, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-// Surface finish: GROUND, out of the box -- no tuned parameter.
+// Surface finish: GROUND on the FREE face only, out of the box.
+// The film is rough where it grew against vacuum/LAr; the buried face
+// conforms to the polished fused-silica substrate and is smooth
+// (confirmed by Jay, 2026-12-10).  No tuned parameter anywhere.
 // Geant4 facts (G4OpticalSurface.cc / G4OpBoundaryProcess.cc): the
 // reflection-type constants default to 0, so a unified/ground surface
 // with no property table makes EVERY reflection Lambertian and ignores
@@ -101,7 +104,7 @@ material: "PTP_delta",
 // (see the sigma_alpha scan in DELTA_README.md), not as defaults.
 // The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
-rough_face: "skin",   // skin | outer (free face only) | both -- see factory
+rough_face: "outer",  // free (LAr) face rough, buried face polished -- Jay 2026-12-10
 specular_lobe: 0.0,
 model: "unified",
 polish: 1.0,

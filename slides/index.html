@@ -463,6 +463,23 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   </ul>
 </section></div>
 
+<div class="slidewrap"><section class="slide">
+  <h2>Resolution: the rough film <span class="k">frustrates TIR</span> &mdash; and reproduces both references</h2>
+  <table>
+    <tr class="headrow"><th>&sigma;<sub>&alpha;</sub> (free face, micro-facet)</th><th>Ref dsim (FLC 4.33)</th><th>Ref honest (Valencia 4.38)</th><th>Advanced (FLC 11.04)</th></tr>
+    <tr><td>12&deg;</td><td class="num">6.83</td><td class="num">6.68</td><td class="num">&mdash;</td></tr>
+    <tr><td>40&deg;</td><td class="num">4.91</td><td class="num">4.85</td><td class="num">8.37</td></tr>
+    <tr class="hl"><td><span class="k">52&deg;</span></td><td class="num charge">4.37 &plusmn; 0.15</td><td class="num charge">4.25 &plusmn; 0.15</td><td class="num charge">7.07 &plusmn; 0.19</td></tr>
+    <tr><td>69&deg;</td><td class="num">4.05</td><td class="num">4.03</td><td class="num">&mdash;</td></tr>
+  </table>
+  <ul style="font-size:29px">
+    <li>the fork was never rough-vs-smooth but <span class="k">what rough does</span>: Geant4&rsquo;s bare ground RETAINS light (TIR always happens, direction randomized) &mdash; the references&rsquo; rough film LOSES it (tilted micro-facets couple trapped light out into the LAr). the latter is the whole reason the double-WLS design exists</li>
+    <li><span class="k">one parameter, four observables</span> at &sigma;<sub>&alpha;</sub> &asymp; 52&deg;: both Reference PCEs, 350&rarr;PMMA (27.1 vs their 25.32), total 350 loss (54.7 vs their 56.7) &mdash; and the design premise itself: substrate trapping &asymp; 1 %. FLC&rsquo;s own note &ldquo;Esc. bwd pTP = 38.3 %, TIR recycles 3 %&rdquo; is this model in words</li>
+    <li><span class="charge">consequence: FLC&rsquo;s Advanced 11.04 cannot coexist with their own premise</span> &mdash; its &ldquo;two-layer TIR locking&rdquo; needs exactly the trapping the rough film forbids. at the film that reproduces both References, Advanced gives <span class="k">7.07</span>; the remaining open item is their 430 nm collection efficiency (~74 % vs our ~46 %)</li>
+    <li class="note">caveats: &sigma;<sub>&alpha;</sub> = 52&deg; is an EFFECTIVE frustration strength (outside the unified model&rsquo;s intended regime), located by matching the Reference PCEs; legitimacy rests on the regime being fixed by the design premise and four observables agreeing at one value. geometry default remains the untuned out-of-the-box ground pending a decision</li>
+  </ul>
+</section></div>
+
 </div>
 <script>
 (function(){
