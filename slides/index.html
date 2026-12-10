@@ -406,7 +406,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   <ul style="font-size:31px">
     <li>their <span class="k">Reference</span> pie books 30 % lateral escape at the uninstrumented interfaces &mdash; light that exists only if the film <span class="k">guides</span> (specular). their <span class="k">Advanced</span> pie needs the same film to guide <span class="k">nothing</span></li>
     <li><span class="k">our geometry default is now ground</span> (the physical rough film). the 12 <code>delta*.mac</code> benchmark macros override it to <code>polished</code> with one documented line, because FLC&rsquo;s Reference MC behaves specular &mdash; that override is what their 4.33 % agreement requires</li>
-    <li><span class="k">our physical Reference prediction</span> (<code>delta_physical.mac</code>: the bare geometry default &mdash; ground film, &sigma;<sub>&alpha;</sub> = 0.6&deg;, published Sellmeier, NUV curve) is <span class="charge">4.42 &plusmn; 0.05 %</span>, in +0.9 % agreement with Valencia&rsquo;s 4.38</li>
+    <li><span class="k">our untuned prediction</span> (<code>delta_physical.mac</code>: the bare geometry default &mdash; ground out of the box, published Sellmeier, NUV curve) is <span class="charge">6.61 &plusmn; 0.06 %</span>; the surface-model sensitivity band spans 4.4&ndash;6.6 % (see the surface-policy slide)</li>
     <li>roughness <span class="k">helps Reference, hurts Advanced</span> &mdash; and the reason is just <span class="k">where the SiPMs are</span>:
       <ul>
         <li><span class="k">Reference</span>: sensors only on the WLS2 edge. a polished film TIR-locks 350 nm inside pTP+silica, where it runs off an <span class="k">uninstrumented</span> edge and is lost. roughening lets it cross into WLS2 &mdash; measured: lateral silica escape <span class="num">11.8 &rarr; 1.0 %</span>, WLS2 absorption <span class="num">25.9 &rarr; 44.7 %</span></li>
@@ -419,20 +419,18 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 </section></div>
 
 <div class="slidewrap"><section class="slide">
-  <h2>Ground film, period &mdash; and it reproduces Valencia to 0.9 %</h2>
+  <h2>Surface policy: ground, out of the box &mdash; no tuned parameters</h2>
   <table>
-    <tr class="headrow"><th>&sigma;<sub>&alpha;</sub> (ground, micro-facet)</th><th>dsim conv. (FLC 4.33)</th><th>Sellmeier+NUV (Valencia 4.38)</th></tr>
-    <tr class="hl"><td><span class="k">0.6&deg;</span> &mdash; geometry default</td><td class="num">3.83 &plusmn; 0.11</td><td class="num charge">4.42 &plusmn; 0.05 (200k) &mdash; Valencia +0.9 %</td></tr>
-    <tr><td>2.0&deg;</td><td class="num">5.33 &plusmn; 0.13</td><td class="num">4.84 &plusmn; 0.13</td></tr>
-    <tr><td>6.0&deg;</td><td class="num">6.43 &plusmn; 0.15</td><td class="num">5.73 &plusmn; 0.14</td></tr>
-    <tr><td>12&deg;</td><td class="num">6.26 &plusmn; 0.14</td><td class="num">5.89 &plusmn; 0.14</td></tr>
-    <tr><td>Lambertian (lobe = 0)</td><td class="num">7.97 &plusmn; 0.06</td><td class="num">6.61 &plusmn; 0.06</td></tr>
+    <tr class="headrow"><th>untuned configuration</th><th>Reference, honest optics</th><th>Reference, dsim conv.</th><th>Advanced, FLC conv.</th></tr>
+    <tr class="hl"><td><span class="k">ground, out of the box</span> (geometry default)</td><td class="num">6.61 &plusmn; 0.06 %</td><td class="num">7.97 &plusmn; 0.06 %</td><td class="num charge">11.21 &plusmn; 0.08 %</td></tr>
+    <tr><td>polished (benchmark override)</td><td class="num">4.83 &plusmn; 0.05 %</td><td class="num charge">4.21 &plusmn; 0.05 %</td><td class="num">19.35 &plusmn; 0.10 %</td></tr>
+    <tr><td><span class="k">references</span></td><td class="num">Valencia 4.38</td><td class="num">FLC 4.33</td><td class="num">FLC 11.04</td></tr>
   </table>
   <ul style="font-size:30px">
-    <li>what broke earlier &ldquo;ground&rdquo; runs was a <span class="k">Geant4 trap</span>, not the finish: with no property table, SPECULARLOBECONSTANT = 0 and every ground reflection is pure Lambertian. the factory now attaches the micro-facet constants (<code>specular_lobe: 1</code>), so <span class="k">ground means a real rough surface</span>: specular reflection about a &sigma;<sub>&alpha;</sub>-smeared facet normal</li>
-    <li><code>delta_physical.mac</code> overrides <span class="k">nothing</span> &mdash; the bare geometry default (ground, &sigma;<sub>&alpha;</sub> = 0.6&deg;) gives <span class="charge">4.42 vs Valencia 4.38</span>. the Valencia band is &sigma;<sub>&alpha;</sub> &approx; 0.5&ndash;1&deg;: a smooth evaporated film, rough at the sub-degree level</li>
-    <li><span class="k">Advanced at the same film: 19.24 &plusmn; 0.18 %</span> (silica channel 13.1 %) &mdash; a 0.6&deg; film barely leaks the lock. FLC&rsquo;s 11.04 needs the Lambertian extreme, so under the one film model that reproduces Valencia, <span class="charge">FLC&rsquo;s Advanced is the outlier</span></li>
-    <li class="note">&sigma;<sub>&alpha;</sub> = 0.6&deg; is a one-parameter anchor on Valencia&rsquo;s PCE; the firm results are the scan curve, the band, and the excluded extreme</li>
+    <li>Geant4 facts (from the source): the bare surface default is <span class="k">polished</span>; there is <span class="k">no out-of-the-box &sigma;<sub>&alpha;</sub></span> (an unset unified value is a generic 1.0 rad); and unified/ground with no property table makes <span class="k">every reflection Lambertian, &sigma;<sub>&alpha;</sub> ignored</span></li>
+    <li>so &ldquo;ground, out of the box&rdquo; = the Lambertian film, and that is our untuned default &mdash; <code>delta_physical.mac</code> overrides nothing and gives <span class="charge">6.61 &plusmn; 0.06 %</span></li>
+    <li><span class="k">no single untuned configuration reproduces all three reference numbers</span>: out-of-the-box ground matches FLC-Advanced (+1.5 %) but overshoots both Reference results by 50 %+; polished matches FLC-Reference (&minus;2.9 %) but misses FLC-Advanced by 1.7&times;. if everyone ran untuned surfaces, the three reference numbers are mutually inconsistent in this geometry</li>
+    <li>sensitivity study (not a default): with the micro-facet constants attached, &ldquo;ground&rdquo; spans <span class="num">4.4&ndash;6.6 %</span> on Reference honest optics; Valencia&rsquo;s 4.38 lies on that curve at &sigma;<sub>&alpha;</sub> &asymp; 0.5&ndash;1&deg; &mdash; a fit, quoted as a band, not as our prediction. a reflectance/AFM measurement of a real coating would turn &sigma;<sub>&alpha;</sub> into an input</li>
   </ul>
 </section></div>
 
@@ -441,7 +439,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   <ul>
     <li>the single-layer concept makes the <span class="k">opposite</span> choice from the physical Reference film: <span class="k">polished pTP on purpose</span>, light locked in the first layer, SiPMs attached directly to it, no WLS-2</li>
     <li>everything here says that is the right instinct &mdash; the lock is worth a factor <span class="k">~1.8</span>, and roughness only helps Reference because Reference leaves the locked layer <span class="k">unread</span></li>
-    <li>the number is already measured <span class="k">at the physical film</span>: the <span class="k-350">350 nm channel alone</span> delivers <span class="charge">13.1 % of all generated photons as detected PE</span>, with no help from the PMMA/BBT chain</li>
+    <li>the number is already measured <span class="k">for a smooth film</span> (polished or sub-degree micro-facet): the <span class="k-350">350 nm channel alone</span> delivers <span class="charge">~13 % of all generated photons as detected PE</span>, with no help from the PMMA/BBT chain &mdash; and it exists <span class="k">only</span> for smooth films, which is why the surface must be a controlled property of the real device</li>
     <li>before treating 13 % as the answer: a real single-layer device has no PMMA, so thickness, edge coverage and PDE-vs-&lambda; all differ &mdash; and the lock is only as good as the surface (half the gain gone by polish 0.90)</li>
     <li><span class="k">next</span>: build it as its own geometry &mdash; <code>Ptp/advanced.geo</code> + <code>advanced_layout.py</code> are the template</li>
   </ul>

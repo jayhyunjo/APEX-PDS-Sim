@@ -77,23 +77,22 @@ box_thickness: 247.5,
 position: [-0.999, 0.0, 0.0],
 coating_material: "PTP_delta",
 material: "PTP_delta",
-// Surface finish: GROUND, period -- the physical film is rough, never
-// polished.  specular_lobe = 1 makes this the standard micro-facet
-// ground surface: every reflection is specular about a facet normal
-// smeared by sigma_alpha (the ONE unknown film parameter, radians).
-// Without specular_lobe Geant4 silently degrades "ground" to a pure
-// Lambertian scatterer, which the reference comparisons exclude.
-// sigma_alpha = 0.0105 (0.6 deg): anchored on Valencia -- this value
-// reproduces their 4.38 % to 0.5 % with honest optics; the full
-// sigma_alpha scan is in DELTA_README.md (Valencia-consistent band
-// is roughly 0.5-1 deg; by 2 deg the PCE is already 4.8).
+// Surface finish: GROUND, out of the box -- no tuned parameter.
+// Geant4 facts (G4OpticalSurface.cc / G4OpBoundaryProcess.cc): the
+// reflection-type constants default to 0, so a unified/ground surface
+// with no property table makes EVERY reflection Lambertian and ignores
+// sigma_alpha entirely.  That is what "ground" means without further
+// input, and per policy we do not tune surface parameters to match a
+// benchmark.  specular_lobe / specular_spike / backscatter /
+// sigma_alpha remain available as GEO fields for SENSITIVITY STUDIES
+// (see the sigma_alpha scan in DELTA_README.md), not as defaults.
 // The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
-specular_lobe: 1.0,
+specular_lobe: 0.0,
 model: "unified",
 polish: 1.0,
 surfaceType: "dielectric_dielectric",
-sigma_alpha: 0.0105,
+sigma_alpha: 0.0,
 coating_color: [1.0, 0.8, 0.0, 0.5],
 drawstyle: "solid",
 }

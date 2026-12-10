@@ -638,7 +638,7 @@ FLC's own Reference MC demonstrably behaves specular.
 
 | surface | treatment | note |
 |---|---|---|
-| pTP film skin | **default `unified/ground` + `specular_lobe 1` + `sigma_alpha 0.6 deg`** (micro-facet); benchmark macros set `polished`; `advanced_dsim.mac` sets `specular_lobe 0` (Lambertian, FLC-faithful) | the decisive surface |
+| pTP film skin | **default `unified/ground`, out of the box** (= Lambertian; no tuned parameters); benchmark macros set `polished` | the decisive surface |
 | silica-LAr, LAr-PMMA, PMMA faces | *no surface attached* -> Geant4 default | perfectly smooth Fresnel/Snell/TIR |
 | Vikuiti (y-edges + z-strips) | `glisur/polished/dielectric_metal`, R 0.98 | specular mirror |
 | PTFE back-reflector (Advanced) | `unified/groundfrontpainted/dielectric_dielectric`, R 0.98 | true Lambertian |
@@ -694,57 +694,72 @@ same roughening costs 42 % (19.35 -> 11.21).
 One mechanism, opposite signs, decided entirely by whether the silica
 edge is instrumented.
 
-### Can a ground film reproduce FLC / Valencia Reference?  Yes.
+### The surface policy: ground, out of the box, no tuned parameters
 
-The configuration is **ground, period** -- no polished film anywhere in
-the physical model, and no GLISUR polish parameter.  What made earlier
-"ground" runs overshoot by 50-85 % was a Geant4 trap, not the finish:
-with no property table on the coating skin, SPECULARLOBECONSTANT
-defaults to 0 and every ground reflection is PURE LAMBERTIAN -- the
-extreme, not a rough film.  `GeoPTPCoatingFactory` now attaches the
-reflection-type constants (new optional GEO fields `specular_lobe`,
-`specular_spike`, `backscatter`), so `ground` + `specular_lobe: 1` is
-the standard micro-facet surface: every reflection is specular about a
-facet normal smeared by `sigma_alpha`, the one unknown film parameter.
+Per policy, the pTP film is `finish: "ground"` exactly as Geant4 ships
+it, and **no surface parameter is tuned to match a benchmark**.  What
+that means operationally, verified in the Geant4 11.2.1 source:
 
-The sigma_alpha scan (ground micro-facet, 30k/point):
+- `G4OpticalSurface`'s bare constructor default is `glisur / polished /
+  value = 1.0` -- i.e. the out-of-the-box *surface* is polished;
+- a `unified` surface constructed without a value gets
+  `sigma_alpha = 1.0 rad` (57 deg) -- a generic "1.0", not a curated
+  physical default: **there is no out-of-the-box sigma_alpha**;
+- the reflection-type constants default to 0, so unified/ground with no
+  property table makes **every reflection Lambertian and ignores
+  sigma_alpha entirely** (`G4OpBoundaryProcess.cc:110`).
 
-| sigma_alpha | dsim conv. (FLC 4.33) | Sellmeier+NUV (Valencia 4.38) |
+So "ground, out of the box" = the Lambertian film.  Our defaults encode
+exactly that (`specular_lobe: 0`, `sigma_alpha: 0` -- both inert), and
+the untuned results are:
+
+| untuned configuration | Reference, honest optics | Reference, dsim conv. | Advanced, FLC conv. |
+|---|---|---|---|
+| **ground, out of the box** (geometry default) | **6.61 +/- 0.06 %** | 7.97 +/- 0.06 % | **11.21 +/- 0.08 %** |
+| polished (benchmark override) | 4.83 +/- 0.05 % | 4.21 +/- 0.05 % | 19.35 +/- 0.10 % |
+| *references* | *Valencia 4.38* | *FLC 4.33* | *FLC 11.04* |
+
+**No single untuned configuration reproduces all three reference
+numbers.**  Out-of-the-box ground reproduces FLC's Advanced (+1.5 %) and
+overshoots both Reference results by 50 %+; polished reproduces FLC's
+Reference (-2.9 %) and sits +10 % from Valencia, but misses FLC's
+Advanced by a factor 1.7.  If FLC and Valencia both ran untuned surfaces,
+their three numbers are mutually inconsistent in our geometry -- that is
+a statement about the references, documented here with the untuned
+matrix, not something a surface knob of ours should paper over.
+
+### Sensitivity study: what the surface model is worth (NOT a default)
+
+For completeness, the factory can attach the unified micro-facet
+constants (optional GEO fields `specular_lobe` / `specular_spike` /
+`backscatter`), making `ground + specular_lobe 1` a smeared-specular
+surface with width `sigma_alpha`.  The scan (30k/point, Reference):
+
+| sigma_alpha | dsim conv. | Sellmeier+NUV |
 |---|---|---|
-| 0.6 deg | 3.83 +/- 0.11 | **4.36 +/- 0.12** |
+| 0.6 deg | 3.83 +/- 0.11 | 4.36 +/- 0.12 |
 | 2.0 deg | 5.33 +/- 0.13 | 4.84 +/- 0.13 |
 | 2.9 deg | 5.59 +/- 0.14 | 5.17 +/- 0.13 |
 | 6.0 deg | 6.43 +/- 0.15 | 5.73 +/- 0.14 |
 | 12 deg | 6.26 +/- 0.14 | 5.89 +/- 0.14 |
-| (Lambertian, lobe = 0) | 7.97 +/- 0.06 | 6.61 +/- 0.06 |
+| Lambertian (lobe 0) | 7.97 +/- 0.06 | 6.61 +/- 0.06 |
 
-**The geometry default is ground with sigma_alpha = 0.6 deg**, anchored
-on Valencia, and at 200 k photons the bare default --
-`delta_physical.mac`, which overrides nothing at all -- gives
+(An equivalent GLISUR polish scan gave the same shape.)  Read as a
+sensitivity band: "ground" spans 4.4-6.6 % on Reference honest optics
+depending on the micro-facet treatment, and Valencia's 4.38 lies on this
+curve at sigma_alpha ~ 0.5-1 deg.  A sub-degree sigma_alpha reproduces
+Valencia to +0.9 % (4.42 +/- 0.05 at 200k) -- but that value is a
+one-parameter fit to Valencia, so it is NOT the default and NOT quoted
+as our prediction.  What would make it one: a reflectance or AFM
+measurement of an actual coating, which would turn sigma_alpha into an
+input.
 
-    4.420 +/- 0.047 %   vs Valencia 4.38 %   (+0.9 %)
-
-The Valencia-consistent band is sigma_alpha ~ 0.5-1 deg: a smooth
-evaporated film, rough at the sub-degree level.  By 2 deg the PCE
-already leaves their value, and the Lambertian limit (reachable by
-setting `specular_lobe 0`, which `advanced_dsim.mac` does to stay
-FLC-faithful) is excluded by 50 %+.
-
-FLC's DELTA-sim (4.33, their conventions) sits between our polished
-(4.21, -2.9 %) and ground-0.6 deg (3.83, -11 %) -- a surface-less Python
-MC, closest to specular behaviour, and its pie's 30 % lateral bucket is
-film-guided light that requires the near-specular transport.
-
-**Advanced DELTA at the same physical film: 19.24 +/- 0.18 %** (60 k;
-silica channel 13.1 %) -- a 0.6 deg film barely leaks the lock, so the
-physical Advanced prediction stays ~19 %, and FLC's 11.04 remains
-reachable only in the Lambertian extreme.  Under the single film model
-that reproduces Valencia's Reference, **FLC's Advanced is the outlier**.
-
-**Caveat**: sigma_alpha = 0.6 deg is a one-parameter anchor on
-Valencia's PCE, not a measured film property.  The firm results are the
-scan curve, the Valencia-consistent band, and the excluded Lambertian
-extreme.
+**Advanced under the same comparison**: out-of-the-box ground gives
+11.21 (= FLC's 11.04); a smooth film (polished, or sub-degree
+micro-facet) gives ~19.2-19.4 with the 350 nm silica channel delivering
+~13 %.  The silica-waveguide gain of the Advanced/single-layer designs
+exists only for smooth films -- which is precisely why the surface will
+need to be a controlled property of the real device.
 
 ### Design implication: the single-layer concept
 
