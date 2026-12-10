@@ -2,6 +2,7 @@
 
 #include <G4Box.hh>
 #include <G4Colour.hh>
+#include <G4LogicalBorderSurface.hh>
 #include <G4LogicalSkinSurface.hh>
 #include <G4LogicalVolume.hh>
 #include <G4Material.hh>
@@ -137,8 +138,8 @@ G4VPhysicalVolume* GeoPTPCoatingFactory::Construct(RAT::DBLinkPtr table) {
   G4ThreeVector position = offset;
 
   // Place the coating volume inside the mother volume
-  // new G4PVPlacement(rotation, position, coatingLog, "PTPCoating", motherPhys, false, 0);
-  new G4PVPlacement(rotation, position, "PTPCoating", coatingLog, motherPhys, false, 0);
+  G4VPhysicalVolume* coatingPhys =
+      new G4PVPlacement(rotation, position, "PTPCoating", coatingLog, motherPhys, false, 0);
 
   const std::string ifinish = table->GetS("finish");
   const std::string imodel = table->GetS("model");
@@ -184,8 +185,43 @@ G4VPhysicalVolume* GeoPTPCoatingFactory::Construct(RAT::DBLinkPtr table) {
     ptpOpticalSurface->SetMaterialPropertiesTable(surfMPT);
   }
 
-  // Attach the optical surface to the entire logical volume (skin surface)
-  new G4LogicalSkinSurface("PTPCoating_SkinSurface", coatingLog, ptpOpticalSurface);
+  // Where the surface applies.  An evaporated film is rough only on its
+  // FREE (growth) face; the buried face conforms to the polished
+  // substrate and is smooth.  rough_face selects the model:
+  //   "skin"  (default) one surface on every face of the film
+  //   "outer"           border surfaces on the free face only (the
+  //                     volume it touches is rough_outer_volume,
+  //                     default "inner_surface"); the buried face stays
+  //                     a plain smooth dielectric boundary
+  //   "both"            border surfaces on free AND buried faces --
+  //                     plumbing control, must reproduce "skin"
+  std::string roughFace = "skin";
+  try {
+    roughFace = table->GetS("rough_face");
+  } catch (RAT::DBNotFoundError& e) {
+  }
+  if (roughFace == "skin") {
+    new G4LogicalSkinSurface("PTPCoating_SkinSurface", coatingLog, ptpOpticalSurface);
+  } else {
+    std::string outerName = "inner_surface";
+    try {
+      outerName = table->GetS("rough_outer_volume");
+    } catch (RAT::DBNotFoundError& e) {
+    }
+    G4VPhysicalVolume* outerPhys = FindPhysMother(outerName);
+    if (!outerPhys) {
+      RAT::Log::Die("PTPCoating rough_outer_volume not found: " + outerName);
+    }
+    // border surfaces are ordered (from, to): attach both directions
+    new G4LogicalBorderSurface("PTP_free_in", outerPhys, coatingPhys, ptpOpticalSurface);
+    new G4LogicalBorderSurface("PTP_free_out", coatingPhys, outerPhys, ptpOpticalSurface);
+    if (roughFace == "both") {
+      new G4LogicalBorderSurface("PTP_buried_in", motherPhys, coatingPhys, ptpOpticalSurface);
+      new G4LogicalBorderSurface("PTP_buried_out", coatingPhys, motherPhys, ptpOpticalSurface);
+    } else if (roughFace != "outer") {
+      RAT::Log::Die("PTPCoating rough_face must be skin/outer/both, got: " + roughFace);
+    }
+  }
 
   // Set visualization attributes from table ("coating_color")
   SetVis(coatingLog, table->GetDArray("coating_color"));

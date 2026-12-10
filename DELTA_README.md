@@ -728,6 +728,60 @@ their three numbers are mutually inconsistent in our geometry -- that is
 a statement about the references, documented here with the untuned
 matrix, not something a surface knob of ours should paper over.
 
+### Why the ground film does not give the reference PCE
+
+Investigated systematically; three mechanisms quantified (dsim
+convention unless stated; references 4.33 / 4.38).
+
+**1. It is not the roughness arrangement.**  The factory now supports
+face-selective surfaces (`rough_face: skin | outer | both`), because a
+real evaporated film is rough only on its FREE face -- the buried face
+conforms to the polished substrate.  Measured:
+
+| film surface arrangement | PCE | 350: backward / into PMMA / lateral |
+|---|---|---|
+| polished | 4.21 | 26.6 / 24.6 / 26.6 |
+| all faces rough (skin) | 7.97 | 34.5 / 43.1 / 0.6 |
+| both faces rough via borders (plumbing control) | 7.91 | 32.4 / 44.7 / 0.6 |
+| **free face only (physically correct)** | **10.06** | 16.9 / 59.0 / 1.0 |
+
+The physically-correct arrangement overshoots HARDEST, by a ratchet:
+the only randomizer points light inward, returning photons re-enter
+outside the escape cone, and backward loss collapses into PMMA feed.
+No roughness arrangement moves toward the references -- every one
+converts the references' loss channels (backward + lateral = 57 % of
+their budget) into signal.
+
+**2. Self-absorption cannot rescue it.**  pTP absorbing its own 350 nm
+emission (REEMISSION_PROB at 350 is 0, so absorption is terminal) pulls
+the rough film down, but not enough: lambda_abs 1 mm -> 7.30, 0.1 mm ->
+6.69, 0.02 mm -> 5.26, still 22 % above FLC at an absorption strength
+far beyond a small-Stokes-overlap tail.
+
+**3. The references simply do not contain rough-film physics.**  Their
+own published budgets are specular-transport budgets: FLC's 26.63 %
+backward + 30.08 % lateral + 25.32 % PMMA entry is reproduced
+bucket-by-bucket by our polished film and by nothing rough.  And
+"Valencia did not use polished" reconciles with this: **in Geant4,
+attaching NO optical surface to a volume IS the smooth specular
+default** -- a sim whose config never mentions "polished" still
+transports specularly unless someone deliberately builds a rough
+surface.  DELTA-sim (Python) has no film-transport physics at all.  So
+the reference numbers encode effectively-specular film transport by
+construction, our ground default models physics they never had, and the
+disagreement is expected, not a bug.  Which model describes the REAL
+film is a measurement question (reflectance / AFM / transmission of a
+witness coating).
+
+**Side finding that matters for the single-layer design:** under a
+POLISHED film, pTP self-absorption at 350 nm destroys the silica
+waveguide -- arrivals 28.3 -> 2.6 % at lambda_abs = 0.1 mm, 0.5 % at
+0.02 mm (the locked modes cross the film on every bounce, accumulating
+~0.1-0.3 mm of film path).  The single-layer concept therefore needs
+BOTH a smooth surface AND weak self-absorption (lambda_abs >~ 1 mm at
+the emission wavelength); measuring the film's self-absorption is as
+important as measuring its roughness.
+
 ### Sensitivity study: what the surface model is worth (NOT a default)
 
 For completeness, the factory can attach the unified micro-facet

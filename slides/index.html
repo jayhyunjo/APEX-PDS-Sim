@@ -445,6 +445,24 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   </ul>
 </section></div>
 
+<div class="slidewrap"><section class="slide">
+  <h2>Why the ground film does not give the reference PCE</h2>
+  <table>
+    <tr class="headrow"><th>film surface arrangement</th><th>PCE (dsim conv.)</th><th>350 nm: backward / into PMMA / lateral</th></tr>
+    <tr><td>polished</td><td class="num charge">4.21</td><td class="num">26.6 / 24.6 / 26.6</td></tr>
+    <tr><td>all faces rough (skin)</td><td class="num">7.97</td><td class="num">34.5 / 43.1 / 0.6</td></tr>
+    <tr><td>both faces rough via borders (plumbing control)</td><td class="num">7.91</td><td class="num">32.4 / 44.7 / 0.6</td></tr>
+    <tr class="hl"><td><span class="k">free face only</span> (physically correct: buried face conforms to the polished substrate)</td><td class="num">10.06</td><td class="num">16.9 / 59.0 / 1.0</td></tr>
+  </table>
+  <ul style="font-size:29px">
+    <li><span class="k">no roughness arrangement moves toward the references</span> &mdash; the physically-correct one overshoots hardest, by a ratchet: the only randomizer points light inward, so backward loss collapses into PMMA feed</li>
+    <li><span class="k">self-absorption cannot rescue it</span>: pTP absorbing its own 350 nm pulls the rough film 7.97 &rarr; 5.26 even at &lambda;<sub>abs</sub> = 20 &micro;m &mdash; still 22 % above FLC, at an absorption far beyond a small-Stokes-overlap tail</li>
+    <li><span class="k">the references contain no rough-film physics</span>: their budgets (26.6 backward / 30.1 lateral / 25.3 PMMA) are specular-transport budgets, matched bucket-by-bucket only by our polished film. and &ldquo;Valencia did not use polished&rdquo; reconciles: <span class="charge">in Geant4, attaching NO surface IS the smooth specular default</span> &mdash; their config never saying &ldquo;polished&rdquo; does not make their transport rough</li>
+    <li>so the disagreement is expected, not a bug: our ground default models physics the references never had. which model describes the <span class="k">real</span> film = a measurement (reflectance / AFM / transmission of a witness coating)</li>
+    <li class="note">side finding for the single-layer design: under a polished film, self-absorption kills the silica waveguide (arrivals 28.3 &rarr; 2.6 % at &lambda;<sub>abs</sub> = 0.1 mm) &mdash; the concept needs a smooth surface <span class="k">and</span> &lambda;<sub>abs</sub> &gtrsim; 1 mm; measure both</li>
+  </ul>
+</section></div>
+
 </div>
 <script>
 (function(){

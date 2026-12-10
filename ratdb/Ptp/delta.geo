@@ -88,6 +88,7 @@ material: "PTP_delta",
 // (see the sigma_alpha scan in DELTA_README.md), not as defaults.
 // The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
+rough_face: "skin",   // skin | outer (free face only) | both -- see factory
 specular_lobe: 0.0,
 model: "unified",
 polish: 1.0,
