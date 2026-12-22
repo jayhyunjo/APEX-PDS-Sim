@@ -1004,6 +1004,38 @@ film) or 4.34 +/- 0.05 (smooth) against their 2.68.  Their gain from
 doubling is x1.20, ours x1.52.  Not understood, and it is independent of
 the pTP film.
 
+#### Valencia's "attached pTP" configuration (slide 8, PCE 0.995 %)
+
+`Ptp/delta_valencia_attached.geo` (+ `_2board_attached`): no substrate,
+pTP film directly on the plate.  Use `/generator/pos/set -2.8505 0 0`.
+100k photons per cell, PCE in %:
+
+| configuration | Valencia | smooth, l_sc 2.75 mm | smooth, l_sc 2.75 um | rough lobe 1 (default) | rough lobe 0 |
+|---|---|---|---|---|---|
+| attached, 1 board | 0.995 | 4.53 | 0.76 | 0.80 | 0.95 |
+| attached, 2 boards | 1.85 | 7.00 | 1.17 | 1.55 | 1.56 |
+| detached, 1 board | 2.236 | 2.66 | 2.72 | 2.33 | 3.81 (200k) |
+| detached, 2 boards | 2.68 | 4.38 | 4.34 | 3.71 | -- |
+| Reference (no foil, 27+27) | 4.38 | 4.86 | 4.96 | 4.31 | 6.87 (200k) |
+
+- **A smooth film with weak scattering is excluded** (4.53 vs 0.995).
+  In Valencia's simulation the pTP film breaks TIR for light guided in
+  the plate: 80 % of their 430 nm light escapes with the film attached,
+  44 % with it detached.
+- No film tried matches both published budgets.  Attached: lobe 0 fits
+  best (350 nm escaped / into plate 18.4 / 54.2 vs 19.6 / 52.8; lobe 1
+  gives 31.3 / 47.2).  Detached: lobe 1 fits and lobe 0 does not.
+  The 350 nm rows alone are matched in BOTH configurations by a smooth
+  surface (18.3 / 51.5 and 47.3 / 20.9 vs 47.4 / 24.4).
+- pTP scattering length: FLC's parameter table says 2.75 mm, but their
+  backup slide quotes scattering per traversal of 17 / 31 / 52 % for
+  0.5 / 1 / 2 um films, which is exactly 2.75 um.  We use 2.75 mm.
+- The detached two-board 2.68 % overshoots with every film.  The PDF
+  carries a leftover note "haz esta simulacion" ("run this simulation")
+  next to that box, so that number may not be a finished result.
+- Refuted: re-emission of absorbed 430 nm light does not explain the
+  two-board gain (2.95 / 4.21 with re-emission, ratio still 1.43).
+
 ### Sensitivity study: what the surface model is worth (NOT a default)
 
 For completeness, the factory can attach the unified micro-facet

@@ -9,7 +9,9 @@ taken from their slides 3, 4 and 10:
   - the opposite z-edge fully covered with Vikuiti
   - Vikuiti on the back large face (as in Ptp/delta_foil.geo)
 
-Also generates their "doubled" variant (two boards, 30+30, PCE 2.68 %).
+Also generates their "doubled" variant (two boards, 30+30, PCE 2.68 %)
+and the two "attached pTP" variants (no substrate, pTP film directly on
+the WLS plate; PCE 0.995 % with one board, 1.85 % with two).
 
 Writes ratdb/Ptp/delta_valencia.geo and delta_valencia_2board.geo (from
 delta_foil.geo, replacing the z-edge strips) and
@@ -60,6 +62,20 @@ def strips(boards):
     return "".join(out)
 
 
+def attached(geo):
+    """pTP film directly on the LAr-facing side of the WLS plate, no substrate."""
+    a = geo.index("// Fused-silica substrate, 2 mm")
+    b = geo.index("// pTP coating, 2 um")
+    geo = geo[:a] + geo[b:]
+    for old, new in (('mother: "substrate",\ntype: "PTPCoating"', 'mother: "WLS",\ntype: "PTPCoating"'),
+                     ('position: [-0.999, 0.0, 0.0],', 'position: [-2.749, 0.0, 0.0],'),
+                     ('position: [-5.8505, 0.0, 0.0],', 'position: [-2.8505, 0.0, 0.0],')):
+        assert geo.count(old) == 1, old
+        geo = geo.replace(old, new)
+    return ("// ATTACHED-pTP VARIANT: no substrate, film on the plate (x = -2.75).\n"
+            "// Generation plane at x = -2.8505: use /generator/pos/set -2.8505 0 0.\n" + geo)
+
+
 def fmt(v):
     return ", ".join(f"{x:.4f}" for x in v)
 
@@ -83,6 +99,8 @@ def main():
                 '// Vikuiti on the z-edges.\n'
                 '////////////////////////////////////////////////////////////////////////\n')
         open(f"ratdb/Ptp/{geo}.geo", "w").write(head + body + tail + strips(boards))
+        open(f"ratdb/Ptp/{geo}_attached.geo", "w").write(
+            attached(head + body + tail + strips(boards)))
         signs = [+1] if boards == 1 else [+1, -1]
         n = N_SIPM * boards
         t = (f'{{\n  "name": "{table}",\n  "valid_begin": [0, 0],\n  "valid_end": [0, 0],\n')
