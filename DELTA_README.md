@@ -1036,6 +1036,38 @@ pTP film directly on the plate.  Use `/generator/pos/set -2.8505 0 0`.
 - Refuted: re-emission of absorbed 430 nm light does not explain the
   two-board gain (2.95 / 4.21 with re-emission, ratio still 1.43).
 
+#### A measured benchmark for the film itself (2026-12-22)
+
+Milano-Bicocca measured a pTP-coated window (no dichroic filter) in
+vacuum with a 128 nm beam at normal incidence: **30 +/- 2.4 %** of the
+incident VUV photons leave the far side as shifted light
+(arXiv:2511.20400, sect. 2.2).   simulates it
+(10k photons per row, +/- 0.5):
+
+| film | shifted light through the far face, % of incident VUV |
+|---|---|
+| smooth | 17.4 |
+| smooth, l_sc 2.75 um | 35.9 |
+| **rough, sigma 1.0, lobe 1 (geometry default)** | **29.4** |
+| rough, sigma 1.0, lobe 0 | 41.8 |
+| rough, sigma 0, lobe 0 | 65.1 |
+| all faces rough, lobe 0 | 52.0 |
+
+Caveats: the result scales with PLQY (0.82 assumed; theirs is at room
+temperature); we count every angle through the far face, their PMT
+acceptance is not stated; our film is 2 um on fused silica, theirs is
+about 3 um on BF33 glass.  The same paper says pTP light "is emitted
+following a Lambertian distribution", i.e. they treat the film as diffuse.
+
+#### VUV reflected off the pTP (check prompted by Faneva)
+
+DELTA macros, hemisphere source: 14.6 % of the VUV is not absorbed with a
+smooth film (plain Fresnel: 14.7 % analytic, 81 % of it from incidence
+angles above 75 deg), 11.4 % with rough lobe 0, 3.9 % with rough lobe 1.
+Valencia: 7.9 %.  In  47 % of the VUV leaves without being
+absorbed, because  emits over the full sphere and half the photons
+start away from the plate.
+
 ### Sensitivity study: what the surface model is worth (NOT a default)
 
 For completeness, the factory can attach the unified micro-facet

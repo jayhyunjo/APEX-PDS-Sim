@@ -1,0 +1,47 @@
+#------------------------------------------------------------
+# ptp_film_transmission.mac -- pTP film on a substrate in VACUUM, 128 nm
+# beam at normal incidence.  Compares the film model with a measurement:
+# Milano-Bicocca find 30 +/- 2.4 % of incident VUV photons leaving the
+# far side of a pTP-coated window as shifted light (arXiv:2511.20400,
+# sect. 2.2, pTP without dichroic filter, room temperature).
+#
+# Uses Ptp/delta.geo with LAr -> n = 1 and the WLS plate made of the same
+# "vacuum".  Film = geometry default.  Analyse with
+#   python3 utilities/delta_budget.py out.root 100
+# and read "350 nm ... world +x (behind plate)" in % of generated.
+# Needs include_tracking (set below), so keep the statistics small.
+#------------------------------------------------------------
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "Ptp"
+/rat/db/set DETECTOR geo_file "Ptp/delta.geo"
+
+# DELTA-sim-faithful VUV entry (no Fresnel reflection of the 128 nm light)
+
+# Broadcom-like PDE curve (approximate datasheet shape)
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value1 [100.0,250.0,280.0,300.0,320.0,350.0,380.0,400.0,420.0,440.0,460.0,500.0,550.0,600.0,700.0,800.0,900.0]
+/rat/db/set OPTICS[photocathode_sipm_delta] EFFICIENCY_value2 [0.0000,0.0000,0.0533,0.1918,0.3516,0.4901,0.6073,0.6499,0.6712,0.6712,0.6499,0.5860,0.4794,0.3729,0.1918,0.0852,0.0000]
+
+
+
+/rat/db/set OPTICS[LAr_delta] RINDEX_value1 [100.0,900.0]
+/rat/db/set OPTICS[LAr_delta] RINDEX_value2 [1.0,1.0]
+/rat/db/set GEO[WLS] material "LAr_delta"
+/run/initialize
+/tracking/storeTrajectory 1
+
+# BEGIN EVENT LOOP
+/rat/proc count
+/rat/procset update 200
+
+/rat/proclast ptpntuple
+/rat/procset include_tracking 1
+
+##### GENERATOR #################
+/generator/add combo gun2:point:poisson
+/generator/vtx/set opticalphoton 1.0 0.0 0.0 0 9.68627e-6 9.68627e-6 0 0 0 100
+/generator/pos/set -5.8505 0.0 0.0
+
+/run/beamOn 100
