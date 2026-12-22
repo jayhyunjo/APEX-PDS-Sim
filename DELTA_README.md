@@ -964,6 +964,46 @@ Reference results by 57-73 %.
 - the buried film face is smooth (it conforms to the polished
   substrate); only the free face is rough.  Confirmed by Jay.
 
+### Valencia's published photon budget as the guide (2026-12-22)
+
+Valencia publish a full photon budget for one configuration only: slide 9,
+"side-SiPMs w/ detached substrate for pTP", PCE 2.236 %.  It is not
+Reference DELTA: it has ONE board of 30 SiPMs, Vikuiti on the back face
+and on the other plate edges.  `Ptp/delta_valencia.geo` +
+`delta_valencia.mac` build it (`utilities/valencia_layout.py`);
+`Ptp/delta_valencia_2board.geo` is their "doubled" variant (2.68 %).
+Optics as `delta_sellmeier.mac`.  200k photons per column, % of generated:
+
+| | Valencia | rough, sigma 1.0, lobe 1 (geometry default) | smooth | rough, sigma 1.0, lobe 0 |
+|---|---|---|---|---|
+| **PCE** | **2.24** | **2.41 +/- 0.04** | 2.63 +/- 0.04 | 3.81 +/- 0.04 |
+| VUV absorbed in pTP | 91.67 | 96.12 | 85.41 | 88.64 |
+| 350 nm escaped | 47.41 | 52.45 | 47.33 | 30.82 |
+| 350 nm absorbed in plate | 24.44 | 26.30 | 20.93 | 41.85 |
+| 350 nm lost on foil | 1.64 | 0.04 | 0.04 | 0.07 |
+| 350 nm reaching a SiPM | below their 1 % display cut | 0.08 | 1.55 | 0.09 |
+| 430 nm escaped | 10.70 | 10.00 | 8.06 | 15.72 |
+| 430 nm lost on foil | 5.07 | 5.26 | 4.14 | 8.53 |
+| 430 nm reaching a SiPM | 3.21 | 3.46 | 2.73 | 5.54 |
+| 430 nm absorbed in plate | 2.41 | 4.91 | 3.91 | 7.90 |
+| 430 nm re-absorbed by WLS | 4.86 | not modelled (line spectra) | | |
+
+- lobe 0 is rejected by the budget (350 nm into the plate 41.9 vs 24.4).
+- the geometry-default film is closest in PCE (+8 %) and in the 430 nm
+  rows.  Smooth is closer on the 350 nm escape row but sends 1.55 % of
+  350 nm to the SiPMs, which their diagram would show if it were there
+  (this depends on their SiPM packages overhanging as ours do).
+- lobe 1 remains our choice, not a Geant4 default; this budget is the
+  evidence for it.  No setting was changed for this comparison.
+- not matched by any film: VUV absorbed (96 / 85 vs 92), 350 nm foil
+  loss (their foil reflectivity is measured down to 350 nm, ours is flat
+  0.98), 430 nm re-absorption.
+
+**Open: the second board.**  Two boards give us 3.67 +/- 0.04 (default
+film) or 4.34 +/- 0.05 (smooth) against their 2.68.  Their gain from
+doubling is x1.20, ours x1.52.  Not understood, and it is independent of
+the pTP film.
+
 ### Sensitivity study: what the surface model is worth (NOT a default)
 
 For completeness, the factory can attach the unified micro-facet
