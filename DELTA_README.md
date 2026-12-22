@@ -847,7 +847,25 @@ implements frustration.  On the free face (the physical arrangement):
 (The 52 deg row is the production confirmation; the others are 30k scan
 points.)
 
-### VERDICT: Reference DELTA is reproduced, with NOTHING tuned
+### Status: a rough film can match Reference DELTA, but only with a non-default lobe constant
+
+**Correction (2026-12-22).**  This section used to be titled "reproduced,
+with NOTHING tuned".  That was too strong:
+
+- `SPECULARLOBECONSTANT` defaults to 0 in Geant4.  We set it to 1 and
+  kept it because it agrees.  With the default 0, a rough free face gives
+  6.87 % (sigma_alpha 1.0) or 8.88 % (sigma_alpha 0) against Valencia's
+  4.38 %.
+- sigma_alpha = 1.0 rad is the default only when model and finish are
+  passed to the constructor.  Constructing by name and calling the
+  setters (as RAT's Materials.cc and our factory do) gives 0.  We also
+  adopted 1.0 only after a scan had pointed to ~0.9.
+- the photon-budget split does not match FLC's (tracked run at
+  sigma_alpha 0.9: 350 nm backward/lateral 52/1 % vs their 27/30 %).
+- we do not know what settings FLC or Valencia used.
+
+Where the text below says "untuned", "no fitted parameter" or "anyone
+running Geant4 gets it", read it with these limits.
 
 The earlier version of this section reported sigma_alpha ~ 52 deg as a
 one-parameter fit to the references.  Jay rejected that -- FLC and

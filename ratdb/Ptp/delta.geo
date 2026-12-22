@@ -81,26 +81,13 @@ material: "PTP_delta",
 // where it grew against vacuum/LAr; the buried face conforms to the
 // polished fused-silica substrate and is smooth (Jay, 2026-12-10).
 //
-// NO TUNED PARAMETER HERE.  Both numbers below are Geant4's own:
-//   sigma_alpha 1.0 rad  = the G4OpticalSurface constructor default for
-//     a unified surface (the 'value' argument defaults to 1.0 and the
-//     unified branch assigns it to sigma_alpha -- G4OpticalSurface.cc).
-//     It smears the facet normal used for the Fresnel/TIR decision
-//     (G4OpBoundaryProcess.cc:1087), i.e. it FRUSTRATES TIR, which is
-//     exactly the rough-film behaviour the DELTA design is built around.
-//   specular_lobe 1.0    = the UNIFIED model's own specification of a
-//     ground dielectric (reflection specular about the micro-facet).
-//     Omitting it leaves Geant4's degenerate Lambertian fallback, which
-//     overshoots both references by 57-73 %.
-// This combination reproduces FLC (-1.5 %) and Valencia (-3.2 %).
-// Geant4 facts (G4OpticalSurface.cc / G4OpBoundaryProcess.cc): the
-// reflection-type constants default to 0, so a unified/ground surface
-// with no property table makes EVERY reflection Lambertian and ignores
-// sigma_alpha entirely.  That is what "ground" means without further
-// input, and per policy we do not tune surface parameters to match a
-// benchmark.  specular_lobe / specular_spike / backscatter /
-// sigma_alpha remain available as GEO fields for SENSITIVITY STUDIES
-// (see the sigma_alpha scan in DELTA_README.md), not as defaults.
+// sigma_alpha 1.0 rad: G4OpticalSurface's default when model and finish
+//   are passed to the constructor (0 if set afterwards).  Tilts the facet
+//   used for the Fresnel/TIR decision, letting trapped light out.
+// specular_lobe 1.0: NOT a Geant4 default (that is 0, fully diffuse).
+//   Our choice, kept because it agrees with the references: +7.5 % vs
+//   FLC, -3.2 % vs Valencia.  With 0 the PCE is 57 % above Valencia.
+// See the Status section in DELTA_README.md.
 // The FLC-benchmark macros override finish to "polished" at run time.
 finish: "ground",
 rough_face: "outer",  // free (LAr) face rough, buried face polished -- Jay 2026-12-10

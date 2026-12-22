@@ -3,12 +3,10 @@
 #
 # Identical to delta_sellmeier.mac (published Babicz LAr dispersion,
 # Broadcom NUV PDE curve, full Fresnel) with NO surface override at all:
-# the film is the geometry default -- GROUND, micro-facet
-# (specular_lobe 1, sigma_alpha 0.0105 = 0.6 deg).  A ground film with a specular
-# lobe is the standard Geant4 treatment of a rough dielectric;
-# sigma_alpha is the one unknown film parameter, anchored on Valencia:
-# 0.6 deg reproduces their 4.38 %.  See the sigma_alpha scan in
-# DELTA_README.md for the full curve.
+# the film is the geometry default -- GROUND on the LAr-facing side,
+# sigma_alpha 1.0 rad, specular_lobe 1.  The lobe value is our choice,
+# not a Geant4 default (0).  Measured 4.24 +/- 0.05 % at 200k.  See the
+# Status section in DELTA_README.md.
 #
 # LAr dispersion: Babicz et al 2020 JINST 15 P09009, Table 7
 #   x  = a0 + aUV*l^2/(l^2-lUV^2) + aIR*l^2/(l^2-lIR^2)

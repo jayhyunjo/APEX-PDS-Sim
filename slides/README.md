@@ -14,13 +14,9 @@ travel with the code and the numbers that produced them.
 
 ## Publishing
 
-The deck is published as a Claude artifact at
+The deck is published at
 
-    https://claude.ai/code/artifact/43c371c7-c5b2-4cdc-8db9-d58e245a25f0
-    https://claude.ai/code/artifact/692e954f-d631-4f0b-aecc-9d301f399297
-
-(two URLs for the same deck — a duplicate was created when the repo moved;
-both are kept in sync so either share link stays valid.)
+    https://claude.ai/artifact/9NL1eL6qTaJS61QhFDER7m
 
 ## House rules for this deck
 
