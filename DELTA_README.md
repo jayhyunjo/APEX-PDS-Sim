@@ -1139,6 +1139,164 @@ own geometry
 is the natural next step; `Ptp/advanced.geo` plus
 `utilities/advanced_layout.py` are the template.
 
+## Clean rebuild from the reference documents (23 Dec 2026)
+
+To check that nothing in the existing `delta*` files was inherited or
+assumed wrongly, Reference DELTA and Valencia's two budget configurations
+were rebuilt from the reference documents only, under new names, by one
+generator script:
+
+```
+python3 utilities/ref2_build.py      # writes the files below
+apexpds ref2_flc.mac      -o out.root    # Reference DELTA, FLC conventions
+apexpds val2_detached.mac -o out.root    # Valencia slide 9
+apexpds val2_attached.mac -o out.root    # Valencia slide 8
+python3 utilities/ref2_budget.py out.root             # FLC pie categories
+python3 utilities/ref2_budget.py detached out.root    # Valencia Sankey nodes
+```
+
+Files: `ratdb/Ptp/ref2.geo`, `ratdb/Ptp/val2_detached.geo`,
+`ratdb/Ptp/val2_attached.geo`, `ratdb/ref2.ratdb` (materials `ref2_*`,
+`val2_*`).  The existing `delta*` configurations are untouched.  The Geant4
+overlap test reports no overlaps in the three new geometries.
+
+### Input ledger
+
+Reference DELTA, FLC conventions (FLC "DELTA-sim" slides):
+
+| input | value | source | status |
+|---|---|---|---|
+| plate footprint | 450 x 495 mm2 | p.7 | stated |
+| stack | pTP 0.5 um / fused silica 2 mm / LAr 1 mm / PMMA-BBT 5.5 mm / bare back | p.4 | stated |
+| indices | LAr 1.24, pTP 1.65, silica 1.46, PMMA 1.49, constant | p.4, p.5 | stated |
+| PLQY | pTP 0.82, BBT 0.90, isotropic re-emission | p.5, p.6 | stated |
+| wavelengths | 128 -> 350 -> 430 nm, single lines | p.6 | stated |
+| BBT absorption length at 350 nm | 2.7 mm | p.6 | stated |
+| PMMA attenuation at 430 nm | 2000 mm | p.5 | stated |
+| pTP scattering length | 2.75 mm | p.5 | stated (the backup slide's 17/31/52 % per traversal imply 2.75 um) |
+| Vikuiti | R = 0.98, specular, on the two 495 mm edges and between SiPMs | p.3, p.5 | stated |
+| SiPMs | 27 + 27 on the two 450 mm edges | p.3 | stated |
+| SiPM response | every arrival ends there; detected with 0.63 | p.5, p.6 | stated |
+| VUV | every 128 nm photon is absorbed in the pTP (17.97 % = 1 - 0.82) | p.8 | stated |
+| SiPM width along the edge | 8.26 mm | p.11 (p.5 says 8, p.7 says 8.1) | stated, inconsistent |
+| SiPM pitch | uniform, 450/27 mm | p.3 drawing | inferred |
+| source | hemisphere towards the plate, 0.1 mm above the pTP | Valencia slide 3; FLC p.6 says "LAr bulk, isotropic" | inferred (irrelevant when all VUV is absorbed) |
+| no VUV reflection | pTP index set to the LAr's at 128 nm | - | our way of implementing "all VUV absorbed" |
+| pTP-LAr surface | live film (ground, LAr side, sigma_alpha 1.0, lobe 1) | - | unstated; held fixed |
+| foil contact | mirror surface directly on the plate edge | p.6 "reflect or absorbed" | inferred |
+| silica edges | bare | - | unstated |
+| scattering law in pTP | Rayleigh (RAT) | p.5 says isotropic | differs |
+| SiPM shape | 8.26 mm square (the only shape the SiPM factory builds), so it overhangs the 5.5 mm edge by 1.38 mm on each side | - | forced by the code |
+
+Valencia (12 March 2025 slides 3, 8, 9):
+
+| input | value | source | status |
+|---|---|---|---|
+| plate | 495 x 450 x 5.5 mm3 | slide 3 | stated |
+| LAr index | Babicz et al. 2020 formula, computed in the script | slide 3 ref [3] | stated |
+| pTP | index 1.65, PLQY 0.82 | slide 3 | stated |
+| BBT PLQY | 0.90 | slide 3 | stated |
+| SiPMs | 30 on one 450 mm edge, optical contact, window index 1.55 | slide 3 | stated |
+| PDE | Broadcom curve, 0.63 peak (0.50 at 350 nm, 0.625 at 430 nm) | slide 3 + Broadcom note | stated |
+| foils | back face and the three other edges, plus between SiPMs | slide 3 | stated |
+| source | 0.1 mm above the pTP | slide 3 | stated; directions unstated (hemisphere used) |
+| LAr emission spectrum | single 128 nm line | slide 3 cites a spectrum | not implemented |
+| pTP and BBT emission spectra | single lines at 350 and 430 nm | slide 3 cites measured spectra | not available |
+| BBT absorption, PMMA attenuation, PMMA index, Vikuiti R | 2.7 mm, 2000 mm, 1.49, 0.98 | FLC p.5 and p.7 ("same parameters") | inferred; Valencia uses measured curves we do not have |
+| detached substrate | fused silica 2 mm, 1 mm LAr gap | FLC p.8 ("same detached FusSilica substrate geometry") | inferred |
+| pTP thickness, scattering | 0.5 um, 2.75 mm | FLC p.4, p.5 | inferred |
+| pTP-LAr surface | live film | - | unstated; held fixed |
+
+### Result 1: the rebuild agrees with the existing setup
+
+At equal settings (FLC conventions, live film, BBT absorption length
+0.5 mm as in `delta_nopass.mac`), 200k photons each: existing setup
+4.60 +/- 0.05 %, rebuild 4.55 +/- 0.05 %.  The Valencia rebuilds also
+reproduce the earlier numbers (detached 2.30 vs 2.34-2.41, attached 0.87
+vs 0.80-0.85).  The existing files are cleared: the remaining differences
+with the references do not come from an error in them.
+
+One difference was found.  The existing FLC-convention macros override the
+BBT absorption length to 0.5 mm; FLC's slide 6 states 2.7 mm.  The rebuild
+uses 2.7 mm.
+
+### Result 2: Reference DELTA with FLC's stated inputs
+
+Rebuild, 200k photons, live film, % of generated photons against FLC's pie
+chart (p.8):
+
+| | FLC | rebuild |
+|---|---|---|
+| Detected (PCE) | 4.33 | 4.20 +/- 0.05 |
+| Missed SiPM | 2.49 | 2.64 |
+| Absorbed in pTP (PLQY) | 17.97 | 17.99 |
+| Escaped at 350 nm (backward + other) | 56.71 | 56.18 |
+| Escaped at 430 nm | 10.06 | 10.16 |
+| Absorbed in PMMA | 7.97 | 8.07 |
+| Absorbed on Vikuiti | 0.47 | 0.48 |
+
+FLC's split of the 350 nm escape into "backward pTP" (26.63) and "other"
+(30.08) is not compared: their definition of the two is not stated.  Ours
+by exit side is 53.71 front, 2.46 elsewhere.
+
+Other films and settings on the same rebuild (PCE, %):
+
+| film | BBT 2.7 mm | BBT 0.5 mm | pTP scattering 2.75 um |
+|---|---|---|---|
+| live (rough, lobe 1) | 4.20 | 4.55 | 4.41 |
+| smooth | 3.76 | 4.05 | 5.83 |
+| rough, lobe 0 | 7.22 | - | - |
+
+With a smooth film 2.3 % of the photons arrive at a SiPM as 350 nm light
+guided in the silica (the SiPM overhang touches the silica edge), which
+FLC's budget does not have.
+
+### Result 3: Valencia's two budgets, rebuilt
+
+200k photons each, % of generated (Valencia | live film | smooth | lobe 0):
+
+| detached (slide 9) | Valencia | rough lobe 1 | smooth | rough lobe 0 |
+|---|---|---|---|---|
+| PCE | 2.24 | 2.30 | 2.46 | 3.74 |
+| VUV absorbed in pTP | 91.67 | 95.92 | 85.16 | 87.71 |
+| 350 escaped | 47.41 | 52.47 | 48.19 | 30.51 |
+| 350 absorbed in plate | 24.44 | 26.03 | 20.40 | 41.23 |
+| 350 lost on foil | 1.64 | 0.04 | 0.03 | 0.08 |
+| 430 escaped | 10.70 | 9.96 | 7.75 | 15.45 |
+| 430 lost on foil | 5.07 | 5.04 | 3.88 | 8.04 |
+| 430 reaching SiPM | 3.21 | 3.61 | 2.95 | 5.91 |
+| 430 absorbed in plate | 2.41 | 4.80 | 3.74 | 7.72 |
+
+| attached (slide 8) | Valencia | rough lobe 1 | smooth | rough lobe 0 |
+|---|---|---|---|---|
+| PCE | 0.995 | 0.87 | 4.53 | 0.92 |
+| VUV absorbed in pTP | 91.65 | 95.80 | 85.15 | 87.88 |
+| 350 escaped | 19.55 | 30.92 | 18.45 | 18.48 |
+| 350 absorbed in plate | 52.77 | 47.47 | 51.20 | 53.49 |
+| 350 lost on foil | 1.71 | 0.03 | 0.05 | 0.06 |
+| 430 escaped | 42.44 | 38.73 | 19.80 | 43.00 |
+| 430 lost on foil | 1.70 | 1.07 | 1.80 | 1.80 |
+| 430 reaching SiPM | 1.54 | 1.24 | 7.14 | 1.37 |
+| 430 absorbed in plate | 1.33 | 1.62 | 9.50 | 1.91 |
+
+The pattern is the same as with the existing files: the detached budget is
+closest with lobe 1, the attached budget with lobe 0, and a smooth film is
+excluded by the attached case.  Two rows disagree with every film and point
+at inputs we do not have rather than at the film: the 350 nm light lost on
+the foil (1.6-1.7 % against 0.04 %; Valencia use a measured Vikuiti
+reflectivity curve, which may be low at 350 nm) and the 430 nm light
+absorbed in the plate in the detached case (2.41 against 4.80; Valencia use
+a measured attenuation curve).
+
+### Cosine-weighted source
+
+Reweighting single-photon runs of the existing Valencia setups from an
+isotropic to a cosine-weighted hemisphere source changes the VUV reflected
+off the pTP from 3.9 to 1.8 % (live film), 14.4 to 4.5 % (smooth) and 11.4
+to 9.8 % (lobe 0), against Valencia's 7.9 %, and moves the PCE by 2-4 %
+(12 % for the smooth film).  It does not change which film fits which
+budget.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
