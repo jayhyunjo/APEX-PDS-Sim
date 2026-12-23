@@ -1143,12 +1143,15 @@ is the natural next step; `Ptp/advanced.geo` plus
 
 To check that nothing in the existing `delta*` files was inherited or
 assumed wrongly, Reference DELTA and Valencia's two budget configurations
-were rebuilt from the reference documents only, under new names, by one
-generator script:
+were rebuilt from the reference documents under new names, by one generator
+script.  The Reference DELTA part was written before the existing files were
+opened again; for the Valencia part about half the inputs are not in their
+slides and are taken from FLC's summary of them (marked "inferred" below).
 
 ```
 python3 utilities/ref2_build.py      # writes the files below
 apexpds ref2_flc.mac      -o out.root    # Reference DELTA, FLC conventions
+apexpds ref2_valencia.mac -o out.root    # Reference DELTA, Valencia optics
 apexpds val2_detached.mac -o out.root    # Valencia slide 9
 apexpds val2_attached.mac -o out.root    # Valencia slide 8
 python3 utilities/ref2_budget.py out.root             # FLC pie categories
@@ -1207,23 +1210,48 @@ Valencia (12 March 2025 slides 3, 8, 9):
 | pTP thickness, scattering | 0.5 um, 2.75 mm | FLC p.4, p.5 | inferred |
 | pTP-LAr surface | live film | - | unstated; held fixed |
 
-### Result 1: the rebuild agrees with the existing setup
+### Result 1: rebuild against the existing setup
 
-At equal settings (FLC conventions, live film, BBT absorption length
-0.5 mm as in `delta_nopass.mac`), 200k photons each: existing setup
-4.60 +/- 0.05 %, rebuild 4.55 +/- 0.05 %.  The Valencia rebuilds also
-reproduce the earlier numbers (detached 2.30 vs 2.34-2.41, attached 0.87
-vs 0.80-0.85).  The existing files are cleared: the remaining differences
-with the references do not come from an error in them.
+Same settings in both (FLC conventions, BBT absorption length 0.5 mm as in
+`delta_nopass.mac`), 200k photons each, PCE in %:
 
-One difference was found.  The existing FLC-convention macros override the
-BBT absorption length to 0.5 mm; FLC's slide 6 states 2.7 mm.  The rebuild
-uses 2.7 mm.
+| film | existing | rebuild | rebuild with the existing SiPM package | ... and a 2 um film |
+|---|---|---|---|---|
+| live (rough, lobe 1) | 4.60 +/- 0.05 | 4.55 +/- 0.05 | 4.66 +/- 0.05 | - |
+| smooth | 4.30 +/- 0.05 | 4.05 +/- 0.04 | 4.10 +/- 0.05 | 4.22 +/- 0.05 |
+
+With the live film the two agree.  With a smooth film they differ by about
+4 sigma, and the difference is traced to two things the existing files do
+differently:
+
+- **SiPM package.**  Existing: 4 mm deep epoxy (n 1.55) box with a 0.2 mm
+  clear rim and the efficiency raised to 0.6712 to make up for photons that
+  leave through the rim.  Rebuild: 1 mm deep, index-matched, every arrival
+  ends there, efficiency 0.63 as stated.  With a smooth film 2-3 % of the
+  photons reach a SiPM as 350 nm light guided in the silica, and what the
+  package does with them matters.  Putting the existing package on the
+  rebuilt geometry reproduces the existing budget rows (350 on SiPM 3.23 vs
+  3.15, 350 escaped elsewhere 12.15 vs 12.06).
+- **pTP thickness.**  The existing film is 2 um thick; FLC state ~0.5 um.
+
+With both changed back the rebuild gives 4.22 +/- 0.05 against 4.30 +/- 0.05.
+A third difference, the outer world material (air in the existing files,
+which can reflect escaping light at the edge of the LAr box; black in the
+rebuild), has no visible effect (4.13 vs 4.10).
+
+The Valencia rebuilds reproduce the earlier numbers with every film
+(detached 2.30 / 2.46 / 3.74 against 2.34 / 2.58 / 3.79; attached
+0.87 / 4.53 / 0.92 against 0.85 / 4.51 / 0.90).
+
+The 0.5 mm BBT absorption length in `delta_nopass.mac` is a deliberate
+earlier choice (the "no passthrough" booking described above), not an
+error.  FLC's slide 6 states 2.7 mm, and the rebuild uses that; it moves
+the live-film number from about 4.6 to 4.20.
 
 ### Result 2: Reference DELTA with FLC's stated inputs
 
-Rebuild, 200k photons, live film, % of generated photons against FLC's pie
-chart (p.8):
+Rebuild, 200k photons, live film (rough, lobe 1, which is not part of FLC's
+stated algorithm), % of generated photons against FLC's pie chart (p.8):
 
 | | FLC | rebuild |
 |---|---|---|
@@ -1235,9 +1263,11 @@ chart (p.8):
 | Absorbed in PMMA | 7.97 | 8.07 |
 | Absorbed on Vikuiti | 0.47 | 0.48 |
 
-FLC's split of the 350 nm escape into "backward pTP" (26.63) and "other"
-(30.08) is not compared: their definition of the two is not stated.  Ours
-by exit side is 53.71 front, 2.46 elsewhere.
+The match is after merging two of FLC's slices.  They split the 350 nm
+escape into "backward pTP" (26.63) and "other (interfaces, 350nm PMMA)"
+(30.08), and do not define the two.  By exit side ours is 53.71 front /
+2.46 elsewhere with the live film and 41.10 / 15.73 with a smooth film.
+This split is the row most sensitive to the film, and it is open.
 
 Other films and settings on the same rebuild (PCE, %):
 
@@ -1250,6 +1280,17 @@ Other films and settings on the same rebuild (PCE, %):
 With a smooth film 2.3 % of the photons arrive at a SiPM as 350 nm light
 guided in the silica (the SiPM overhang touches the silica edge), which
 FLC's budget does not have.
+
+The same geometry with the Valencia optics (`ref2_valencia.mac`: published
+LAr dispersion, VUV Fresnel reflection on, epoxy window, Broadcom PDE curve)
+against the 4.38 % that FLC quote for Valencia's Reference DELTA run, for
+which no document gives the inputs:
+
+| film | PCE |
+|---|---|
+| live (rough, lobe 1) | 4.24 +/- 0.05 |
+| smooth | 4.28 +/- 0.05 |
+| rough, lobe 0 | 6.52 +/- 0.06 |
 
 ### Result 3: Valencia's two budgets, rebuilt
 
@@ -1287,6 +1328,11 @@ the foil (1.6-1.7 % against 0.04 %; Valencia use a measured Vikuiti
 reflectivity curve, which may be low at 350 nm) and the 430 nm light
 absorbed in the plate in the detached case (2.41 against 4.80; Valencia use
 a measured attenuation curve).
+
+Valencia's PCE divided by their 430 nm arrivals at the SiPMs is 70 %
+(detached) and 65 % (attached), above the 63 % peak PDE, so something else
+also feeds their PCE; 350 nm light on the SiPMs would sit in a branch they
+cut (below 1 %).  Ours there is 0.07 % (live film) to 1.25 % (smooth).
 
 ### Cosine-weighted source
 
