@@ -1265,9 +1265,11 @@ stated algorithm), % of generated photons against FLC's pie chart (p.8):
 
 The match is after merging two of FLC's slices.  They split the 350 nm
 escape into "backward pTP" (26.63) and "other (interfaces, 350nm PMMA)"
-(30.08), and do not define the two.  By exit side ours is 53.71 front /
-2.46 elsewhere with the live film and 41.10 / 15.73 with a smooth film.
-This split is the row most sensitive to the film, and it is open.
+(30.08).  By the side of the stack where the photon ends, ours is 53.71
+front / 2.46 elsewhere with the live film and 41.10 / 15.73 with a smooth
+film.  Classified by exit face instead (29 Dec, "FLC's split of the 350 nm
+escape" below), a smooth film gives 25.2 / 31.4, i.e. FLC's split; the live
+film does not reproduce it.
 
 Other films and settings on the same rebuild (PCE, %):
 

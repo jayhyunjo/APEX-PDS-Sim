@@ -91,8 +91,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
       <ul style="font-size:25px">
         <li>collection area 450 &times; 495 mm&sup2;; large faces bare PMMA&ndash;LAr, no back reflector</li>
         <li>27+27 SiPMs (Broadcom AFBR-S4N44P044M, 8.26 mm package) on the two 450 mm edges, optical contact</li>
-        <li>Vikuiti ESR (specular, R = 0.98) between SiPMs and on the other two edges</li>
-        <li>substrate not instrumented; pTP on its outer, LAr-facing surface</li>
+        <li>Vikuiti ESR (specular, R = 0.98) between SiPMs and on the other two edges; substrate not instrumented</li>
       </ul>
     </div>
     <div class="col">
@@ -115,7 +114,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
     <div class="col">
       <ul style="font-size:32px">
         <li>four detected photons from a run of the rebuilt setup, drawn in one colour as in the Valencia event displays</li>
-        <li>faces from the Geant4 geometry export, tracks as stored by the simulation</li>
+        <li>faces from the Geant4 geometry export, tracks as stored by the simulation; in this export the pTP film is drawn 0.3 mm thick</li>
         <li>each photon is shifted to 430 nm in the plate and then guided by total internal reflection to a SiPM on one of the two instrumented edges</li>
         <li>lineage from the <code>ptkParentID</code> branch, so each line is one photon and its daughters</li>
       </ul>
@@ -171,7 +170,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
     <li>each time a photon meets the surface, Geant4 draws a tilted micro-facet and applies refraction and Fresnel reflection on it</li>
     <li>the lobe only affects reflected photons: at 1 they bounce like a mirror off the facet, at 0 they are scattered in all directions</li>
     <li>mirror-like facets are a reasonable picture of a clear, faceted film, but neither the lobe nor &sigma;<sub>&alpha;</sub> has been measured for pTP</li>
-    <li>FLC&rsquo;s code has ideal TIR and no roughness; Valencia&rsquo;s surface settings are not in their slides</li>
+    <li>FLC&rsquo;s flow chart applies Snell&rsquo;s law and TIR at the pTP&ndash;LAr face (&theta;<sub>c</sub> = 48.7&deg;) and mentions no roughness; Valencia&rsquo;s surface settings are not in their slides</li>
   </ul>
 </section></div>
 
@@ -193,7 +192,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 
 <div class="slidewrap"><section class="slide">
   <h2>Photon budget against FLC</h2>
-  <table style="font-size:28px">
+  <table style="font-size:27px">
     <tr class="headrow"><th>fate (% of generated)</th><th>FLC</th><th>rough, lobe 1</th><th>smooth</th></tr>
     <tr class="hl"><td>detected</td><td class="num">4.33</td><td class="num">4.20</td><td class="num">3.76</td></tr>
     <tr><td>missed at the SiPM</td><td class="num">2.49</td><td class="num">2.64</td><td class="num">4.58</td></tr>
@@ -204,11 +203,11 @@ tr.hl td{background:var(--boxfill);font-weight:700}
     <tr><td>absorbed in PMMA</td><td class="num">7.97</td><td class="num">8.07</td><td class="num">7.21</td></tr>
     <tr><td>absorbed on Vikuiti</td><td class="num">0.47</td><td class="num">0.48</td><td class="num">0.47</td></tr>
   </table>
-  <ul style="font-size:28px">
+  <ul style="font-size:26px">
     <li>FLC conventions, 200k photons; the two 350 nm escape rows are from 20k-photon runs with stored steps, classified by exit face</li>
     <li>rough film: PCE and every slice agree except the split of the 350 nm escape. The sum agrees (56.2 against 56.7)</li>
     <li>smooth film: the split agrees (29.1 of the 31.4 leaves through the silica edges), but 2.4 % of the photons reach the overhanging SiPM at 350 nm and are not detected</li>
-    <li>FLC&rsquo;s budget is that of a smooth film, consistent with their code having no roughness</li>
+    <li>FLC&rsquo;s split is what a smooth film gives, in line with their flow chart (TIR at the pTP&ndash;LAr face); FLC label the 30.08 slice &ldquo;other (interfaces, 350nm PMMA)&rdquo;</li>
   </ul>
 </section></div>
 
@@ -263,7 +262,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
     <li>it sits in one step: how much of the light emitted inside the pTP film leaves through the front
       <ul><li>as a fraction of converted photons: Valencia 21.3 % escaping and 57.6 % into the plate; ours 32.3 % and 49.6 %</li>
       <li>what the 430 nm light does afterwards agrees to a few percent</li></ul></li>
-    <li>cause in our model: about 40 % of the light emitted in the film is beyond the critical angle of the smooth pTP&ndash;plate face (n = 1.65 against 1.49). It is trapped in the 0.5 &mu;m film and can only leave through the rough front face</li>
+    <li>cause in our model: light emitted in the film beyond the critical angle of the smooth pTP&ndash;plate face (64.6&deg; for n = 1.65 against 1.49; about 40 % of an isotropic emission, a geometric estimate) is trapped in the 0.5 &mu;m film and can only leave through the rough front face</li>
     <li>two diagnostic runs that remove this trapping bring the escape down to 23&ndash;24 %
       <ul><li>rough surface on both faces of the film: 24.4 % escaping, 57.5 % into the plate</li>
       <li>pTP index set equal to the plate&rsquo;s (contradicts Valencia&rsquo;s stated 1.65; diagnostic only): 23.1 %</li></ul></li>
@@ -309,7 +308,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
 
 <div class="slidewrap"><section class="slide">
   <h2>Advanced DELTA geometry</h2>
-  <img src="advanced_sim_section.png" alt="Advanced DELTA cross-section" style="width:100%;max-height:700px;object-fit:contain">
+  <img src="advanced_sim_section.png" alt="Advanced DELTA cross-section" style="width:100%;max-height:650px;object-fit:contain">
   <p class="note">cross-section at y = 0, true scale, read from the Geant4 VRML export of the Advanced geometry (earlier setup, 2 &mu;m film). the SiPM (teal) spans all three layers</p>
 </section></div>
 
@@ -318,7 +317,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
   <table>
     <tr class="headrow"><th>pTP film</th><th>Reference, FLC conventions (FLC 4.33 %)</th><th>Advanced, earlier setup (FLC 11.04 %)</th></tr>
     <tr class="hl"><td><span class="k">rough LAr side, lobe 1 (current)</span></td><td class="num">4.20 &plusmn; 0.05 %</td><td class="num charge">6.82 &plusmn; 0.06 %</td></tr>
-    <tr><td>rough LAr side, lobe 0</td><td class="num">7.22 &plusmn; 0.06 %</td><td class="num">11.60 &plusmn; 0.08 %</td></tr>
+    <tr><td>rough LAr side, lobe 0</td><td class="num">7.22 &plusmn; 0.06 %</td><td class="num">11.60 &plusmn; 0.07 %</td></tr>
     <tr><td>smooth</td><td class="num">3.76 &plusmn; 0.04 %</td><td class="num">19.35 &plusmn; 0.10 %</td></tr>
   </table>
   <ul style="font-size:31px">
@@ -356,7 +355,7 @@ tr.hl td{background:var(--boxfill);font-weight:700}
         <li>substrate material and thickness, and the gap, in the detached configuration</li>
         <li>how the photon directions are generated</li>
       </ul></li>
-    <li>for FLC: does DELTA-sim include any surface roughness, and which SiPM size (8, 8.1 or 8.26 mm appear in the slides)?</li>
+    <li>for FLC: does DELTA-sim include any roughness on the pTP, is the 30.08 % &ldquo;other&rdquo; slice light leaving through the substrate edges, and which SiPM size (8, 8.1 or 8.26 mm appear in the slides)?</li>
     <li>not reproduced
       <ul>
         <li>FLC Advanced DELTA: 6.82 % against 11.04 %</li>
@@ -407,12 +406,11 @@ tr.hl td{background:var(--boxfill);font-weight:700}
     <tr><td>Valencia detached, one board</td><td class="num">2.24 %</td><td class="num">2.30 &plusmn; 0.03 %</td><td>within a few percent per path</td></tr>
     <tr><td>Valencia attached, one board</td><td class="num">1.00 %</td><td class="num">0.87 &plusmn; 0.02 %</td><td>350 nm escape 32 % of converted, Valencia 21 %</td></tr>
   </table>
-  <ul style="font-size:28px">
+  <ul style="font-size:27px">
     <li>setups rebuilt from the groups&rsquo; slides, 200k photons each; one pTP film throughout: rough LAr-facing side, &sigma;<sub>&alpha;</sub> = 1.0, <span class="k">lobe = 1 (our choice)</span></li>
     <li>FLC&rsquo;s 350 nm escape, backward / elsewhere: 26.6 / 30.1. Ours 53.7 / 2.6 with the rough film; a smooth film gives 25.2 / 31.4 but PCE 3.76 %</li>
     <li>attached: light trapped inside the 0.5 &micro;m film leaves through the rough face. A film rough on both faces gives 24 %, but PCE 1.21 % and Reference 4.06 %</li>
     <li>missing Valencia inputs: plate self-absorption with re-emission (18 % and 8.5 % of plate photons, ours 0), pTP emission spectrum, Vikuiti R(&lambda;)</li>
-    <li>not reproduced: Advanced DELTA (6.82 vs 11.04 %), Valencia two-board detached (3.67 vs 2.68 %)</li>
   </ul>
 </section></div>
 
