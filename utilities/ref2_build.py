@@ -409,7 +409,9 @@ A_T_PTFE = 2.0                 # PTFE                                    p.14
 A_R_PTFE = 0.98                # Lambertian                              p.5, p.13
 
 
-def build_adv_geo(step):
+def build_adv_geo(step, ptfe=None, table=None):
+    ptfe = (step == 3) if ptfe is None else ptfe
+    table = table or f"s{step}"
     t_fs = T_FS if step == 1 else A_T_FS
     x_fs = -T_GAP - t_fs / 2
     x_ptp = -T_GAP - t_fs - T_PTP / 2
@@ -456,7 +458,7 @@ def build_adv_geo(step):
     for name, vol, size, pos in foils:
         g += box(name, "inner_surface", size, pos, "ref2_black", "[1.0,1.0,1.0,0.3]")
         g += border(name + "_surf", vol, name, "ref2_vikuiti")
-    if step == 3:
+    if ptfe:
         g += box("ptfe", "inner_surface", (A_T_PTFE / 2, HY, HZ), (T_PMMA + A_T_BACKGAP + A_T_PTFE / 2, 0, 0),
                  "ref2_black", "[0.9,0.9,0.8,0.4]")
         g += border("ptfe_surf", "inner_surface", "ptfe", "adv2_ptfe")
@@ -465,7 +467,7 @@ def build_adv_geo(step):
   name: "GEO", index: "sipms", valid_begin: [0, 0], valid_end: [0, 0],
   mother: "inner_surface", type: "pmtarray", pmt_model: "{model}",
   pmt_detector_type: "idpmt", sensitive_detector: "/mydet/pmt/inner",
-  pos_table: "PMTINFO_adv2_s{step}", orientation: "manual", color: [0.8, 0.2, 0.2, 0.5]
+  pos_table: "PMTINFO_adv2_{table}", orientation: "manual", color: [0.8, 0.2, 0.2, 0.5]
 }}
 """
     x, y, z, dz = [], [], [], []
@@ -474,7 +476,7 @@ def build_adv_geo(step):
             x.append(x_sipm); y.append(c); z.append(sgn * (HZ + SIPM_HALF_THICK)); dz.append(-sgn)
     n = len(x)
     info = f"""{{
-  name: "PMTINFO_adv2_s{step}", valid_begin: [0, 0], valid_end: [0, 0],
+  name: "PMTINFO_adv2_{table}", valid_begin: [0, 0], valid_end: [0, 0],
   x: {arr(x)},
   y: {arr(y)},
   z: {arr(z)},
@@ -545,6 +547,13 @@ if __name__ == "__main__":
         rdb += info
         open(os.path.join(ROOT, f"ratdb/Ptp/adv2_s{step}.geo"), "w").write(ageo)
         open(os.path.join(ROOT, ADV[step][0] + ".mac"), "w").write(adv_mac(step, xs))
+    # FLC's footnote case (p.16): 54 + 54 with the PTFE but without the silica read out, 7.58 %
+    ageo, info, xs = build_adv_geo(1, ptfe=True, table="s1p")
+    rdb += info
+    open(os.path.join(ROOT, "ratdb/Ptp/adv2_s1p.geo"), "w").write(ageo)
+    open(os.path.join(ROOT, "adv2_step1_ptfe.mac"), "w").write(
+        adv_mac(1, xs).replace("Ptp/adv2_s1.geo", "Ptp/adv2_s1p.geo").replace("adv2_step1.mac", "adv2_step1_ptfe.mac")
+        .replace("54 + 54 SiPMs on the Reference stack", "54 + 54 SiPMs on the Reference stack + PTFE back reflector").replace("PCE 5.88", "PCE 7.58"))
     open(os.path.join(ROOT, "ratdb/ref2.ratdb"), "w").write(rdb)
     open(os.path.join(ROOT, "ref2_flc.mac"), "w").write(MAC)
     vo = ('/rat/db/set GEO[inner_surface] material "val2_LAr"\n/rat/db/set GEO[genVol] material "val2_LAr"\n'
