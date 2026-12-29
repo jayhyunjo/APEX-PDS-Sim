@@ -1459,11 +1459,68 @@ applies this to all four rebuilt setups.  200k photons, live film, PCE in %:
 | `val2_attached` | 1.00 | 0.87 +/- 0.02 | 0.73 +/- 0.02 |
 
 Reference and detached are unchanged within errors.  The attached case
-drops: with the centred package 0.21 % of the photons reached a SiPM as
-350 nm light on the part of the package standing in front of the coated
-face (PDE 0.50 with the Valencia optics); now 0.04 %.  Valencia's package
-position is not in their slides.  All tables above this section were made
+drops, and the entry positions on the SiPMs (`ptkSiPMEntryX`) show why: with
+the centred package the part standing 1.38 mm in front of the coated face
+caught light that had already left the detector through the front, 0.167 %
+of the photons at 350 nm and 0.118 % at 430 nm (0.16 % detected).  Arrivals
+through the plate edge are the same before and after (1.12 % at 430 nm).
+In the new position the part behind the plate catches 0.02 % (`ref2_flc`).
+Valencia's package position is not in their slides.  All tables above this section were made
 with the centred package.
+
+## Advanced DELTA, clean rebuild (29 Dec 2026)
+
+Built by `utilities/ref2_build.py` from FLC's slides pp. 10-17, in FLC's own
+three steps (p.16), on top of the rebuilt Reference:
+
+| macro | geometry | what is added | FLC |
+|---|---|---|---|
+| `ref2_flc.mac` | `Ptp/ref2.geo` | Reference, 27 + 27 | 4.33 |
+| `adv2_step1.mac` | `Ptp/adv2_s1.geo` | 54 + 54 SiPMs | 5.88 |
+| `adv2_step2.mac` | `Ptp/adv2_s2.geo` | fused silica 1.75 mm; one 8.26 mm package spans silica + gap + plate (8.25 mm); 350 nm detected with PDE 0.50; Vikuiti on the silica's two other edges | 8.72 |
+| `adv2_flc.mac` | `Ptp/adv2_s3.geo` | PTFE (Lambertian, R 0.98) behind a 1 mm LAr gap | 11.04 |
+
+Budget: `utilities/adv2_budget.py`.  200k photons per cell, FLC conventions,
+PCE in % (errors 0.04-0.10):
+
+| step | FLC | rough, lobe 1 (live) | smooth | rough, lobe 0 |
+|---|---|---|---|---|
+| 0 Reference | 4.33 | 4.19 | 3.79 | 7.29 |
+| 1 54 + 54 | 5.88 | 5.83 | 5.19 | 9.89 |
+| 2 + instrumented silica | 8.72 | 6.21 | 20.10 | 10.39 |
+| 3 + PTFE | 11.04 | 6.55 | 20.28 | 11.30 |
+| gain per step | +36 / +48 / +27 % | +39 / +7 / +5 % | +37 / +287 / +1 % | +36 / +5 / +9 % |
+
+No film is selected from this table; the live film stays.
+
+- **Step 1 is reproduced** with the live film (5.83 against 5.88) and the
+  gain from doubling the SiPMs is +36 to +39 % with every film.
+- **Step 2 depends entirely on the film.**  350 nm light reaching a SiPM:
+  0.66 % of the generated photons with the live film, 0.62 % with lobe 0,
+  29.5 % with a smooth film.  FLC's gain of 2.84 at PDE 0.50 corresponds to
+  about 5.7 %.  The package covers the silica edge as intended
+  (`ptkSiPMEntryX`: 350 nm on the silica span, 430 nm on the plate span).
+- **Step 3: the PTFE does not recycle 430 nm light in our simulation.**
+  Step-tracked runs (20k): 6.2 % of the photons are 430 nm light reflected
+  off the PTFE at least once; 0.05 % then reach a SiPM, 5.96 % leave
+  through the front, 0.17 % are absorbed on the PTFE.  Light entering a flat
+  plate from the LAr is refracted to at most asin(1.24/1.49) = 56.3 deg, the
+  critical angle, so it cannot be trapped.  FLC's worked example (p.13,
+  "80 deg in LAr -> 65 deg in PMMA") does not follow from Snell's law: it
+  gives 55.0 deg.  What the PTFE does do is send unabsorbed 350 nm light
+  back through the plate (350 nm escaping behind the plate 1.96 -> 0.08 %),
+  which is the +0.2 to +0.9 we see.
+- **Exit faces of the 350 nm light, step 3** (step-tracked, % of generated):
+  through the pTP face 53.5 (live) / 25.9 (smooth) / 33.0 (lobe 0); FLC's
+  Advanced pie has 38.3 "backward pTP" and 4.7 "other".
+- **FLC's two budgets are not from the same treatment of the 350 nm light.**
+  Reference pie (p.8-9): backward 26.63, other 30.08, 430 nm escaped 10.06,
+  absorbed PMMA 7.97.  Advanced pie (p.15, labelled delta-sim v1.1+):
+  backward 38.31, other 4.73, and its Reference column reads "~38 %"
+  backward, "~22 %" PMMA faces, "~9 %" PMMA.  38.3 of the 41 % emitted
+  toward the LAr means almost no total reflection at the pTP-LAr face.
+- Not run: FLC's footnote case "54 + 54 + PTFE without the silica read out"
+  (7.58).
 
 ## Modelling choices & known differences vs DELTA-sim
 
