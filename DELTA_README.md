@@ -1442,6 +1442,29 @@ Figures for the rebuild: `ref2_vis.mac` (film drawn 0.3 mm thick) for the
 VRML export; `delta_vrml_render.py --x0 2.75 --ptp-um 0.5`;
 `delta_sankey.py --stack -3.11 5.51 --full` on a step-tracked run.
 
+### SiPM package moved off the substrate edge (29 Dec 2026)
+
+Until now the 8.26 mm package was centred on the 5.5 mm plate edge, so it
+also covered the 1 mm LAr gap and 0.38 mm of the fused-silica edge.  FLC's
+substrate is not instrumented in Reference DELTA (Jay).  RAT's sensor box is
+square, so the package is now placed flush with the plate's front face
+(x from 0 to 8.26 mm) and overhangs only behind the plate.  `ref2_build.py`
+applies this to all four rebuilt setups.  200k photons, live film, PCE in %:
+
+| setup | reference | centred (before) | flush with the plate front (now) |
+|---|---|---|---|
+| `ref2_flc` | 4.33 | 4.20 +/- 0.05 | 4.19 +/- 0.05 |
+| `ref2_valencia` | 4.38 | 4.24 +/- 0.05 | 4.14 +/- 0.05 |
+| `val2_detached` | 2.24 | 2.30 +/- 0.03 | 2.34 +/- 0.03 |
+| `val2_attached` | 1.00 | 0.87 +/- 0.02 | 0.73 +/- 0.02 |
+
+Reference and detached are unchanged within errors.  The attached case
+drops: with the centred package 0.21 % of the photons reached a SiPM as
+350 nm light on the part of the package standing in front of the coated
+face (PDE 0.50 with the Valencia optics); now 0.04 %.  Valencia's package
+position is not in their slides.  All tables above this section were made
+with the centred package.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the

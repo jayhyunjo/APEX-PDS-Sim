@@ -39,6 +39,11 @@ X_PMMA = T_PMMA / 2                       # plate spans x in [0, 5.5]
 X_FS = -T_GAP - T_FS / 2                  # silica spans [-3, -1]
 X_PTP = -T_GAP - T_FS - T_PTP / 2         # film on the silica's source side
 X_SRC = -T_GAP - T_FS - T_PTP - SRC_H     # source plane
+# SiPM package (8.26 mm square; RAT's sensor box cannot be rectangular) on the
+# 5.5 mm plate edge: flush with the plate's front face, so that it overhangs
+# only behind the plate and covers neither the LAr gap nor the fused-silica
+# edge (FLC p.4: the substrate is not instrumented).
+X_SIPM = W_SIPM / 2
 
 
 def box(index, mother, size, pos, material, color="[0.5,0.5,0.5,0.2]"):
@@ -223,7 +228,7 @@ def build_ratdb(centres):
     x, y, z, dz = [], [], [], []
     for s in (+1, -1):
         for c in centres:
-            x.append(X_PMMA); y.append(c); z.append(s * (HZ + SIPM_HALF_THICK)); dz.append(-s)
+            x.append(X_SIPM); y.append(c); z.append(s * (HZ + SIPM_HALF_THICK)); dz.append(-s)
     n = len(x)
     r += f"""{{
   name: "PMTINFO_ref2", valid_begin: [0, 0], valid_end: [0, 0],
@@ -371,7 +376,7 @@ def build_val_ratdb(centres):
     n = len(centres)
     r += f"""{{
   name: "PMTINFO_val2", valid_begin: [0, 0], valid_end: [0, 0],
-  x: {arr([X_PMMA] * n)},
+  x: {arr([X_SIPM] * n)},
   y: {arr(centres)},
   z: {arr([HZ + SIPM_HALF_THICK] * n)},
   dir_x: {arr([0.0] * n, "%.1f")},
