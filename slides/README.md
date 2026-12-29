@@ -10,7 +10,10 @@ travel with the code and the numbers that produced them.
 | file | produced by |
 |---|---|
 | `delta_sim_view.png`, `delta_sim_corner.png`, `delta_sim_section.png` | `utilities/delta_vrml_render.py` from Geant4's VRML export (`/vis/open VRML2FILE`) |
-| `delta_sankey_valencia.png` | `utilities/delta_sankey.py --style valencia` on a tracking-enabled run |
+| `ref2_sim_view.png`, `ref2_sim_corner.png`, `ref2_sim_section.png` | `utilities/delta_vrml_render.py --x0 2.75 --ptp-um 0.5` from the VRML export of the rebuilt Reference DELTA (`ref2_vis.mac` for the view and corner, where the pTP film is drawn 0.3 mm thick; the true-scale geometry for the section) |
+| `ref2_sankey.png` | `utilities/delta_sankey.py --style valencia --stack -3.11 5.51 --full` on a step-tracked `ref2_flc.mac` run (60k photons) |
+| `advanced_sim_section.png` | `utilities/delta_vrml_render.py` on the Advanced geometry (earlier setup) |
+| `delta_*.png`, `advanced_sim_view.png` | earlier setup; no longer used by the deck |
 
 ## Publishing
 

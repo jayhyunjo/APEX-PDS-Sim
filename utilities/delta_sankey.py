@@ -34,8 +34,22 @@ from matplotlib.patches import PathPatch
 
 HC = 1239.841984  # eV nm
 
-# stack bounding box used to classify escapes (mm), see delta.geo
+# stack bounding box used to classify escapes (mm), see delta.geo;
+# --stack XL XH replaces the x-range for another geometry (ref2.geo:
+# -3.11 5.51)
 XL, XH, YH, ZH = -5.76, 2.76, 225.05, 247.55
+
+
+def is_sipm(v):
+    return v.startswith("sipm")          # sipm_array* (delta.geo), sipms_* (ref2.geo)
+
+
+def is_foil(v):
+    return v.startswith("vik_") or v.startswith("foil")
+
+
+def is_outside(v):
+    return v in ("world", "inner_surface")   # ref2.geo: photons end at the LAr box wall
 
 
 def classify_escape(xs, ys, zs):
@@ -100,11 +114,11 @@ def extract_one(fname, n_per_event):
             c[f"n{band}"] += 1
             lastp = pmap[int(procs[itr][-1])]
             lastv = vmap[int(vols[itr][-1])]
-            if lastv.startswith("sipm_array"):
+            if is_sipm(lastv):
                 fate = "sipm"
-            elif lastv.startswith("vik_"):
+            elif is_foil(lastv):
                 fate = "vikuiti"
-            elif lastv == "world":
+            elif is_outside(lastv):
                 fate = classify_escape(np.asarray(a["trackPosX"][iev][itr]),
                                        np.asarray(a["trackPosY"][iev][itr]),
                                        np.asarray(a["trackPosZ"][iev][itr]))
@@ -177,9 +191,9 @@ def extract_summary(fnames, n_per_event):
                 band = 128 if wl[i] < 200 else (350 if wl[i] < 400 else 430)
                 tot[f"n{band}"] += 1
                 proc, vol = pmap[int(lp[i])], vmap[int(lv[i])]
-                if vol.startswith("sipm_array"):
+                if is_sipm(vol):
                     fate = "sipm"
-                elif vol.startswith("vik_"):
+                elif is_foil(vol):
                     fate = "vikuiti"
                 elif vol == "world":
                     # which face of the stack box did it leave through?
@@ -549,9 +563,18 @@ def main():
     ap.add_argument("--title", default=None)
     ap.add_argument("--style", choices=["apex", "valencia"], default="apex",
                     help="apex = colour-coded; valencia = Ureña et al. slide style")
+    ap.add_argument("--stack", type=float, nargs=2, metavar=("XL", "XH"), default=None,
+                    help="x-range of the stack box (mm); default is delta.geo's")
+    ap.add_argument("--full", action="store_true",
+                    help="classify from the stored steps even if the ptk* summary exists")
+    ap.add_argument("--config", default="APEX side sipms (27+27) with detached substrate with pTP, no backplane foil",
+                    help="configuration text in the valencia-style title")
     args = ap.parse_args()
+    if args.stack:
+        global XL, XH
+        XL, XH = args.stack
 
-    if has_summary(args.rootfile[0]):
+    if has_summary(args.rootfile[0]) and not args.full:
         print('  using the ptk* summary (no full trajectories needed)')
         c, n_gen, det430, det350 = extract_summary(args.rootfile, args.n)
     else:
@@ -568,8 +591,7 @@ def main():
         print(f"  {s:>6s} -> {d:<8s} {v:8,d}  A={100.0*v/n_gen:6.2f}%   {lab}")
     print(f"PCE = {pce:.3f} %")
     if args.style == "valencia":
-        render_valencia(c, n_gen, det430, det350, args.o, pce,
-                        "APEX side sipms (27+27) with detached substrate with pTP, no backplane foil")
+        render_valencia(c, n_gen, det430, det350, args.o, pce, args.config)
     else:
         render(flows, detail, n_gen, args.o, title)
 

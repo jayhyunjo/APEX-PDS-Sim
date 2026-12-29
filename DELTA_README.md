@@ -1343,6 +1343,64 @@ to 9.8 % (lobe 0), against Valencia's 7.9 %, and moves the PCE by 2-4 %
 (12 % for the smooth film).  It does not change which film fits which
 budget.
 
+### Film variants and the attached-pTP difference (29 Dec 2026)
+
+200k photons per cell, PCE in % (statistical errors 0.02-0.06).  One-line
+overrides of the four rebuilt macros; nothing here is adopted, the live film
+stays.
+
+| pTP film | FLC Reference (4.33) | Valencia Reference (4.38) | detached (2.24) | attached (1.00) |
+|---|---|---|---|---|
+| rough LAr side, lobe 1, l_sc 2.75 mm (live) | 4.20 | 4.24 | 2.30 | 0.87 |
+| rough LAr side, lobe 1, l_sc 2.75 um | 4.41 | 4.29 | 2.43 | 0.77 |
+| rough both faces (`rough_face "skin"`), mm | 3.88 | 4.06 | 2.18 | 1.21 |
+| rough both faces, um | 4.40 | 4.29 | 2.50 | 0.88 |
+| smooth, mm | 3.76 | 4.28 | 2.46 | 4.53 |
+| smooth, um | 5.83 | 5.09 | 2.95 | 1.10 |
+| rough LAr side, lobe 0, mm | 7.22 | 6.52 | 3.74 | 0.92 |
+
+- **mm or um.**  FLC's parameter table gives the pTP scattering length as
+  2.75 mm; their backup slide quotes 17 / 31 / 52 % scattered per pass
+  through 0.5 / 1 / 2 um, which is 2.75 um (16.6 / 30.5 / 51.7 %).  Only the
+  two documented values were run.
+- **Attached pTP.**  As a fraction of converted photons, Valencia have 21.3 %
+  of the pTP light escaping and 57.6 % absorbed in the plate; the live film
+  gives 32.3 % and 49.6 %.  In our model the light emitted beyond the
+  pTP-plate critical angle is trapped in the 0.5 um film and can only leave
+  through the rough face.  Diagnostics that remove the trapping: rough on
+  both faces 24.4 % / 57.5 %; pTP index set to 1.49 at 350 and 430 nm 23.1 %
+  (PCE 1.25 attached, 2.21 detached; contradicts Valencia's stated 1.65,
+  diagnostic only).  "Rough both faces" is a guess at how Valencia coded the
+  film, not adopted: the buried face sits on a polished plate.
+- **Acrylic substrate** in the detached setup (Valencia call both plates
+  acrylic): 2.38 +/- 0.03, no effect.
+- **Plate self-absorption.**  The counts in Valencia's diagrams close only
+  if plate light is re-absorbed by the dye and re-emitted: 18.4 % (detached)
+  and 8.5 % (attached) of plate photons.  Ours is 0 (line spectra).
+
+### FLC's split of the 350 nm escape (29 Dec 2026)
+
+Runs with stored steps (`/rat/procset include_tracking 1` after
+`/rat/proclast ptpntuple`), `ref2_flc.mac`, 20k photons each, 350 nm photons
+classified by the face they leave through, % of generated:
+
+| | FLC | rough, lobe 1 (live) | smooth |
+|---|---|---|---|
+| backward through the pTP face | 26.63 | 53.67 | 25.16 |
+| fused-silica edges | 30.08 ("lateral") | 0.79 | 29.09 |
+| plate back face | | 1.75 | 1.83 |
+| gap, film edge | | 0.04 | 0.49 |
+
+FLC's budget is that of a smooth film: 30 % of the photons leave through the
+substrate edges.  The live film reproduces FLC's PCE and every other slice,
+and the sum of the two escapes (56.2 against 56.7), but sends that 30 % out
+through the front.  A smooth film reproduces the split but gives PCE 3.76
+and 2.4 % of 350 nm light on the overhanging SiPM packages.
+
+Figures for the rebuild: `ref2_vis.mac` (film drawn 0.3 mm thick) for the
+VRML export; `delta_vrml_render.py --x0 2.75 --ptp-um 0.5`;
+`delta_sankey.py --stack -3.11 5.51 --full` on a step-tracked run.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
