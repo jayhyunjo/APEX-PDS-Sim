@@ -1399,6 +1399,45 @@ and the sum of the two escapes (56.2 against 56.7), but sends that 30 % out
 through the front.  A smooth film reproduces the split but gives PCE 3.76
 and 2.4 % of 350 nm light on the overhanging SiPM packages.
 
+#### Which photons make up the split (29 Dec 2026)
+
+`utilities/ref2_escape_bands.py <tag>` on the same step-tracked runs sorts
+every 350 nm photon by its emission angle to the film normal and by where it
+ends.  The angle bands are the two critical angles FLC quote: 48.7 deg
+(pTP-LAr) and 62.2 deg (pTP-silica).  % of generated:
+
+| emission band (both hemispheres) | share | smooth: out front / silica edges / plate | rough lobe 1: out front / silica edges / plate |
+|---|---|---|---|
+| < 48.7 deg toward LAr | 14 | 13.2 / 0.0 / 0.8 | 12.1 / 0.1 / 1.5 |
+| < 48.7 deg toward plate | 14 | 1.0 / 0.0 / 11.7 | 1.0 / 0.0 / 11.8 |
+| 48.7-62.2 deg (guided in the silica) | 15.5 | 0.1 / 14.3 / 0.1 | 13.0 / 0.4 / 2.3 |
+| > 62.2 deg (trapped in the film) | 38 | 11.0 / 14.8 / 10.0 | 27.3 / 0.4 / 9.6 |
+| all | 81.5 | 25.2 / 29.1 / 22.6 | 53.4 / 0.9 / 25.2 |
+
+(remainder: plate back face, gap, 350 nm on the SiPM overhang: 2.3 smooth)
+
+- The two escape cones behave the same with either film.  The whole
+  difference is in the 53 % of the emitted light that starts beyond 48.7 deg.
+- Smooth film: the silica-guided band stays guided, 65-85 total reflections
+  off the pTP-LAr face on average, until it leaves through a substrate edge.
+  The film-trapped band makes about 2700 reflections inside the 0.5 um film
+  and is released by Rayleigh scattering (2.1 scatters per photon at
+  l_sc 2.75 mm), which shares it between front, edges and plate.
+- Rough film: the same light leaves through the rough face after 4-5
+  encounters; about a quarter of it is sent into the plate instead.
+- Light absorbed in the plate: 11.7 direct in both; the rest is 10.9 by
+  scattering (smooth) or 13.4 off the rough face.  FLC's total is 25.32.
+  The rough film reaches FLC's PCE by a different route than a smooth film
+  does.
+- With l_sc 2.75 um (FLC's backup slide) the split is 42.1 front / 2.3 edges
+  (smooth, plate 34.6) and 52.3 / 0.7 (rough, plate 26.3).  FLC's 30 %
+  therefore needs both a smooth pTP-LAr face and the mm scattering length.
+- FLC's pie labels the 30.08 % "other (interfaces, 350nm PMMA)"; reading it
+  as substrate-edge loss is our inference from the smooth run.  FLC's backup
+  slide itself says roughness of 3-5 deg at the pTP-LAr face "can break TIR"
+  for part of this light.  Their consistency-check slide quotes a different
+  backward escape (38.3 %) from the pie beside it (26.63 %).
+
 Figures for the rebuild: `ref2_vis.mac` (film drawn 0.3 mm thick) for the
 VRML export; `delta_vrml_render.py --x0 2.75 --ptp-um 0.5`;
 `delta_sankey.py --stack -3.11 5.51 --full` on a step-tracked run.
