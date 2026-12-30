@@ -30,7 +30,7 @@ N_LAR, N_PTP, N_FS, N_PMMA = 1.24, 1.65, 1.46, 1.49   # FLC p.4/5
 PLQY_PTP, PLQY_BBT = 0.82, 0.90                        # FLC p.5
 L_ABS_BBT = 2.7                # mm, 350 nm in PMMA-BBT     FLC p.6
 L_ATT_PMMA = 2000.0            # mm, 430 nm                 FLC p.5
-L_SC_PTP = 2.75                # mm                         FLC p.5
+L_SC_PTP = 2.75e-3             # mm (= 2.75 um).  Stolp et al., JINST 11 (2016) C03025, evaporated TPB; FLC p.5 prints "2.75 mm" but p.17 (17/31/52 % per pass) is 2.75 um
 R_VIK = 0.98                   # specular                   FLC p.5
 PDE_430 = 0.63                 # FLC p.5
 

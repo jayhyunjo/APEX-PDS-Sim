@@ -1768,6 +1768,52 @@ Reference and Advanced DELTA (`ref2_flc.mac`, `adv2_step1.mac`,
 - Step-tracked 60k runs for the deck's photon-flow diagrams: Reference rough
   4.13, Advanced rough 6.49, Advanced polished (mm) 20.56.
 
+### pTP scattering length set to 2.75 um (30 Dec 2026)
+
+`L_SC_PTP` in `utilities/ref2_build.py` is now 2.75 um (was 2.75 mm), for
+both `ref2_PTP` and `val2_PTP`.
+
+- Source of the number: Stolp et al., JINST 11 (2016) C03025, scattering
+  length of blue light in evaporated TPB films, "in the range 2-3 um, with
+  some preference for a central value of 2.75 um" (Geant4 fit; surface
+  unevenness not modelled separately).  No measurement for pTP was found.
+- FLC's parameter table prints "2.75 mm" (source given as "Valencia-MC ref
+  (isotropic)"), but their backup slide (17 / 31 / 52 % scattered per pass
+  through 0.5 / 1 / 2 um) is 2.75 um.  The mm is taken to be a unit error.
+  Valencia's own slides do not state the value.
+- The X-ARAPUCA Geant4 papers (arXiv 1912.09191, 2511.20400) state no pTP
+  scattering length or surface model.
+
+All configurations re-run with the new default (200k photons, seeds 601-620;
+the earlier um runs with seeds 201-220 used an override with the same value):
+
+| PCE (%) | rough | polished | earlier um runs (rough / polished) |
+|---|---|---|---|
+| Reference (27+27) | 4.37 +- 0.05 | 5.80 +- 0.05 | 4.50 / 5.80 |
+| 54+54 | 5.91 +- 0.05 | 8.05 +- 0.06 | 6.00 / 8.02 |
+| + silica read-out | 6.34 +- 0.06 | 8.82 +- 0.07 | 6.31 / 8.77 |
+| + PTFE = Advanced DELTA | 6.71 +- 0.06 | 9.53 +- 0.07 | 6.76 / 9.47 |
+
+Headline Reference DELTA, rough film: 4.44 +- 0.03 (the two 200k runs
+combined).  The 2.75 mm numbers of the previous section (4.19, 6.55, 20.28)
+are superseded; the polished 20 % was an effect of the mm value.
+
+| Valencia optics, rough | Valencia | ours | earlier um run |
+|---|---|---|---|
+| Reference DELTA geometry | 4.38 | 4.20 +- 0.05 | 4.28 |
+| detached, 1 board | 2.24 | 2.44 +- 0.03 | 2.40 |
+| attached, 1 board | 1.00 | 0.60 +- 0.02 | 0.66 |
+| detached, 2 boards | 2.68 | 3.70 +- 0.04 | |
+| attached, 2 boards | 1.85 | 1.14 +- 0.02 | |
+
+Factors (% of generated; Advanced, rough / polished): 350 nm out through the
+front 52.9 / 42.0, absorbed in the plate 28.3 / 38.1, 350 nm on SiPM 0.52 /
+1.51, 430 nm on SiPM 10.22 / 13.88.  Step-tracked 60k runs for the deck:
+Reference rough 4.48, Advanced rough 6.89, Advanced polished 9.60.
+
+Consequence for the FLC comparison: runs quoted as "mm" in the sections above
+now need `/rat/db/set OPTICS[ref2_PTP] RSLENGTH_value2 [1.0e7,1.0e7,2.75,2.75]`.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the

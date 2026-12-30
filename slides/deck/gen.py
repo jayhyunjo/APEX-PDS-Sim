@@ -70,7 +70,7 @@ S["optics"] = """<h2>Optical properties</h2>
 <tr class="headrow"><th> </th><th>simple inputs (FLC’s parameter table)</th><th>Valencia optics</th></tr>
 <tr><td>LAr index</td><td>1.24 at all wavelengths</td><td>Sellmeier fit of Babicz et al. 2020: 1.359 at 128 nm, 1.233 at 350 nm, 1.230 at 430 nm</td></tr>
 <tr><td>128 nm light at the pTP</td><td>no Fresnel reflection, all absorbed in the film</td><td>pTP index 1.65 at 128 nm, real Fresnel step</td></tr>
-<tr class="hl"><td>pTP (WLS-1)</td><td colspan="2">n = 1.65; yield 0.82; 350 nm line; scattering length 2.75 mm</td></tr>
+<tr class="hl"><td>pTP (WLS-1)</td><td colspan="2">n = 1.65; yield 0.82; 350 nm line; scattering length 2.75 µm</td></tr>
 <tr class="hl"><td>PMMA + BBT (WLS-2)</td><td colspan="2">n = 1.49; 350 nm absorbed over 2.7 mm, yield 0.90; 430 nm line; attenuation length 2000 mm</td></tr>
 <tr><td>fused silica, Vikuiti</td><td colspan="2">n = 1.46, transparent; specular reflector, R = 0.98</td></tr>
 <tr><td>SiPM</td><td>window n = 1.49; efficiency 0.63 at 430 nm, 0.50 at 350 nm where the silica is read out</td><td>epoxy window n = 1.55; Broadcom curve (0.50 at 350 nm, 0.625 at 430 nm)</td></tr>
@@ -78,7 +78,7 @@ S["optics"] = """<h2>Optical properties</h2>
 <ul class="t27">
 <li>the simple inputs are used for the Reference and Advanced DELTA results; the Valencia optics for the check against Valencia</li>
 <li>Valencia’s slides do not give the plate curves, the spectra or the film thickness; those rows are taken from FLC</li>
-<li>pTP scattering length: FLC’s table says 2.75 mm, their backup slide implies 2.75 µm. We use mm; the µm value is shown where it matters</li>
+<li>pTP scattering length: no measurement for pTP found; 2.75 µm is the value measured for evaporated TPB films (Stolp et al., JINST 11 (2016) C03025: 2–3 µm). FLC’s table prints 2.75 mm, but their backup slide (17 / 31 / 52 % scattered per pass) corresponds to 2.75 µm</li>
 </ul>"""
 
 S["generation"] = """<h2>Photon generation and SiPM model</h2>
@@ -105,67 +105,66 @@ S["surface"] = """<h2>pTP surface model</h2>
 <ul class="small">
 <li>the real pTP film is known to be rough, which is the reason for the double-WLS design</li>
 <li>rough: each time a photon meets the surface, Geant4 draws a tilted micro-facet and applies refraction and Fresnel reflection on it, so trapped 350 nm light is released within a few encounters</li>
-<li>polished: 350 nm light emitted beyond 48.7° is trapped in the film and the silica</li>
+<li>polished: 350 nm light emitted beyond 48.7° is trapped in the film and the silica until it is scattered in the film</li>
 <li>neither σ<sub>α</sub> nor the lobe has been measured for pTP; with lobe 0 the PCE is higher (backup)</li>
 </ul>"""
 
 S["valencia"] = """<h2>Check against Valencia with the rough film</h2>
 <table>
 <tr class="headrow"><th>configuration</th><th>Valencia</th><th>ours, rough film</th><th>difference</th></tr>
-<tr class="hl"><td>Reference DELTA geometry (27+27)</td><td class="num">4.38 %</td><td class="num">4.14 ± 0.05 %</td><td class="num">−5 %</td></tr>
-<tr class="hl"><td>detached pTP, one board</td><td class="num">2.24 %</td><td class="num">2.34 ± 0.03 %</td><td class="num">+4 %</td></tr>
-<tr><td>attached pTP, one board</td><td class="num">1.00 %</td><td class="num">0.73 ± 0.02 %</td><td class="num">−27 %</td></tr>
-<tr><td>detached pTP, two boards</td><td class="num">2.68 %</td><td class="num">3.43 ± 0.04 %</td><td class="num">+28 %</td></tr>
-<tr><td>attached pTP, two boards</td><td class="num">1.85 %</td><td class="num">1.27 ± 0.03 %</td><td class="num">−31 %</td></tr>
+<tr class="hl"><td>Reference DELTA geometry (27+27)</td><td class="num">4.38 %</td><td class="num">4.20 ± 0.05 %</td><td class="num">−4 %</td></tr>
+<tr class="hl"><td>detached pTP, one board</td><td class="num">2.24 %</td><td class="num">2.44 ± 0.03 %</td><td class="num">+9 %</td></tr>
+<tr><td>attached pTP, one board</td><td class="num">1.00 %</td><td class="num">0.60 ± 0.02 %</td><td class="num">−40 %</td></tr>
+<tr><td>detached pTP, two boards</td><td class="num">2.68 %</td><td class="num">3.70 ± 0.04 %</td><td class="num">+38 %</td></tr>
+<tr><td>attached pTP, two boards</td><td class="num">1.85 %</td><td class="num">1.14 ± 0.02 %</td><td class="num">−38 %</td></tr>
 </table>
 <ul class="small">
 <li>Geant4, Valencia optics, 200k photons each; one board = 30 SiPMs on one 450 mm edge, Vikuiti on the back face and the other edges</li>
-<li><span class="k">detached</span> (pTP on a separate substrate, as in DELTA): the two configurations agree within about 5 %</li>
+<li><span class="k">detached</span> (pTP on a separate substrate, as in DELTA): the Reference geometry agrees within 4 %, the one-board configuration within 9 %</li>
 <li><span class="k">attached</span> (pTP coated on the plate) and the two-board cases are not reproduced; several Valencia inputs are not in their slides (backup)</li>
-<li>attached, one board: 0.87 ± 0.02 % if the SiPM package is centred on the plate edge instead of flush with its front face</li>
-<li>a polished film does worse on the Valencia set: 3.26 % Reference, 1.84 % detached, 4.49 % attached</li>
+<li>a second set of random seeds gives 4.28, 2.40 and 0.66 % for the first three rows</li>
 </ul>"""
 
 S["valbudget"] = """<h2>Photon budgets against Valencia</h2>
 <table class="t27">
 <tr class="headrow"><th>path (% of generated)</th><th>detached: Valencia</th><th>detached: ours</th><th>attached: Valencia</th><th>attached: ours</th></tr>
-<tr class="hl"><td>PCE</td><td class="num">2.24</td><td class="num">2.34</td><td class="num">1.00</td><td class="num">0.73</td></tr>
-<tr><td>128 nm absorbed in pTP</td><td class="num">91.7</td><td class="num">95.9</td><td class="num">91.7</td><td class="num">95.9</td></tr>
-<tr><td>350 nm escaped</td><td class="num">47.4</td><td class="num">52.5</td><td class="num">19.6</td><td class="num">31.3</td></tr>
-<tr><td>350 nm absorbed in plate</td><td class="num">24.4</td><td class="num">26.1</td><td class="num">52.8</td><td class="num">47.3</td></tr>
+<tr class="hl"><td>PCE</td><td class="num">2.24</td><td class="num">2.44</td><td class="num">1.00</td><td class="num">0.60</td></tr>
+<tr><td>128 nm absorbed in pTP</td><td class="num">91.7</td><td class="num">96.0</td><td class="num">91.7</td><td class="num">96.0</td></tr>
+<tr><td>350 nm escaped</td><td class="num">47.4</td><td class="num">51.4</td><td class="num">19.6</td><td class="num">34.6</td></tr>
+<tr><td>350 nm absorbed in plate</td><td class="num">24.4</td><td class="num">27.1</td><td class="num">52.8</td><td class="num">44.0</td></tr>
 <tr><td>350 nm lost on foil</td><td class="num">1.6</td><td class="num">0.04</td><td class="num">1.7</td><td class="num">0.05</td></tr>
-<tr><td>430 nm escaped</td><td class="num">10.7</td><td class="num">9.9</td><td class="num">42.4</td><td class="num">38.6</td></tr>
-<tr><td>430 nm lost on foil</td><td class="num">5.1</td><td class="num">5.0</td><td class="num">1.7</td><td class="num">1.1</td></tr>
-<tr><td>430 nm reaching SiPMs</td><td class="num">3.2</td><td class="num">3.7</td><td class="num">1.5</td><td class="num">1.1</td></tr>
-<tr><td>430 nm absorbed in plate</td><td class="num">2.4</td><td class="num">4.9</td><td class="num">1.3</td><td class="num">1.6</td></tr>
+<tr><td>430 nm escaped</td><td class="num">10.7</td><td class="num">10.3</td><td class="num">42.4</td><td class="num">36.2</td></tr>
+<tr><td>430 nm lost on foil</td><td class="num">5.1</td><td class="num">5.2</td><td class="num">1.7</td><td class="num">1.0</td></tr>
+<tr><td>430 nm reaching SiPMs</td><td class="num">3.2</td><td class="num">3.8</td><td class="num">1.5</td><td class="num">1.0</td></tr>
+<tr><td>430 nm absorbed in plate</td><td class="num">2.4</td><td class="num">5.0</td><td class="num">1.3</td><td class="num">1.5</td></tr>
 </table>
 <ul class="small">
 <li>one-board configurations, the only ones for which Valencia show a photon-flow diagram</li>
 <li>detached: same shape, differences of a few percent of the generated photons per path</li>
-<li>attached: 12 % more of the generated photons escape at 350 nm in ours; in our model, light trapped in the 0.5 µm film can only leave through the rough front face</li>
+<li>attached: 15 % more of the generated photons escape at 350 nm in ours; in our model, light trapped in the 0.5 µm film leaves mostly through the rough front face</li>
 </ul>"""
 
 S["refpce"] = """<h2>Reference DELTA with the rough pTP film</h2>
 <table>
-<tr class="headrow"><th>Geant4, rough pTP film, 200k photons</th><th>PCE</th></tr>
-<tr class="hl"><td>Reference DELTA, simple inputs</td><td class="num">4.19 ± 0.05 %</td></tr>
-<tr><td>same, second set of random seeds</td><td class="num">4.18 ± 0.05 %</td></tr>
-<tr><td>Reference DELTA, Valencia optics</td><td class="num">4.14 ± 0.05 %</td></tr>
+<tr class="headrow"><th>Geant4, rough pTP film</th><th>PCE</th></tr>
+<tr class="hl"><td>Reference DELTA, simple inputs, 400k photons</td><td class="num">4.44 ± 0.03 %</td></tr>
+<tr><td>the two 200k runs it combines</td><td class="num">4.37 ± 0.05 %, 4.50 ± 0.05 %</td></tr>
+<tr><td>Reference DELTA, Valencia optics, 200k photons</td><td class="num">4.20 ± 0.05 %</td></tr>
 <tr><td>Valencia’s number for this geometry</td><td class="num">4.38 %</td></tr>
 </table>
 <ul>
-<li>the first headline number: <span class="k">PCE = 4.19 ± 0.05 %</span> (statistical), about 5 % below Valencia</li>
+<li>the first headline number: <span class="k">PCE = 4.44 ± 0.03 %</span> (statistical)</li>
 <li>where the photons go (% of generated)
 <ul><li>18 % lost in the pTP conversion (yield 0.82)</li>
-<li>54 % leave as 350 nm light through the rough pTP face, back into the LAr</li>
-<li>25 % absorbed in the plate; 26 % of those reach a SiPM as 430 nm light</li></ul></li>
-<li>the simple inputs are the ones used for Advanced DELTA, so the 4.19 % is the starting point of the next slides</li>
+<li>53 % leave as 350 nm light through the rough pTP face, back into the LAr</li>
+<li>26 % absorbed in the plate; 26 % of those reach a SiPM as 430 nm light</li></ul></li>
+<li>the simple inputs are the ones used for Advanced DELTA, so this is the starting point of the next slides</li>
 <li>the model has two unmeasured surface settings (σ<sub>α</sub>, lobe); the error does not include them</li>
 </ul>"""
 
 S["refflow"] = f"""<h2>Reference DELTA photon flow</h2>
 {img("ref_sankey", 1600, 806, "photon flow diagram of Reference DELTA with the rough pTP film")}
-<p class="note">60k photons with stored steps, Reference DELTA, simple inputs, rough pTP film: PCE 4.13 % here, 4.19 ± 0.05 % in the 200k run. R = % of parent, A = % of all generated</p>"""
+<p class="note">60k photons with stored steps, Reference DELTA, simple inputs, rough pTP film: PCE 4.48 % here, 4.37 ± 0.05 % in the 200k run. R = % of parent, A = % of all generated</p>"""
 
 S["advwhat"] = """<h2>Advanced DELTA: what changes</h2>
 <table>
@@ -187,62 +186,62 @@ S["advgeo"] = f"""<h2>Advanced DELTA cross-section</h2>
 
 S["advpce"] = """<h2>Advanced DELTA: PCE for a rough and a polished film</h2>
 <table>
-<tr class="headrow"><th>PCE (%)</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span>, scattering 2.75 mm</th><th><span class="smooth">polished</span>, scattering 2.75 µm</th></tr>
-<tr><td>Reference (27+27)</td><td class="num">4.19</td><td class="num">3.79</td><td class="num">5.80</td></tr>
-<tr><td>54+54</td><td class="num">5.83</td><td class="num">5.19</td><td class="num">8.02</td></tr>
-<tr><td>+ silica read-out</td><td class="num">6.21</td><td class="num">20.10</td><td class="num">8.77</td></tr>
-<tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.55 ± 0.06</td><td class="num">20.28 ± 0.10</td><td class="num">9.47 ± 0.07</td></tr>
+<tr class="headrow"><th>PCE (%)</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span></th></tr>
+<tr><td>Reference (27+27)</td><td class="num">4.37 ± 0.05</td><td class="num">5.80 ± 0.05</td></tr>
+<tr><td>54+54</td><td class="num">5.91 ± 0.05</td><td class="num">8.05 ± 0.06</td></tr>
+<tr><td>+ silica read-out</td><td class="num">6.34 ± 0.06</td><td class="num">8.82 ± 0.07</td></tr>
+<tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.71 ± 0.06</td><td class="num">9.53 ± 0.07</td></tr>
 </table>
 <ul class="small">
-<li>Geant4, simple inputs, 200k photons per entry; 2.75 mm is the scattering length in our setup files</li>
-<li><span class="rough">rough</span>: 6.55 %, a factor 1.56 over the Reference. Almost all of it comes from doubling the SiPMs (×1.39); silica read-out and PTFE add 0.4 and 0.3</li>
-<li><span class="smooth">polished</span>: the result depends on the scattering length of the pTP film
-<ul><li>2.75 mm: the light stays guided in the silica and 29 % of the generated photons reach a SiPM at 350 nm</li>
-<li>2.75 µm: the light is scattered out of the film before it reaches the edge; 9.47 %</li></ul></li>
-<li>with the rough film the scattering length hardly matters: 6.76 % with 2.75 µm</li>
+<li>Geant4, simple inputs, 200k photons per entry, one set of runs; pTP scattering length 2.75 µm in both columns</li>
+<li><span class="rough">rough</span>: 6.71 %, a factor 1.54 over the Reference. Doubling the SiPMs gives ×1.35; silica read-out and PTFE add 0.4 each</li>
+<li><span class="smooth">polished</span>: 9.53 %, a factor 1.64 over its own Reference. More 350 nm light reaches the plate, because trapped light is scattered in the film instead of leaving through the front; the silica read-out adds 0.8</li>
+<li>a second set of runs gives 6.76 % (rough) and 9.47 % (polished) for Advanced DELTA</li>
+<li>the scattering length matters for the polished film: with 2.75 mm, as printed in FLC’s table, the light stays guided in the silica and the polished result would be 20.3 % (backup)</li>
 </ul>"""
 
 S["advflowrough"] = f"""<h2>Advanced DELTA photon flow, <span class="rough">rough</span> film</h2>
 {img("adv_sankey_rough", 1600, 806, "photon flow diagram of Advanced DELTA with the rough pTP film")}
-<p class="note">60k photons with stored steps, Advanced DELTA, rough pTP film: PCE 6.49 % here, 6.55 ± 0.06 % in the 200k run; 0.6 % of the photons reach a SiPM at 350 nm</p>"""
+<p class="note">60k photons with stored steps, Advanced DELTA, rough pTP film: PCE 6.89 % here, 6.71 ± 0.06 % in the 200k run; 0.6 % of the photons reach a SiPM at 350 nm</p>"""
 
 S["advflowsmooth"] = f"""<h2>Advanced DELTA photon flow, <span class="smooth">polished</span> film</h2>
 {img("adv_sankey_smooth", 1600, 806, "photon flow diagram of Advanced DELTA with the polished pTP film")}
-<p class="note">60k photons with stored steps, Advanced DELTA, polished pTP film, scattering length 2.75 mm: PCE SMOOTHPCE % here, 20.28 ± 0.10 % in the 200k run; 30 % of the photons reach a SiPM at 350 nm</p>"""
+<p class="note">60k photons with stored steps, Advanced DELTA, polished pTP film: PCE SMOOTHPCE % here, 9.53 ± 0.07 % in the 200k run</p>"""
 
-S["advwhy"] = """<h2>Why the pTP surface decides Advanced DELTA</h2>
+S["advwhy"] = """<h2>Why the pTP surface matters for Advanced DELTA</h2>
 <table>
-<tr class="headrow"><th>Advanced DELTA, % of generated photons</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span>, 2.75 mm</th><th><span class="smooth">polished</span>, 2.75 µm</th></tr>
-<tr><td>350 nm leaving through the front (pTP side)</td><td class="num">54.1</td><td class="num">26.4</td><td class="num">42.0</td></tr>
-<tr><td>350 nm absorbed in the plate</td><td class="num">27.0</td><td class="num">24.7</td><td class="num">38.1</td></tr>
-<tr class="hl"><td>350 nm reaching a SiPM</td><td class="num">0.64</td><td class="num">29.5</td><td class="num">1.49</td></tr>
-<tr><td>430 nm reaching a SiPM</td><td class="num">9.86</td><td class="num">8.91</td><td class="num">13.96</td></tr>
-<tr class="hl"><td>PCE</td><td class="num">6.55</td><td class="num">20.28</td><td class="num">9.47</td></tr>
+<tr class="headrow"><th>Advanced DELTA, % of generated photons</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span></th></tr>
+<tr><td>350 nm leaving through the front (pTP side)</td><td class="num">52.9</td><td class="num">42.0</td></tr>
+<tr class="hl"><td>350 nm absorbed in the plate</td><td class="num">28.3</td><td class="num">38.1</td></tr>
+<tr><td>350 nm reaching a SiPM</td><td class="num">0.52</td><td class="num">1.51</td></tr>
+<tr><td>430 nm reaching a SiPM</td><td class="num">10.22</td><td class="num">13.88</td></tr>
+<tr class="hl"><td>PCE</td><td class="num">6.71</td><td class="num">9.53</td></tr>
 </table>
 <ul class="small">
 <li>53 % of the pTP emission is beyond the critical angle of a smooth pTP–LAr face (48.7°)
-<ul><li><span class="rough">rough</span>: this light leaves through the front within a few encounters with the surface, so there is little for the silica read-out to collect</li>
-<li><span class="smooth">polished</span>: it is guided in the film and the silica, and ends on the SiPMs or is scattered out, depending on the scattering length</li></ul></li>
-<li>430 nm light reaching a SiPM per photon absorbed in the plate is 36–37 % in all three columns; the films differ only in the 350 nm stage</li>
-<li>PTFE: light entering a flat plate from the LAr is refracted below the critical angle and cannot be trapped; the gain is 0.2–0.7 in every column</li>
+<ul><li><span class="rough">rough</span>: this light leaves through the front within a few encounters with the surface</li>
+<li><span class="smooth">polished</span>: it is trapped until it is scattered in the film (2.75 µm), and part of the scattered light reaches the plate</li></ul></li>
+<li>in both cases little 350 nm light is guided along the silica to the SiPMs, so the silica read-out is a small gain</li>
+<li>430 nm light reaching a SiPM per photon absorbed in the plate is 36–37 % in both columns; the films differ only in the 350 nm stage</li>
+<li>PTFE: light entering a flat plate from the LAr is refracted below the critical angle and cannot be trapped; the gain is 0.4–0.7</li>
 </ul>"""
 
 S["summary"] = """<h2>Summary</h2>
 <ul>
-<li>Geant4 model with a <span class="rough">rough</span> pTP film checked against Valencia: Reference DELTA geometry and the detached one-board configuration agree within about 5 %; attached and two-board cases do not</li>
-<li><span class="k">Reference DELTA, rough film: PCE = 4.19 ± 0.05 %</span></li>
+<li>Geant4 model with a <span class="rough">rough</span> pTP film checked against Valencia: Reference DELTA geometry within 4 %, detached one-board configuration within 9 %; attached and two-board cases are not reproduced</li>
+<li><span class="k">Reference DELTA, rough film: PCE = 4.44 ± 0.03 %</span></li>
 <li><span class="k">Advanced DELTA</span>
-<ul><li><span class="rough">rough</span> film: 6.55 ± 0.06 %</li>
-<li><span class="smooth">polished</span> film: 20.28 ± 0.10 % with a 2.75 mm scattering length in the pTP, 9.47 ± 0.07 % with 2.75 µm</li></ul></li>
-<li>with a rough film the gain of Advanced DELTA is the doubling of the SiPMs; the silica read-out and the PTFE add little</li>
-<li>the silica read-out works only if the pTP surface is smooth enough to guide 350 nm light, and then the scattering length in the film sets the size of the gain</li>
+<ul><li><span class="rough">rough</span> film: 6.71 ± 0.06 %</li>
+<li><span class="smooth">polished</span> film: 9.53 ± 0.07 %</li></ul></li>
+<li>with either film most of the gain of Advanced DELTA is the doubling of the SiPMs; the silica read-out and the PTFE add 0.4 to 0.8 each</li>
+<li>pTP scattering length 2.75 µm, the value measured for TPB films; with the 2.75 mm printed in FLC’s table a polished film would give 20 %</li>
 <li>errors are statistical; the surface settings of the rough film (σ<sub>α</sub>, lobe) are not measured</li>
 </ul>"""
 
 S["open"] = """<h2>Open questions</h2>
 <ul>
-<li><span class="k">pTP surface</span>: roughness (σ<sub>α</sub>) and reflection type of the real film; with the Geant4 default lobe the Reference is 7.3 % and Advanced 11.3 %</li>
-<li><span class="k">pTP scattering length</span>: 2.75 mm or 2.75 µm; decisive for a polished film</li>
+<li><span class="k">pTP surface</span>: roughness (σ<sub>α</sub>) and reflection type of the real film; with the Geant4 default lobe the Reference is 7.1 % and Advanced 11.0 %</li>
+<li><span class="k">pTP scattering length</span>: no measurement for pTP found; the TPB value (2.75 µm) is used. Decisive for a polished film</li>
 <li><span class="k">for Valencia</span>
 <ul><li>surface definition of the pTP film in their Geant4 model</li>
 <li>substrate thickness and gap, plate absorption and emission curves, pTP emission spectrum</li>
@@ -267,27 +266,28 @@ S["bflc"] = """<h2>Backup: FLC’s DELTA-sim</h2>
 <li>DELTA-sim is a stand-alone Python Monte Carlo, not Geant4; its flow charts show total internal reflection at the pTP–LAr face, a smooth film</li>
 <li>a re-implementation written from FLC’s slides reproduces all five numbers within 7 % with three assumptions (ours, to be confirmed by FLC)
 <ul><li>smooth pTP film</li>
-<li>scattering length 2.75 mm where the silica is not read out, 2.75 µm where it is (same choice in the Geant4 columns)</li>
+<li>scattering length 2.75 mm where the silica is not read out, 2.75 µm where it is (same choice in the Geant4 columns of this table)</li>
 <li>light returned by the PTFE is not refracted when it enters the plate</li></ul></li>
 <li>Geant4 with a polished film is 12 % below FLC at the first two steps and cannot give the PTFE gain (+2.3 in FLC, +0.7 in Geant4), because it refracts the returning light</li>
 </ul>"""
 
-S["bfilms"] = """<h2>Backup: other film settings</h2>
+S["bfilms"] = """<h2>Backup: other film settings and scattering lengths</h2>
 <table class="t27">
-<tr class="headrow"><th>PCE (%), simple inputs</th><th>rough, lobe 1 (this work)</th><th>rough, lobe 0 (Geant4 default)</th><th>rough, lobe 1, 2.75 µm</th><th>rough, lobe 0, 2.75 µm</th></tr>
-<tr><td>Reference (27+27)</td><td class="num">4.19</td><td class="num">7.29</td><td class="num">4.50</td><td class="num">7.07</td></tr>
-<tr><td>54+54</td><td class="num">5.83</td><td class="num">9.89</td><td class="num">6.00</td><td class="num">9.84</td></tr>
-<tr><td>+ silica read-out</td><td class="num">6.21</td><td class="num">10.39</td><td class="num">6.31</td><td class="num">10.08</td></tr>
-<tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.55</td><td class="num">11.30</td><td class="num">6.76</td><td class="num">11.00</td></tr>
+<tr class="headrow"><th>PCE (%), simple inputs</th><th>rough, lobe 1 (this work)</th><th>rough, lobe 0 (Geant4 default)</th><th>polished</th><th>rough, lobe 1, 2.75 mm</th><th>polished, 2.75 mm</th></tr>
+<tr><td>Reference (27+27)</td><td class="num">4.37</td><td class="num">7.07</td><td class="num">5.80</td><td class="num">4.19</td><td class="num">3.79</td></tr>
+<tr><td>54+54</td><td class="num">5.91</td><td class="num">9.84</td><td class="num">8.05</td><td class="num">5.83</td><td class="num">5.19</td></tr>
+<tr><td>+ silica read-out</td><td class="num">6.34</td><td class="num">10.08</td><td class="num">8.82</td><td class="num">6.21</td><td class="num">20.10</td></tr>
+<tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.71</td><td class="num">11.00</td><td class="num">9.53</td><td class="num">6.55</td><td class="num">20.28</td></tr>
 </table>
 <table class="t27">
-<tr class="headrow"><th>PCE (%), Valencia optics</th><th>Valencia</th><th>rough, lobe 1</th><th>rough, lobe 0</th><th>polished</th><th>rough on both faces</th></tr>
+<tr class="headrow"><th>PCE (%), Valencia optics, 2.75 mm</th><th>Valencia</th><th>rough, lobe 1</th><th>rough, lobe 0</th><th>polished</th><th>rough on both faces</th></tr>
 <tr><td>Reference DELTA geometry</td><td class="num">4.38</td><td class="num">4.14</td><td class="num">6.55</td><td class="num">3.26</td><td class="num">3.85</td></tr>
 <tr><td>detached, one board</td><td class="num">2.24</td><td class="num">2.34</td><td class="num">3.74</td><td class="num">1.84</td><td class="num">2.17</td></tr>
 <tr><td>attached, one board</td><td class="num">1.00</td><td class="num">0.73</td><td class="num">0.81</td><td class="num">4.49</td><td class="num">1.13</td></tr>
 </table>
 <ul class="small">
-<li>200k photons per entry; lobe 0: reflected light is scattered in all directions instead of mirrored off the facet, and more of it reaches the plate</li>
+<li>200k photons per entry; first three columns with the 2.75 µm scattering length, the others from earlier runs with 2.75 mm</li>
+<li>lobe 0: reflected light is scattered in all directions instead of mirrored off the facet, and more of it reaches the plate</li>
 <li>lobe 1 is kept because it is the rough setting closest to Valencia’s numbers; it is a choice, not a measured property</li>
 </ul>"""
 
@@ -313,7 +313,7 @@ S["btools"] = """<h2>Backup: setups and tools</h2>
 </table>
 <ul class="small">
 <li>all generated by <span class="mono">utilities/ref2_build.py</span> from the numbers in the groups’ slides</li>
-<li>polished film: <span class="mono">/rat/db/set GEO[PTP] finish "polished"</span> before <span class="mono">/run/initialize</span>; 2.75 µm scattering: <span class="mono">OPTICS[ref2_PTP] RSLENGTH_value2</span></li>
+<li>polished film: <span class="mono">/rat/db/set GEO[PTP] finish "polished"</span> before <span class="mono">/run/initialize</span>; scattering length: <span class="mono">OPTICS[ref2_PTP] RSLENGTH_value2</span></li>
 <li>budgets: <span class="mono">ref2_budget.py</span>, <span class="mono">ref2_factors.py</span>, <span class="mono">adv2_budget.py</span>; photon-flow diagrams: <span class="mono">delta_sankey.py</span>; geometry figures: <span class="mono">delta_vrml_render.py</span></li>
 <li>FLC’s algorithm re-implemented in <span class="mono">utilities/flc_emulator.py</span></li>
 <li>code and notes: github.com/jayhyunjo/APEX-PDS-Sim, <span class="mono">DELTA_README.md</span></li>
