@@ -23,7 +23,7 @@ S["intro"] = """<h2>Introduction</h2>
 <li>Reference DELTA with the rough film: the first headline number</li>
 <li>Advanced DELTA with two pTP surfaces, <span class="rough">rough</span> and <span class="smooth">polished</span></li></ul></li>
 <li>tools: APEX-PDS-Sim (ratpac-two 2.3.0, Geant4 11.2.1), all setups rebuilt from the groups’ slides</li>
-<li>FLC’s DELTA-sim is a stand-alone Python Monte Carlo with a smooth pTP film; it is compared in the backup only</li>
+<li>FLC’s DELTA-sim is a stand-alone Python Monte Carlo; its flow charts show a smooth pTP film. It is compared in the backup only</li>
 </ul>"""
 
 S["geometry"] = f"""<h2>Reference DELTA geometry</h2>
@@ -103,7 +103,7 @@ S["surface"] = """<h2>pTP surface model</h2>
 <tr class="hl"><td>reflection type (specular lobe)</td><td>1: mirror reflection off the tilted facet. Our choice; the Geant4 default is 0 (diffuse)</td><td>not used</td></tr>
 </table>
 <ul class="small">
-<li>the real film is expected to be rough: light trapped in a smooth film would not reach the second shifter, which is the reason for the double-WLS design</li>
+<li>the real pTP film is known to be rough, which is the reason for the double-WLS design</li>
 <li>rough: each time a photon meets the surface, Geant4 draws a tilted micro-facet and applies refraction and Fresnel reflection on it, so trapped 350 nm light is released within a few encounters</li>
 <li>polished: 350 nm light emitted beyond 48.7° is trapped in the film and the silica</li>
 <li>neither σ<sub>α</sub> nor the lobe has been measured for pTP; with lobe 0 the PCE is higher (backup)</li>
