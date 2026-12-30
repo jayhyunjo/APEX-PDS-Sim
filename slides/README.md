@@ -9,8 +9,8 @@ Its source is `deck/project/` (`deck.json`, `deck.css`, one file per slide in
 and tables; `deck/img.json` maps each figure to its uploaded asset.  To change
 a slide, edit `gen.py`, run it, and send the changed files to the artifact.
 
-`index.html` is the earlier single-page deck
-(https://claude.ai/artifact/9NL1eL6qTaJS61QhFDER7m), superseded.
+`index.html` is the earlier single-page deck, superseded; its online copy was
+deleted on 30 Dec 2026.
 
 ## Figures: all generated from the simulation, none drawn by hand
 
