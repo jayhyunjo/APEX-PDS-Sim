@@ -1,0 +1,19 @@
+<section id="advpce">
+<h2>Advanced DELTA: PCE for a rough and a polished film</h2>
+<table>
+<tr class="headrow"><th>PCE (%)</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span>, scattering 2.75 mm</th><th><span class="smooth">polished</span>, scattering 2.75 µm</th></tr>
+<tr><td>Reference (27+27)</td><td class="num">4.19</td><td class="num">3.79</td><td class="num">5.80</td></tr>
+<tr><td>54+54</td><td class="num">5.83</td><td class="num">5.19</td><td class="num">8.02</td></tr>
+<tr><td>+ silica read-out</td><td class="num">6.21</td><td class="num">20.10</td><td class="num">8.77</td></tr>
+<tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.55 ± 0.06</td><td class="num">20.28 ± 0.10</td><td class="num">9.47 ± 0.07</td></tr>
+</table>
+<ul class="small">
+<li>Geant4, simple inputs, 200k photons per entry; 2.75 mm is the scattering length in our setup files</li>
+<li><span class="rough">rough</span>: 6.55 %, a factor 1.56 over the Reference. Almost all of it comes from doubling the SiPMs (×1.39); silica read-out and PTFE add 0.4 and 0.3</li>
+<li><span class="smooth">polished</span>: the result depends on the scattering length of the pTP film
+<ul><li>2.75 mm: the light stays guided in the silica and 29 % of the generated photons reach a SiPM at 350 nm</li>
+<li>2.75 µm: the light is scattered out of the film before it reaches the edge; 9.47 %</li></ul></li>
+<li>with the rough film the scattering length hardly matters: 6.76 % with 2.75 µm</li>
+</ul>
+<p class="pagenum">15</p>
+</section>

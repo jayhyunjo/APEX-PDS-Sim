@@ -118,7 +118,8 @@ PTP_UM = "2"
 
 # ref2.geo names -> the delta.geo names this script was written for
 ALIAS = (("sipms_vacuum", "sipm_array_vacuum"), ("sipms_pmtenv", "sipm_array_pmtenv"),
-         ("foil_zpos", "vik_zp"), ("foil_zneg", "vik_zm"), ("foil_y", "vik_y"))
+         ("foil_zpos", "vik_zp"), ("foil_zneg", "vik_zm"), ("foil_y", "vik_y"),
+         ("ptfe", "ptfe_back"))
 
 
 def alias(name):
@@ -368,12 +369,18 @@ def section(shapes, out):
     ax.annotate("generation plane (0.1 mm above pTP)", (233, gen_x - 0.45),
                 fontsize=11, color="#555555")
     ax.plot([230, 256], [gen_x, gen_x], ls="--", lw=1.2, color="#777777")
-    ax.annotate(f"pTP film  {PTP_UM} µm  (n 1.65) — on the outer substrate face,\ntoo thin to draw at true scale",
-                (233, fs_lo + 1.15), fontsize=11.5, color="#8a6d03")
-    ax.annotate("", xy=(232.3, fs_lo), xytext=(233.0, fs_lo + 1.0),
-                arrowprops=dict(arrowstyle="->", color="#8a6d03", lw=1.4))
+    if fs_hi - fs_lo < 1.9:  # thin substrate: no room for the film label inside it
+        ax.annotate(f"pTP film  {PTP_UM} µm  (n 1.65), too thin to draw at true scale",
+                    (239.3, gen_x - 0.45), fontsize=11.5, color="#8a6d03")
+        ax.annotate("", xy=(238.6, fs_lo), xytext=(239.2, gen_x - 0.55),
+                    arrowprops=dict(arrowstyle="->", color="#8a6d03", lw=1.4))
+    else:
+        ax.annotate(f"pTP film  {PTP_UM} µm  (n 1.65) — on the outer substrate face,\ntoo thin to draw at true scale",
+                    (233, fs_lo + 1.15), fontsize=11.5, color="#8a6d03")
+        ax.annotate("", xy=(232.3, fs_lo), xytext=(233.0, fs_lo + 1.0),
+                    arrowprops=dict(arrowstyle="->", color="#8a6d03", lw=1.4))
     ax.annotate(f"fused silica  {thick('substrate'):.2f} mm  (n 1.46)"
-                + ("  — 350 nm TIR waveguide, instrumented" if adv else "  — NOT instrumented"),
+                + ("  — read out at 350 nm" if adv else "  — NOT instrumented"),
                 (233, fs_hi - 0.3), **A)
     ax.annotate(f"LAr gap  {gap:.1f} mm", (233, pm_lo - 0.35), **A)
     ax.annotate(f"PMMA + BBT  {thick('WLS'):.1f} mm  (n 1.49) — TIR waveguide",
@@ -382,18 +389,19 @@ def section(shapes, out):
         pt_lo, pt_hi = span["ptfe_back"]
         ax.annotate(f"LAr gap  {pt_lo - pm_hi:.1f} mm", (233, pm_hi + 0.75), **A)
         ax.annotate(f"PTFE back-reflector  {thick('ptfe_back'):.1f} mm  —  R = 0.98 Lambertian",
-                    (233, pt_lo + 1.3), **A)
+                    (233, 0.5 * (pt_lo + pt_hi) + 0.15), **A)
     else:
         ax.annotate("LAr  (bare back face, no reflector)", (233, pm_hi + 1.9), **A)
     sp_lo, sp_hi = span.get("sipm_array_pmtenv", (0.0, 0.0))
     nlayer = "spans silica + gap + PMMA" if adv else "overhangs the\n5.5 mm edge"
     ax.annotate(f"SiPM package\n{sp_hi - sp_lo:.2f} mm tall\n({nlayer})",
-                (251.9, sp_lo + 1.0), fontsize=11.5, color="#0d5c57")
-    ax.plot([247.5, 247.5], [-8 + X0, 6 + X0], ls=":", lw=1.0, color="#999999")
-    ax.annotate("plate edge  z = 247.5 mm", (247.6, 5.4 + X0), fontsize=10, color="#777777")
+                (249.2, 0.5 * (sp_lo + sp_hi)), fontsize=11.5, color="#0d5c57")
+    xbot = (span["ptfe_back"][1] + 0.6) if adv else 6 + X0
+    ax.plot([247.5, 247.5], [-8 + X0, xbot], ls=":", lw=1.0, color="#999999")
+    ax.annotate("plate edge  z = 247.5 mm", (249.2, xbot - 0.5), fontsize=10, color="#777777")
 
     ax.set_xlim(230, 256)
-    ax.set_ylim(6 + X0, -8 + X0)          # LAr-bulk side on top
+    ax.set_ylim(xbot, -8 + X0)            # LAr-bulk side on top
     ax.set_aspect("equal")
     ax.set_xlabel("z  [mm]   (toward the instrumented edge)", fontsize=12)
     ax.set_ylabel("x  [mm]   (stack direction)", fontsize=12)

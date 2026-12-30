@@ -1,0 +1,17 @@
+<section id="surface">
+<h2>pTP surface model</h2>
+<table>
+<tr class="headrow"><th>setting</th><th><span class="rough">rough</span> (default in this work)</th><th><span class="smooth">polished</span></th></tr>
+<tr><td>LAr-facing side of the film</td><td>ground, Geant4 unified model</td><td>polished: Snell’s law, Fresnel reflection, total internal reflection</td></tr>
+<tr><td>side on the substrate</td><td colspan="2">polished in both (evaporated film on a polished substrate)</td></tr>
+<tr><td>σ<sub>α</sub> (facet slope spread)</td><td>1.0 rad, the Geant4 constructor default</td><td>not used</td></tr>
+<tr class="hl"><td>reflection type (specular lobe)</td><td>1: mirror reflection off the tilted facet. Our choice; the Geant4 default is 0 (diffuse)</td><td>not used</td></tr>
+</table>
+<ul class="small">
+<li>the real film is expected to be rough: light trapped in a smooth film would not reach the second shifter, which is the reason for the double-WLS design</li>
+<li>rough: each time a photon meets the surface, Geant4 draws a tilted micro-facet and applies refraction and Fresnel reflection on it, so trapped 350 nm light is released within a few encounters</li>
+<li>polished: 350 nm light emitted beyond 48.7° is trapped in the film and the silica</li>
+<li>neither σ<sub>α</sub> nor the lobe has been measured for pTP; with lobe 0 the PCE is higher (backup)</li>
+</ul>
+<p class="pagenum">8</p>
+</section>

@@ -1,0 +1,20 @@
+<section id="refpce">
+<h2>Reference DELTA with the rough pTP film</h2>
+<table>
+<tr class="headrow"><th>Geant4, rough pTP film, 200k photons</th><th>PCE</th></tr>
+<tr class="hl"><td>Reference DELTA, simple inputs</td><td class="num">4.19 ± 0.05 %</td></tr>
+<tr><td>same, second set of random seeds</td><td class="num">4.18 ± 0.05 %</td></tr>
+<tr><td>Reference DELTA, Valencia optics</td><td class="num">4.14 ± 0.05 %</td></tr>
+<tr><td>Valencia’s number for this geometry</td><td class="num">4.38 %</td></tr>
+</table>
+<ul>
+<li>the first headline number: <span class="k">PCE = 4.19 ± 0.05 %</span> (statistical), about 5 % below Valencia</li>
+<li>where the photons go (% of generated)
+<ul><li>18 % lost in the pTP conversion (yield 0.82)</li>
+<li>54 % leave as 350 nm light through the rough pTP face, back into the LAr</li>
+<li>25 % absorbed in the plate; 26 % of those reach a SiPM as 430 nm light</li></ul></li>
+<li>the simple inputs are the ones used for Advanced DELTA, so the 4.19 % is the starting point of the next slides</li>
+<li>the model has two unmeasured surface settings (σ<sub>α</sub>, lobe); the error does not include them</li>
+</ul>
+<p class="pagenum">11</p>
+</section>

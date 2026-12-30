@@ -1731,6 +1731,43 @@ PCE in %, 200k photons:
   the second board is x1.47 (detached) and x1.74 (attached) in ours, x1.20
   and x1.85 in Valencia's.  Not reproduced, as with the earlier setup.
 
+## Headline results: Geant4 with a rough pTP film (30 Dec 2026)
+
+Plan from 30 Dec: FLC's DELTA-sim is a stand-alone Python MC with a smooth pTP
+film (previous sections); it is no longer the benchmark.  The results quoted
+from here on are Geant4 with the rough film (ground, LAr side only,
+sigma_alpha 1.0, specular lobe 1; the lobe is our choice), checked against
+Valencia.
+
+Valencia check (Valencia optics, 200k photons, statistical errors):
+
+| configuration | Valencia | ours |
+|---|---|---|
+| Reference DELTA geometry | 4.38 | 4.14 +- 0.05 |
+| detached, 1 board | 2.24 | 2.34 +- 0.03 |
+| attached, 1 board | 1.00 | 0.73 +- 0.02 (0.87 with the SiPM package centred) |
+| detached, 2 boards | 2.68 | 3.43 +- 0.04 |
+| attached, 2 boards | 1.85 | 1.27 +- 0.03 |
+
+Reference and Advanced DELTA (`ref2_flc.mac`, `adv2_step1.mac`,
+`adv2_step2.mac`, `adv2_flc.mac`; monochromatic inputs, 200k photons):
+
+| PCE (%) | rough | polished, 2.75 mm scattering | polished, 2.75 um scattering |
+|---|---|---|---|
+| Reference (27+27) | **4.19 +- 0.05** | 3.79 | 5.80 |
+| 54+54 | 5.83 | 5.19 | 8.02 |
+| + silica read-out | 6.21 | 20.10 | 8.77 |
+| + PTFE = Advanced DELTA | **6.55 +- 0.06** | **20.28 +- 0.10** | 9.47 +- 0.07 |
+
+- Reference DELTA, rough film: 4.19 (second seed set 4.18; Valencia optics
+  4.14).  This is the headline number.
+- Advanced DELTA, rough film: almost all of the gain is the doubling of the
+  SiPMs.  Polished film: the answer depends on the pTP scattering length
+  (2.75 mm is what the setup files contain); with 2.75 mm, 29.5 % of the
+  generated photons reach a SiPM at 350 nm, with 2.75 um 1.5 %.
+- Step-tracked 60k runs for the deck's photon-flow diagrams: Reference rough
+  4.13, Advanced rough 6.49, Advanced polished (mm) 20.56.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
