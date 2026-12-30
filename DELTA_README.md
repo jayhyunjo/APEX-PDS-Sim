@@ -1635,8 +1635,20 @@ The smallest set of assumptions that gives FLC's numbers
    p.13 writes Snell's law but its example (80 deg in the gap to 65 deg in the
    plate) should read 55.0 deg, below the 56.3 deg critical angle.
 
-Not explained: the emulator is 5-7 % below FLC at the first three points
-(plate-absorbed 24.1 against 25.32).  FLC's check slide (p.9) and the
+The emulator is 5-7 % below FLC at the first three points (plate-absorbed
+24.1 against 25.32).  FLC absorb 95.1 % of the light heading for the plate
+(25.32 / 26.63); the BBT path at the refracted angle gives 92.4 %, at the
+LAr-gap angle (no refraction on entry, `--no-entry-refraction`) 94.7 %.  With
+that option the chain is 4.15 / 5.75 / 7.34 / 9.03 / 11.48.  It is the same
+omission as assumption 3; applying it literally to the PTFE (`--ptfe
+lambert`) gives 6.77 and 10.61, about 70 % of FLC's PTFE gains.
+
+Geant4 with a smooth film is a further 6-9 % lower (3.79 / 5.19, plate 22.6):
+Fresnel reflection at the pTP-silica, silica-LAr and LAr-PMMA faces, which
+FLC's algorithm does not have (mean single-pass transmission over the
+escape cone 0.908).
+
+FLC's check slide (p.9) and the
 Reference column of p.15 quote backward 38.3 and Vikuiti 0.39 for the
 Reference, which are the Advanced pie's values, and missed 2.66, which
 matches neither pie; those two slides are not usable as constraints.
@@ -1652,6 +1664,28 @@ Consequences for the comparison:
 
 All three assumptions are our inference from published numbers; FLC have to
 confirm them.
+
+### Both references, each with its own film (30 Dec 2026)
+
+Geant4, PCE in %.  Valencia with the rough film (lobe 1) and Valencia's
+optics; FLC with a smooth film, FLC's conventions, 2.75 mm scattering where
+the silica is not read out and 2.75 um where it is.
+
+| Valencia, rough film | Valencia | ours |
+|---|---|---|
+| Reference (FLC's Valencia box) | 4.38 | 4.14 |
+| detached, 1 board | 2.24 | 2.34 |
+| attached, 1 board | 1.00 | 0.73 |
+| detached, 2 boards | 2.68 | 3.43 |
+| attached, 2 boards | 1.85 | 1.27 |
+
+| FLC, smooth film | FLC | ours | emulator |
+|---|---|---|---|
+| Reference | 4.33 | 3.79 | 4.15 |
+| 54+54 | 5.88 | 5.19 | 5.75 |
+| 54+54 + PTFE | 7.58 | 5.52 | 5.96 (refracted) / 7.34 |
+| + silica read-out | 8.72 | 8.77 | 9.03 |
+| + PTFE | 11.04 | 9.47 | 9.51 (refracted) / 11.48 |
 
 ### Valencia, refreshed with the flush SiPM package, and two boards
 

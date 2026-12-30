@@ -63,7 +63,7 @@ def ptfe_cos(k, model, rng):
     return np.sqrt(1 - (N_LAR / N_PMMA * sg) ** 2)                # then Snell into the plate
 
 
-def run(step, n, lsc, ptfe_model, rng, ptfe350=True):
+def run(step, n, lsc, ptfe_model, rng, ptfe350=True, n_entry=N_PMMA):
     cfg = STEPS[step]
     b = dict.fromkeys(["abs_ptp", "back", "other", "sipm350", "det350", "det430", "missed", "esc430",
                        "abs_pmma", "abs_vik", "abs_ptfe"], 0)
@@ -92,7 +92,7 @@ def run(step, n, lsc, ptfe_model, rng, ptfe350=True):
         i = a[out & (ca < 0)]
         fate[i] = 1
         i = a[out & (ca > 0)]
-        cp = np.sqrt(1 - (N_PTP * np.sqrt(1 - c[i] ** 2) / N_PMMA) ** 2)
+        cp = np.sqrt(1 - (N_PTP * np.sqrt(1 - c[i] ** 2) / n_entry) ** 2)  # n_entry = n_LAr: no refraction into the plate
         ab = rng.random(len(i)) < 1 - np.exp(-T_PMMA / (L_ABS * cp))
         fate[i[ab]], fate[i[~ab]] = 2, 3                        # not absorbed by BBT: "other (350nm PMMA)"
         if cfg["ptfe"] and ptfe350:                             # the PTFE sends it back for another pass
@@ -204,15 +204,19 @@ if __name__ == "__main__":
     ap.add_argument("--lsc", type=float, default=2.75)
     ap.add_argument("--lsc-read", type=float, default=None,
                     help="scattering length for the steps that read out the silica (default: same as --lsc)")
+    ap.add_argument("--no-entry-refraction", action="store_true",
+                    help="350 nm light keeps its LAr-gap direction inside the plate (longer BBT path)")
     ap.add_argument("--no-ptfe350", action="store_true", help="the PTFE does not return unabsorbed 350 nm light")
     ap.add_argument("--ptfe", choices=["snell", "iso", "lambert"], default="snell")
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     lr = a.lsc if a.lsc_read is None else a.lsc_read
-    res = {s: run(s, a.n, lr if STEPS[s]["fs_read"] else a.lsc, a.ptfe, rng, not a.no_ptfe350) for s in STEPS}
+    res = {s: run(s, a.n, lr if STEPS[s]["fs_read"] else a.lsc, a.ptfe, rng, not a.no_ptfe350,
+                  N_LAR + 1e-9 if a.no_entry_refraction else N_PMMA) for s in STEPS}
     print(f"pTP scattering length {a.lsc} mm (silica read out: {lr} mm), PTFE model '{a.ptfe}', "
-          f"350 nm PTFE return {'off' if a.no_ptfe350 else 'on'}, {a.n} photons per step")
+          f"350 nm PTFE return {'off' if a.no_ptfe350 else 'on'}, "
+          f"entry refraction {'off' if a.no_entry_refraction else 'on'}, {a.n} photons per step")
     print(f"{'':14s}" + "".join(f"{'step ' + str(s) if s < 4 else '54+PTFE':>9s}" for s in STEPS) + f"{'FLC Ref':>10s}{'FLC Adv':>9s}")
     for k in ROWS:
         ref = "".join(f"{d[k]:9.2f}" if k in d else f"{'':9s}" for d in (FLC_REF, FLC_ADV))
