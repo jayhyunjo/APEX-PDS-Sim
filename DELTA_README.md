@@ -1522,6 +1522,91 @@ No film is selected from this table; the live film stays.
 - Not run: FLC's footnote case "54 + 54 + PTFE without the silica read out"
   (7.58).
 
+## Why no film matches FLC's full step chain (29-30 Dec 2026)
+
+`utilities/ref2_factors.py` splits a run into (a) the 350 nm light absorbed in
+the plate, (b) the 350 nm light reaching a SiPM, and (c) the 430 nm light
+reaching a SiPM per plate-absorbed photon.  PCE = 0.63 (a)(c) + 0.50 (b) in
+FLC's conventions.  200k photons, SiPM package flush with the plate front:
+
+| | (a) % of generated | (c) 27+27 | (c) 54+54 | (c) 54+54 + PTFE |
+|---|---|---|---|---|
+| rough, lobe 1 (live) | 25.3 | 26.4 % | 36.5 % | 36.5 % |
+| smooth | 22.6 | 26.5 % | 36.3 % | 36.1 % |
+| rough, lobe 0 | 43.6 | 26.3 % | 36.5 % | 36.9 % |
+| smooth, l_sc 2.75 um | 34.9 | 26.3 % | 36.5 % | 36.6 % |
+| FLC Reference pie (p.8) | 25.3 | 26.9 % | 36.9 % (from 5.88) | |
+| FLC Advanced pie (p.15) | about 37.9 | | | about 43.8 % |
+
+(c) depends only on the step and (a) only on the film (the PTFE adds 2-3 to
+(a) by returning unabsorbed 350 nm light).  FLC's Reference pie and step 1
+have (a) = 25.3; their Advanced pie has (a) + (b) = 39.0.  The FLC rows are
+arithmetic on their published slices: (b) = 1.2 follows from
+Det/(Det+Missed) = 62.1 % with PDE 0.63 and 0.50.
+
+PCE in %, all four steps (FLC 4.33 / 5.88 / 8.72 / 11.04):
+
+| film | step 0 | step 1 | step 2 | step 3 |
+|---|---|---|---|---|
+| rough lobe 1, mm (live) | 4.19 | 5.83 | 6.21 | 6.55 |
+| same, other seeds | 4.18 | 5.75 | 6.18 | 6.59 |
+| smooth, mm | 3.79 | 5.19 | 20.10 | 20.28 |
+| rough lobe 0, mm | 7.29 | 9.89 | 10.39 | 11.30 |
+| rough lobe 1, um | 4.50 | 6.00 | 6.31 | 6.76 |
+| **smooth, um** | 5.80 | 8.02 | **8.77** | 9.47 |
+| rough lobe 0, um | 7.07 | 9.84 | 10.08 | 11.00 |
+| lobe 1, sigma_alpha 0.01 rad (100k) | 3.22 | 4.45 | 21.53 | 21.62 |
+| 0.02 | 3.65 | 4.99 | 18.42 | 18.73 |
+| 0.05 | 5.33 | 7.43 | 12.91 | 13.13 |
+| 0.1 | 6.42 | 8.75 | 11.14 | 11.58 |
+| 0.2 | 6.93 | 9.34 | 10.43 | 11.07 |
+| 0.35 | 6.69 | 9.07 | 9.70 | 10.38 |
+| 0.6 | 5.29 | 7.11 | 7.64 | 8.38 |
+| sigma_alpha 1.0, lobe 0.75 (100k) | 5.18 | 7.28 | 7.75 | 8.24 |
+| lobe 0.5 | 5.97 | 8.37 | 8.80 | 9.55 |
+| lobe 0.25 | 6.71 | 9.32 | 9.66 | 10.50 |
+
+The scan rows are a sensitivity study.  No setting matches all four steps,
+and none is adopted.
+
+- Steps 0 and 1 are matched by the live film in PCE and in both factors.
+- Step 2 and the Advanced budget are matched by a smooth film with the
+  2.75 um scattering length (FLC's backup slide): PCE 8.77 against 8.72; at
+  step 3 (a) = 38.1 against about 37.9, (b) = 1.5 against about 1.2.  The same
+  setting gives 5.80 and 8.02 at steps 0 and 1.  FLC's chain therefore reads
+  as mm-type film behaviour in steps 0-1 and um-type in steps 2-3 (the
+  Advanced pie is labelled delta-sim v1.1+).  This is our reading; FLC have
+  to confirm it.
+- Step 3: every film gives +0.3 to +0.9 from the PTFE, FLC +2.32.  FLC need
+  (c) to rise from 36.9 to about 43.8 %; ours stays at 36.5 (see the PTFE
+  item in the previous section).  With our (c), FLC's own (a) and (b) give
+  9.3, and the smooth-um run gives 9.47.
+- FLC's footnote case, 54 + 54 + PTFE without silica read-out, 7.58:
+  ours 6.19 (live), 5.52 (smooth), 10.82 (lobe 0).
+- Diagnostic only: PTFE touching the plate (`adv2_contact_diag.mac`, not
+  FLC's geometry) destroys the guiding, (c) = 5 %, PCE 1.21 (live).
+
+### Valencia, refreshed with the flush SiPM package, and two boards
+
+PCE in %, 200k photons:
+
+| film | Valencia Reference (4.38) | detached 1 board (2.24) | attached 1 board (1.00) | detached 2 boards (2.68) | attached 2 boards (1.85) |
+|---|---|---|---|---|---|
+| rough lobe 1, mm (live) | 4.14 | 2.34 | 0.73 | 3.43 | 1.27 |
+| smooth | 3.26 | 1.84 | 4.49 | 2.79 | 6.82 |
+| rough lobe 0 | 6.55 | 3.74 | 0.81 | 5.61 | 1.47 |
+| rough both faces | 3.85 | 2.17 | 1.13 | | |
+| rough lobe 1, um | 4.28 | 2.40 | 0.66 | | |
+
+- With the centred package a smooth film gave 4.28 and 2.46 for the first two
+  columns: the package was detecting 350 nm light guided in the silica.  The
+  earlier statement that the Reference PCE hardly depends on the film was an
+  effect of that overlap.  A smooth film is now 21 % below the rough one with
+  the Valencia optics and 10 % below with FLC's conventions (3.79 / 4.19).
+- Two boards (`val2_detached_2b.mac`, `val2_attached_2b.mac`): the gain from
+  the second board is x1.47 (detached) and x1.74 (attached) in ours, x1.20
+  and x1.85 in Valencia's.  Not reproduced, as with the earlier setup.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
