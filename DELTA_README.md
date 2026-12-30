@@ -1586,6 +1586,73 @@ and none is adopted.
 - Diagnostic only: PTFE touching the plate (`adv2_contact_diag.mac`, not
   FLC's geometry) destroys the guiding, (c) = 5 %, PCE 1.21 (live).
 
+### Emulating DELTA-sim's algorithm (30 Dec 2026)
+
+`utilities/flc_emulator.py` is a stand-alone Monte Carlo written from the
+algorithm on FLC's slides (pp. 4-6, 11-14), not from their code, which we do
+not have.  It is not our detector simulation and makes no physics claim; it
+asks which reading of their algorithm gives their five published numbers.
+What the slides fix: Snell's law and TIR only (no Fresnel reflection, no
+surface roughness), isotropic re-emission, isotropic scattering in the pTP,
+BBT absorption 2.7 mm, attenuation 2000 mm, Vikuiti 0.98, PTFE 0.98.
+
+The emulator agrees with Geant4 when both are given the same smooth film and
+correct refraction at the PTFE (PCE in %, steps 0 / 1 / 2 / 3):
+
+| | 2.75 mm | 2.75 um |
+|---|---|---|
+| emulator | 4.04 / 5.59 / 19.43 / 19.87 | 6.06 / 8.28 / 8.81 / 9.43 |
+| Geant4, smooth film | 3.79 / 5.19 / 20.10 / 20.28 | 5.80 / 8.02 / 8.77 / 9.47 |
+
+The smallest set of assumptions that gives FLC's numbers
+(`flc_emulator.py --lsc-read 0.00275 --ptfe iso`, 400k photons):
+
+| | Reference | 54+54 | 54+54 + PTFE (footnote) | + silica read-out | + PTFE |
+|---|---|---|---|---|---|
+| FLC | 4.33 | 5.88 | 7.58 | 8.72 | 11.04 |
+| emulator | 4.04 | 5.59 | 7.39 | 8.92 | 11.52 |
+| same, PTFE with correct refraction | 4.04 | 5.59 | 5.97 | 8.92 | 9.49 |
+
+1. A smooth pTP film.  With it the Reference pie comes out slice by slice:
+   backward 26.1 (FLC 26.63), other 31.9 (30.08), 430 nm escaped 9.7 (10.06),
+   PMMA 7.5 (7.97), Vikuiti 0.45 (0.47), 39 TIR bounces per detected photon
+   (emulator 37), 0.22 Vikuiti hits per photon (0.23).  The 26.6 / 30.1 split
+   is the one our rough film cannot give (53 / 1).
+2. Light guided in the silica is lost when the silica is not read out, and
+   scatters out of the film when it is.  In the emulator that is a scattering
+   length of 2.75 mm (FLC's parameter table) for the Reference, 54+54 and the
+   footnote case, and 2.75 um (the 17 % per 0.5 um pass of their backup text)
+   for the two steps with silica read-out.  One length for all five does not
+   work: 2.75 mm gives 19.4 at the silica step, 2.75 um gives 6.06 for the
+   Reference.  The Advanced pie then follows: PMMA 9.7 (9.34), Vikuiti 0.37
+   (0.39), missed 6.9 (6.73), 430 nm escaped 11.4 (10.88), 22 bounces (22);
+   backward is 41.8 against 38.31 and "other" 0.3 against 4.73.
+3. Light coming back from the PTFE gets a new direction inside the plate
+   without refraction at the LAr-PMMA face (isotropic here).  The gains are
+   then +1.80 and +2.60 against FLC's +1.70 and +2.32.  With refraction
+   applied they are +0.38 and +0.57, all from 350 nm light given a second
+   pass; none of the returned 430 nm light is trapped, as in Geant4.  FLC's
+   p.13 writes Snell's law but its example (80 deg in the gap to 65 deg in the
+   plate) should read 55.0 deg, below the 56.3 deg critical angle.
+
+Not explained: the emulator is 5-7 % below FLC at the first three points
+(plate-absorbed 24.1 against 25.32).  FLC's check slide (p.9) and the
+Reference column of p.15 quote backward 38.3 and Vikuiti 0.39 for the
+Reference, which are the Advanced pie's values, and missed 2.66, which
+matches neither pie; those two slides are not usable as constraints.
+
+Consequences for the comparison:
+
+- Steps 0 and 1 agree with our rough film in PCE because both put 25 % of the
+  light into the plate; the routes differ.
+- The silica step depends on FLC's film being smooth with strong scattering.
+  A rough film gives 6.2 (lobe 1) to 10.4 (lobe 0).
+- The PTFE gain depends on assumption 3 and is not available to a flat plate
+  behind an LAr gap.  FLC's own chain with refraction applied ends at 9.5.
+
+All three assumptions are our inference from published numbers; FLC have to
+confirm them.
+
 ### Valencia, refreshed with the flush SiPM package, and two boards
 
 PCE in %, 200k photons:
