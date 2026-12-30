@@ -1643,10 +1643,33 @@ that option the chain is 4.15 / 5.75 / 7.34 / 9.03 / 11.48.  It is the same
 omission as assumption 3; applying it literally to the PTFE (`--ptfe
 lambert`) gives 6.77 and 10.61, about 70 % of FLC's PTFE gains.
 
-Geant4 with a smooth film is a further 6-9 % lower (3.79 / 5.19, plate 22.6):
-Fresnel reflection at the pTP-silica, silica-LAr and LAr-PMMA faces, which
-FLC's algorithm does not have (mean single-pass transmission over the
-escape cone 0.908).
+Geant4 with a smooth film is a further 6-7 % lower (3.79 / 5.19, plate
+22.6).  Tested in Geant4 with the diagnostic `_nf` geometries
+(`no_fresnel` in `ref2_build.py`; not a physical detector), 200k photons:
+
+| Geant4, smooth film | Reference | 54+54 | 54+54 + PTFE | + silica (um) | + PTFE (um) | plate-absorbed, Reference |
+|---|---|---|---|---|---|---|
+| as is | 3.79 | 5.19 | 5.52 | 8.77 | 9.47 | 22.6 |
+| no Fresnel reflection | 3.83 | 5.21 | 5.56 | 8.86 | 9.67 | 22.8 |
+| no Fresnel, isotropic scattering | 3.92 | 5.46 | 5.93 | 8.88 | 9.47 | 23.9 |
+| emulator, refraction kept | 4.04 | 5.59 | 5.97 | 8.92 | 9.49 | 24.1 |
+| FLC | 4.33 | 5.88 | 7.58 | 8.72 | 11.04 | 25.3 |
+
+- Fresnel reflection is not the cause (an earlier version of this note said
+  it was): switching it off at the film, silica and plate faces changes
+  nothing, because reflected light stays in the escape cone and is recycled.
+  The switch works: 350 nm light at normal incidence has 4.1 % back-reflection
+  with Fresnel and 0.00 % without.
+- The scattering law is: Geant4's Rayleigh process follows 1 + cos^2 and
+  sends less of the film-trapped light into the cones than the isotropic
+  scattering FLC state.  Isotropic scattering (absorption and re-emission at
+  350 nm over the same length) brings Geant4 to the emulator within 3 %.
+  `flc_emulator.py --rayleigh` shows the same direction (plate 24.1 -> 23.7).
+
+So Geant4 given FLC's stated assumptions agrees with the emulator at every
+step.  What separates both from FLC: the path in the plate (above), the PTFE
+return (assumption 3), and about 4 % at the first two steps that is not
+explained (FLC's cones are 26.63 each, the emulator's 26.1).
 
 FLC's check slide (p.9) and the
 Reference column of p.15 quote backward 38.3 and Vikuiti 0.39 for the

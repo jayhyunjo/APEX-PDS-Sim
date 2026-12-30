@@ -123,7 +123,9 @@ G4VPhysicalVolume* GeoPTPCoatingFactory::Construct(RAT::DBLinkPtr table) {
   G4Box* coatingSolid = new G4Box("PTPCoating_Solid", boxLength, boxWidth, boxThickness);
 
   // Create the logical volume
-  G4LogicalVolume* coatingLog = new G4LogicalVolume(coatingSolid, coatingMaterial, "PTPCoating_Logical");
+  G4LogicalVolume* coatingLog =
+      new G4LogicalVolume(coatingSolid, coatingMaterial,
+                          "PTPCoating");  // same name as the physical volume, so border tables can refer to it
 
   // Find the mother physical volume (provided by the base GeoFactory)
   G4VPhysicalVolume* motherPhys = FindPhysMother(motherName);
@@ -176,9 +178,19 @@ G4VPhysicalVolume* GeoPTPCoatingFactory::Construct(RAT::DBLinkPtr table) {
     backscatter = table->GetD("backscatter");
   } catch (RAT::DBNotFoundError& e) {
   }
-  if (lobe > 0.0 || spike > 0.0 || backscatter > 0.0) {
+  // Diagnostic only: "transmittance" > 0 replaces the Fresnel transmission
+  // probability by this constant (Geant4 TRANSMITTANCE; total internal
+  // reflection is kept).  1.0 emulates codes with Snell's law and TIR but no
+  // partial reflection (FLC's DELTA-sim).  Not a physical film.
+  double transmittance = 0.0;
+  try {
+    transmittance = table->GetD("transmittance");
+  } catch (RAT::DBNotFoundError& e) {
+  }
+  if (lobe > 0.0 || spike > 0.0 || backscatter > 0.0 || transmittance > 0.0) {
     G4MaterialPropertiesTable* surfMPT = new G4MaterialPropertiesTable();
     std::vector<G4double> e = {1.0 * CLHEP::eV, 12.5 * CLHEP::eV};
+    if (transmittance > 0.0) surfMPT->AddProperty("TRANSMITTANCE", e, {transmittance, transmittance});
     surfMPT->AddProperty("SPECULARLOBECONSTANT", e, {lobe, lobe});
     surfMPT->AddProperty("SPECULARSPIKECONSTANT", e, {spike, spike});
     surfMPT->AddProperty("BACKSCATTERCONSTANT", e, {backscatter, backscatter});

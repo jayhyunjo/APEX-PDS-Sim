@@ -63,7 +63,7 @@ def ptfe_cos(k, model, rng):
     return np.sqrt(1 - (N_LAR / N_PMMA * sg) ** 2)                # then Snell into the plate
 
 
-def run(step, n, lsc, ptfe_model, rng, ptfe350=True, n_entry=N_PMMA):
+def run(step, n, lsc, ptfe_model, rng, ptfe350=True, n_entry=N_PMMA, rayleigh=False):
     cfg = STEPS[step]
     b = dict.fromkeys(["abs_ptp", "back", "other", "sipm350", "det350", "det430", "missed", "esc430",
                        "abs_pmma", "abs_vik", "abs_ptfe"], 0)
@@ -126,7 +126,24 @@ def run(step, n, lsc, ptfe_model, rng, ptfe350=True, n_entry=N_PMMA):
         fate[a[edge & ~refl & ~sip]] = 3
         phi[a[refl]] = np.pi - phi[a[refl]]                                  # mirror cy
         k = a[scat]
-        c[k], phi[k], u[k] = rng.uniform(-1, 1, len(k)), rng.uniform(0, 2 * np.pi, len(k)), rng.random(len(k))
+        if rayleigh:                                            # 1 + cos^2 about the old direction (Geant4's OpRayleigh)
+            mu = np.empty(len(k))
+            todo = np.arange(len(k))
+            while len(todo):
+                t = rng.uniform(-1, 1, len(todo))
+                acc = rng.random(len(todo)) < (1 + t * t) / 2
+                mu[todo[acc]] = t[acc]
+                todo = todo[~acc]
+            psi, sm = rng.uniform(0, 2 * np.pi, len(k)), np.sqrt(1 - mu * mu)
+            c0, s0, p0 = c[k], np.sqrt(1 - c[k] ** 2), phi[k]
+            # old direction d = (s0 cos p0, s0 sin p0, c0); e1, e2 complete the basis
+            e1 = np.stack([c0 * np.cos(p0), c0 * np.sin(p0), -s0])
+            e2 = np.stack([-np.sin(p0), np.cos(p0), np.zeros(len(k))])
+            d = np.stack([s0 * np.cos(p0), s0 * np.sin(p0), c0])
+            nd = mu * d + sm * (np.cos(psi) * e1 + np.sin(psi) * e2)
+            c[k], phi[k], u[k] = np.clip(nd[2], -1, 1), np.arctan2(nd[1], nd[0]), rng.random(len(k))
+        else:
+            c[k], phi[k], u[k] = rng.uniform(-1, 1, len(k)), rng.uniform(0, 2 * np.pi, len(k)), rng.random(len(k))
     b["back"], b["other"], b["sipm350"] = (fate == 1).sum(), (fate == 3).sum() - n_ptfe350, (fate == 4).sum()
     b["abs_ptfe"] += n_ptfe350
     b["det350"] = (rng.random(b["sipm350"]) < PDE350).sum()
@@ -206,6 +223,8 @@ if __name__ == "__main__":
                     help="scattering length for the steps that read out the silica (default: same as --lsc)")
     ap.add_argument("--no-entry-refraction", action="store_true",
                     help="350 nm light keeps its LAr-gap direction inside the plate (longer BBT path)")
+    ap.add_argument("--rayleigh", action="store_true",
+                    help="scatter with the Rayleigh 1+cos^2 law as Geant4 does (FLC: isotropic)")
     ap.add_argument("--no-ptfe350", action="store_true", help="the PTFE does not return unabsorbed 350 nm light")
     ap.add_argument("--ptfe", choices=["snell", "iso", "lambert"], default="snell")
     ap.add_argument("--seed", type=int, default=42)
@@ -213,10 +232,11 @@ if __name__ == "__main__":
     rng = np.random.default_rng(a.seed)
     lr = a.lsc if a.lsc_read is None else a.lsc_read
     res = {s: run(s, a.n, lr if STEPS[s]["fs_read"] else a.lsc, a.ptfe, rng, not a.no_ptfe350,
-                  N_LAR + 1e-9 if a.no_entry_refraction else N_PMMA) for s in STEPS}
+                  N_LAR + 1e-9 if a.no_entry_refraction else N_PMMA, a.rayleigh) for s in STEPS}
     print(f"pTP scattering length {a.lsc} mm (silica read out: {lr} mm), PTFE model '{a.ptfe}', "
           f"350 nm PTFE return {'off' if a.no_ptfe350 else 'on'}, "
-          f"entry refraction {'off' if a.no_entry_refraction else 'on'}, {a.n} photons per step")
+          f"entry refraction {'off' if a.no_entry_refraction else 'on'}, "
+          f"{'Rayleigh' if a.rayleigh else 'isotropic'} scattering, {a.n} photons per step")
     print(f"{'':14s}" + "".join(f"{'step ' + str(s) if s < 4 else '54+PTFE':>9s}" for s in STEPS) + f"{'FLC Ref':>10s}{'FLC Adv':>9s}")
     for k in ROWS:
         ref = "".join(f"{d[k]:9.2f}" if k in d else f"{'':9s}" for d in (FLC_REF, FLC_ADV))

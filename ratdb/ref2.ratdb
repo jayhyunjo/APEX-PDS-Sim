@@ -35,6 +35,11 @@
   elements: ["Carbon"], elemprop: [1.0000]
 }
 {
+  name: "MATERIAL", index: "ref2_nofresnel", valid_begin: [0, 0], valid_end: [0, 0],
+  density: 1.0, nelements: 1, nmaterials: 0,
+  elements: ["Carbon"], elemprop: [1.0000]
+}
+{
   name: "MATERIAL", index: "ref2_photocathode", valid_begin: [0, 0], valid_end: [0, 0],
   density: 2.33, nelements: 1, nmaterials: 0,
   elements: ["Silicon"], elemprop: [1.0000]
@@ -140,6 +145,14 @@
   REFLECTIVITY_value1: [100.0, 900.0],
   REFLECTIVITY_value2: [0.98, 0.98],
   PROPERTY_LIST: ["REFLECTIVITY"]
+}
+{
+  name: "OPTICS", index: "ref2_nofresnel", valid_begin: [0, 0], valid_end: [0, 0],
+  surface: 1, finish: "polished", model: "unified", type: "dielectric_dielectric", polish: 1.0,
+  TRANSMITTANCE_option: "wavelength",
+  TRANSMITTANCE_value1: [100.0, 900.0],
+  TRANSMITTANCE_value2: [1.0, 1.0],
+  PROPERTY_LIST: ["TRANSMITTANCE"]
 }
 {
   name: "OPTICS", index: "ref2_photocathode", valid_begin: [0, 0], valid_end: [0, 0],
