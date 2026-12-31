@@ -1847,6 +1847,25 @@ placement test, same geometry).  Reference geometry with Valencia optics:
 numbers quoted earlier in this file for the Reference stack were obtained with
 the earlier placements.
 
+### Known correction: SiPM sensitive area (31 Dec 2026)
+
+The default keeps the whole 8.26 mm package face sensitive (as FLC does).
+Broadcom's product page for the AFBR-S4N44P044M gives: package 8.26 x 8.26 mm,
+4 channels, sensitive area per channel 3.7 x 3.6 mm, channel pitch 4 mm,
+clear epoxy window, tiling pitch 8.3 mm.  The datasheet (DS103) could not be
+downloaded, so rim width (~0.3 mm) and channel gap (0.3-0.4 mm) are inferred.
+Centred on the 5.5 mm plate, the sensitive region (~7.6-7.7 mm) ends within
+0.1 mm of the silica face.
+
+Test runs, 200k each, not the default (overrides of `PMT[...] width` and the
+`PMTINFO_*` tables; inactive area left as bare plate edge facing LAr):
+
+| PCE (%) | full face (default) | one 7.65 mm square | four 3.65 mm channels, 4 mm pitch |
+|---|---|---|---|
+| Reference, rough | 4.47 +- 0.05 | 4.16 +- 0.05 | 3.95 +- 0.04 |
+| Advanced, rough | 6.71 +- 0.06 | 6.09 +- 0.06 | 5.86 +- 0.05 |
+| Advanced, polished | 9.53 +- 0.07 | 8.76 +- 0.07 | 8.28 +- 0.06 |
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the
