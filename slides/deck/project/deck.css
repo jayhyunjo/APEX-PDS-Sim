@@ -20,7 +20,6 @@ ul ul { font-size: 29px; padding-left: 40px; }
 ul ul li { margin-top: 6px; }
 .small { font-size: 30px; }
 .small ul { font-size: 27px; }
-.note { font-size: 25px; line-height: 1.35; color: var(--muted); }
 .pagenum { position: absolute; right: 128px; bottom: 60px; width: 120px; text-align: right; font-size: 24px; color: var(--muted); }
 .k { color: var(--title); font-weight: 700; }
 .rough { color: var(--light); font-weight: 700; }
@@ -41,7 +40,7 @@ td.num { white-space: nowrap; }
 .t26 { font-size: 26px; }
 .t27 { font-size: 27px; }
 .fig { display: block; margin: 0 auto; align-self: center; }
-.figslide { padding: 56px 110px 56px; gap: 16px; }
-.figslide .note { width: 1560px; }
-ul.t27 { font-size: 27px; }
+.figslide { padding: 64px 128px 64px; gap: 18px; }
+.figslide ul { width: 1500px; }
+.figslide ul.t27 { font-size: 27px; }
 ul.t26 { font-size: 26px; }

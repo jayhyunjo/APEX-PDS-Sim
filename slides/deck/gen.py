@@ -44,14 +44,14 @@ S["geometry"] = f"""<h2>Reference DELTA geometry</h2>
 </ul>
 </div>
 <div class="col">
-{img("ref_corner", 620, 620, "corner of the simulated Reference DELTA geometry")}
-<p class="note">corner of the simulated detector, from Geant4’s geometry export. the pTP film (yellow) is drawn 0.3 mm thick to be visible; SiPM packages in cyan, Vikuiti in white</p>
+{img("ref_corner", 600, 600, "corner of the simulated Reference DELTA geometry")}
+<ul class="t26"><li>corner of the simulated detector, from Geant4’s geometry export; pTP film (yellow) drawn 0.3 mm thick to be visible, SiPM packages in cyan, Vikuiti in white</li></ul>
 </div>
 </div>"""
 
 S["xsection"] = f"""<h2>Reference DELTA cross-section</h2>
-{img("ref_section", 1330, 801, "true-scale cross-section of the Reference DELTA layer stack")}
-<p class="note">cross-section at y = 0, true scale, built from the Geant4 geometry export. the 8.26 mm SiPM package starts at the front face of the plate and overhangs only behind it, so it does not cover the fused-silica edge</p>"""
+{img("ref_section", 1250, 753, "true-scale cross-section of the Reference DELTA layer stack")}
+<ul class="t27"><li>cross-section at y = 0, true scale, from the Geant4 geometry export</li><li>the 8.26 mm SiPM package starts at the front face of the plate and overhangs only behind it, so it does not cover the fused-silica edge</li></ul>"""
 
 S["view"] = f"""<h2>Simulated detector</h2>
 <div class="cols32">
@@ -163,8 +163,8 @@ S["refpce"] = """<h2>Reference DELTA with the rough pTP film</h2>
 </ul>"""
 
 S["refflow"] = f"""<h2>Reference DELTA photon flow</h2>
-{img("ref_sankey", 1600, 806, "photon flow diagram of Reference DELTA with the rough pTP film")}
-<p class="note">60k photons with stored steps, Reference DELTA, simple inputs, rough pTP film: PCE 4.48 % here, 4.37 ± 0.05 % in the 200k run. R = % of parent, A = % of all generated</p>"""
+{img("ref_sankey", 1500, 756, "photon flow diagram of Reference DELTA with the rough pTP film")}
+<ul class="t27"><li>60k photons with stored steps, rough pTP film: PCE 4.48 % here, 4.37 ± 0.05 % in the 200k run</li><li>R = % of parent, A = % of all generated</li></ul>"""
 
 S["advwhat"] = """<h2>Advanced DELTA: what changes</h2>
 <table>
@@ -181,8 +181,8 @@ S["advwhat"] = """<h2>Advanced DELTA: what changes</h2>
 </ul>"""
 
 S["advgeo"] = f"""<h2>Advanced DELTA cross-section</h2>
-{img("adv_section", 1310, 801, "true-scale cross-section of the Advanced DELTA layer stack")}
-<p class="note">cross-section at y = 0, true scale, built from the Geant4 geometry export. 54 packages per edge; each covers the silica edge, the LAr gap and the plate edge</p>"""
+{img("adv_section", 1232, 753, "true-scale cross-section of the Advanced DELTA layer stack")}
+<ul class="t27"><li>cross-section at y = 0, true scale, from the Geant4 geometry export</li><li>54 packages per edge; each covers the silica edge, the LAr gap and the plate edge</li></ul>"""
 
 S["advpce"] = """<h2>Advanced DELTA: PCE for a rough and a polished film</h2>
 <table>
@@ -201,12 +201,12 @@ S["advpce"] = """<h2>Advanced DELTA: PCE for a rough and a polished film</h2>
 </ul>"""
 
 S["advflowrough"] = f"""<h2>Advanced DELTA photon flow, <span class="rough">rough</span> film</h2>
-{img("adv_sankey_rough", 1600, 806, "photon flow diagram of Advanced DELTA with the rough pTP film")}
-<p class="note">60k photons with stored steps, Advanced DELTA, rough pTP film: PCE 6.89 % here, 6.71 ± 0.06 % in the 200k run; 0.6 % of the photons reach a SiPM at 350 nm</p>"""
+{img("adv_sankey_rough", 1500, 756, "photon flow diagram of Advanced DELTA with the rough pTP film")}
+<ul class="t27"><li>60k photons with stored steps: PCE 6.89 % here, 6.71 ± 0.06 % in the 200k run</li><li>53 % of the photons leave through the pTP face at 350 nm; 0.6 % reach a SiPM at 350 nm</li></ul>"""
 
 S["advflowsmooth"] = f"""<h2>Advanced DELTA photon flow, <span class="smooth">polished</span> film</h2>
-{img("adv_sankey_smooth", 1600, 806, "photon flow diagram of Advanced DELTA with the polished pTP film")}
-<p class="note">60k photons with stored steps, Advanced DELTA, polished pTP film: PCE SMOOTHPCE % here, 9.53 ± 0.07 % in the 200k run</p>"""
+{img("adv_sankey_smooth", 1500, 756, "photon flow diagram of Advanced DELTA with the polished pTP film")}
+<ul class="t27"><li>60k photons with stored steps: PCE SMOOTHPCE % here, 9.53 ± 0.07 % in the 200k run</li><li>42 % of the photons leave through the pTP face at 350 nm; 1.6 % reach a SiPM at 350 nm</li></ul>"""
 
 S["advwhy"] = """<h2>Why the pTP surface matters for Advanced DELTA</h2>
 <table>
