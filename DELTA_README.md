@@ -1814,6 +1814,39 @@ Reference rough 4.48, Advanced rough 6.89, Advanced polished 9.60.
 Consequence for the FLC comparison: runs quoted as "mm" in the sections above
 now need `/rat/db/set OPTICS[ref2_PTP] RSLENGTH_value2 [1.0e7,1.0e7,2.75,2.75]`.
 
+### SiPM centred on the plate edge, silica recessed 0.1 mm (31 Dec 2026)
+
+FLC p.4 draws the SiPM bar centred on the PMMA and ending at the lower face
+of the fused silica (the bar is 8.3 mm on the drawing's PMMA scale; the gap is
+drawn about 1.4 mm although the table says 1 mm).  A centred 8.26 mm package
+on a 5.5 mm plate overhangs by 1.38 mm, i.e. 0.38 mm more than the 1 mm gap.
+In FLC's own MC the SiPM collects from the PMMA edge only, so the overhang
+does not exist there.
+
+Reference geometry and Advanced step 1 now have the package centred
+(`X_SIPM = T_PMMA / 2`) and the silica with its film ending 0.1 mm before the
+SiPM plane (`FS_RECESS`), so the substrate is not in optical contact.  The
+recess is our addition (Jay's choice among: recess / 1.38 mm gap / contact).
+Advanced steps 2 and 3 (silica read out) and the Valencia one-board setups
+(`V_X_SIPM`, still flush with the plate front) are unchanged.
+
+Reference, rough film, 200k each: flush with the plate front 4.42 +- 0.05,
+centred in contact 4.39 +- 0.05, centred with recess 4.43 +- 0.05.
+
+Re-run with the new default (200k, seeds 901-920); these replace the first
+two rows of the tables in the previous section:
+
+| PCE (%) | rough | polished | rough, lobe 0 |
+|---|---|---|---|
+| Reference (27+27) | 4.47 +- 0.05 | 5.89 +- 0.05 | 7.11 |
+| 54+54 | 6.10 +- 0.06 | 8.02 +- 0.06 | 9.91 |
+
+Headline Reference DELTA, rough film: 4.45 +- 0.03 (4.47 and the 4.43 of the
+placement test, same geometry).  Reference geometry with Valencia optics:
+4.35 +- 0.05 (Valencia 4.38).  Step-tracked 60k run: 4.50.  FLC-comparison
+numbers quoted earlier in this file for the Reference stack were obtained with
+the earlier placements.
+
 ## Modelling choices & known differences vs DELTA-sim
 
 1. **VUV entry (the two macros).** DELTA-sim force-absorbs 100 % of the

@@ -51,7 +51,7 @@ S["geometry"] = f"""<h2>Reference DELTA geometry</h2>
 
 S["xsection"] = f"""<h2>Reference DELTA cross-section</h2>
 {img("ref_section", 1250, 753, "true-scale cross-section of the Reference DELTA layer stack")}
-<ul class="t27"><li>cross-section at y = 0, true scale, from the Geant4 geometry export</li><li>the 8.26 mm SiPM package starts at the front face of the plate and overhangs only behind it, so it does not cover the fused-silica edge</li></ul>"""
+<ul class="t27"><li>cross-section at y = 0, true scale, from the Geant4 geometry export</li><li>the 8.26 mm SiPM package is centred on the plate edge; the fused silica ends 0.1 mm before it, so the substrate is not read out</li></ul>"""
 
 S["view"] = f"""<h2>Simulated detector</h2>
 <div class="cols32">
@@ -88,7 +88,7 @@ S["generation"] = """<h2>Photon generation and SiPM model</h2>
 <li>100 photons/event × 2000 events = 200k photons per run</li></ul></li>
 <li><span class="k">SiPM</span>: 8.26 × 8.26 mm² box, 1 mm deep, in optical contact with the plate edge
 <ul><li>a photon that reaches it is detected with the efficiency or lost; none come back out</li>
-<li>the package starts at the front face of the plate and overhangs by 2.76 mm behind it</li>
+<li>the package is centred on the plate edge (1.38 mm overhang on each side); the silica ends 0.1 mm before it</li>
 <li>in Advanced DELTA the same package spans silica, gap and plate (8.25 mm)</li></ul></li>
 <li>each photon is followed to its end and its final fate recorded, so every generated photon appears in exactly one budget category</li>
 <li>statistical errors only; 200k photons give ±0.05 on a PCE of 4 %</li>
@@ -112,7 +112,7 @@ S["surface"] = """<h2>pTP surface model</h2>
 S["valencia"] = """<h2>Check against Valencia with the rough film</h2>
 <table>
 <tr class="headrow"><th>configuration</th><th>Valencia</th><th>ours, rough film</th><th>difference</th></tr>
-<tr class="hl"><td>Reference DELTA geometry (27+27)</td><td class="num">4.38 %</td><td class="num">4.20 ± 0.05 %</td><td class="num">−4 %</td></tr>
+<tr class="hl"><td>Reference DELTA geometry (27+27)</td><td class="num">4.38 %</td><td class="num">4.35 ± 0.05 %</td><td class="num">−1 %</td></tr>
 <tr class="hl"><td>detached pTP, one board</td><td class="num">2.24 %</td><td class="num">2.44 ± 0.03 %</td><td class="num">+9 %</td></tr>
 <tr><td>attached pTP, one board</td><td class="num">1.00 %</td><td class="num">0.60 ± 0.02 %</td><td class="num">−40 %</td></tr>
 <tr><td>detached pTP, two boards</td><td class="num">2.68 %</td><td class="num">3.70 ± 0.04 %</td><td class="num">+38 %</td></tr>
@@ -120,9 +120,9 @@ S["valencia"] = """<h2>Check against Valencia with the rough film</h2>
 </table>
 <ul class="small">
 <li>Geant4, Valencia optics, 200k photons each; one board = 30 SiPMs on one 450 mm edge, Vikuiti on the back face and the other edges</li>
-<li><span class="k">detached</span> (pTP on a separate substrate, as in DELTA): the Reference geometry agrees within 4 %, the one-board configuration within 9 %</li>
+<li><span class="k">detached</span> (pTP on a separate substrate, as in DELTA): the Reference geometry agrees within 1 %, the one-board configuration within 9 %</li>
 <li><span class="k">attached</span> (pTP coated on the plate) and the two-board cases are not reproduced; several Valencia inputs are not in their slides (backup)</li>
-<li>a second set of random seeds gives 4.28, 2.40 and 0.66 % for the first three rows</li>
+<li>a second set of random seeds gives 2.40 and 0.66 % for the two one-board rows</li>
 </ul>"""
 
 S["valbudget"] = """<h2>Photon budgets against Valencia</h2>
@@ -147,24 +147,24 @@ S["valbudget"] = """<h2>Photon budgets against Valencia</h2>
 S["refpce"] = """<h2>Reference DELTA with the rough pTP film</h2>
 <table>
 <tr class="headrow"><th>Geant4, rough pTP film</th><th>PCE</th></tr>
-<tr class="hl"><td>Reference DELTA, simple inputs, 400k photons</td><td class="num">4.44 ± 0.03 %</td></tr>
-<tr><td>the two 200k runs it combines</td><td class="num">4.37 ± 0.05 %, 4.50 ± 0.05 %</td></tr>
-<tr><td>Reference DELTA, Valencia optics, 200k photons</td><td class="num">4.20 ± 0.05 %</td></tr>
+<tr class="hl"><td>Reference DELTA, simple inputs, 400k photons</td><td class="num">4.45 ± 0.03 %</td></tr>
+<tr><td>the two 200k runs it combines</td><td class="num">4.47 ± 0.05 %, 4.43 ± 0.05 %</td></tr>
+<tr><td>Reference DELTA, Valencia optics, 200k photons</td><td class="num">4.35 ± 0.05 %</td></tr>
 <tr><td>Valencia’s number for this geometry</td><td class="num">4.38 %</td></tr>
 </table>
 <ul>
-<li>the first headline number: <span class="k">PCE = 4.44 ± 0.03 %</span> (statistical)</li>
+<li>the first headline number: <span class="k">PCE = 4.45 ± 0.03 %</span> (statistical)</li>
 <li>where the photons go (% of generated)
 <ul><li>18 % lost in the pTP conversion (yield 0.82)</li>
-<li>53 % leave as 350 nm light through the rough pTP face, back into the LAr</li>
-<li>26 % absorbed in the plate; 26 % of those reach a SiPM as 430 nm light</li></ul></li>
+<li>52 % leave as 350 nm light through the rough pTP face, back into the LAr</li>
+<li>27 % absorbed in the plate; 27 % of those reach a SiPM as 430 nm light</li></ul></li>
 <li>the simple inputs are the ones used for Advanced DELTA, so this is the starting point of the next slides</li>
 <li>the model has two unmeasured surface settings (σ<sub>α</sub>, lobe); the error does not include them</li>
 </ul>"""
 
 S["refflow"] = f"""<h2>Reference DELTA photon flow</h2>
 {img("ref_sankey", 1500, 756, "photon flow diagram of Reference DELTA with the rough pTP film")}
-<ul class="t27"><li>60k photons with stored steps, rough pTP film: PCE 4.48 % here, 4.37 ± 0.05 % in the 200k run</li><li>R = % of parent, A = % of all generated</li></ul>"""
+<ul class="t27"><li>60k photons with stored steps, rough pTP film: PCE 4.50 % here, 4.47 ± 0.05 % in the 200k run</li><li>R = % of parent, A = % of all generated</li></ul>"""
 
 S["advwhat"] = """<h2>Advanced DELTA: what changes</h2>
 <table>
@@ -187,15 +187,15 @@ S["advgeo"] = f"""<h2>Advanced DELTA cross-section</h2>
 S["advpce"] = """<h2>Advanced DELTA: PCE for a rough and a polished film</h2>
 <table>
 <tr class="headrow"><th>PCE (%)</th><th><span class="rough">rough</span></th><th><span class="smooth">polished</span></th></tr>
-<tr><td>Reference (27+27)</td><td class="num">4.37 ± 0.05</td><td class="num">5.80 ± 0.05</td></tr>
-<tr><td>54+54</td><td class="num">5.91 ± 0.05</td><td class="num">8.05 ± 0.06</td></tr>
+<tr><td>Reference (27+27)</td><td class="num">4.47 ± 0.05</td><td class="num">5.89 ± 0.05</td></tr>
+<tr><td>54+54</td><td class="num">6.10 ± 0.06</td><td class="num">8.02 ± 0.06</td></tr>
 <tr><td>+ silica read-out</td><td class="num">6.34 ± 0.06</td><td class="num">8.82 ± 0.07</td></tr>
 <tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.71 ± 0.06</td><td class="num">9.53 ± 0.07</td></tr>
 </table>
 <ul class="small">
 <li>Geant4, simple inputs, 200k photons per entry, one set of runs; pTP scattering length 2.75 µm in both columns</li>
-<li><span class="rough">rough</span>: 6.71 %, a factor 1.54 over the Reference. Doubling the SiPMs gives ×1.35; silica read-out and PTFE add 0.4 each</li>
-<li><span class="smooth">polished</span>: 9.53 %, a factor 1.64 over its own Reference. More 350 nm light reaches the plate, because trapped light is scattered in the film instead of leaving through the front; the silica read-out adds 0.8</li>
+<li><span class="rough">rough</span>: 6.71 %, a factor 1.50 over the Reference. Doubling the SiPMs gives ×1.36; silica read-out and PTFE add 0.2 and 0.4</li>
+<li><span class="smooth">polished</span>: 9.53 %, a factor 1.62 over its own Reference. More 350 nm light reaches the plate, because trapped light is scattered in the film instead of leaving through the front; the silica read-out adds 0.8</li>
 <li>a second set of runs gives 6.76 % (rough) and 9.47 % (polished) for Advanced DELTA</li>
 <li>the scattering length matters for the polished film: with 2.75 mm, as printed in FLC’s table, the light stays guided in the silica and the polished result would be 20.3 % (backup)</li>
 </ul>"""
@@ -228,12 +228,12 @@ S["advwhy"] = """<h2>Why the pTP surface matters for Advanced DELTA</h2>
 
 S["summary"] = """<h2>Summary</h2>
 <ul>
-<li>Geant4 model with a <span class="rough">rough</span> pTP film checked against Valencia: Reference DELTA geometry within 4 %, detached one-board configuration within 9 %; attached and two-board cases are not reproduced</li>
-<li><span class="k">Reference DELTA, rough film: PCE = 4.44 ± 0.03 %</span></li>
+<li>Geant4 model with a <span class="rough">rough</span> pTP film checked against Valencia: Reference DELTA geometry within 1 %, detached one-board configuration within 9 %; attached and two-board cases are not reproduced</li>
+<li><span class="k">Reference DELTA, rough film: PCE = 4.45 ± 0.03 %</span></li>
 <li><span class="k">Advanced DELTA</span>
 <ul><li><span class="rough">rough</span> film: 6.71 ± 0.06 %</li>
 <li><span class="smooth">polished</span> film: 9.53 ± 0.07 %</li></ul></li>
-<li>with either film most of the gain of Advanced DELTA is the doubling of the SiPMs; the silica read-out and the PTFE add 0.4 to 0.8 each</li>
+<li>with either film most of the gain of Advanced DELTA is the doubling of the SiPMs; the silica read-out and the PTFE add 0.2 to 0.8 each</li>
 <li>pTP scattering length 2.75 µm, the value measured for TPB films; with the 2.75 mm printed in FLC’s table a polished film would give 20 %</li>
 <li>errors are statistical; the surface settings of the rough film (σ<sub>α</sub>, lobe) are not measured</li>
 </ul>"""
@@ -274,8 +274,8 @@ S["bflc"] = """<h2>Backup: FLC’s DELTA-sim</h2>
 S["bfilms"] = """<h2>Backup: other film settings and scattering lengths</h2>
 <table class="t27">
 <tr class="headrow"><th>PCE (%), simple inputs</th><th>rough, lobe 1 (this work)</th><th>rough, lobe 0 (Geant4 default)</th><th>polished</th><th>rough, lobe 1, 2.75 mm</th><th>polished, 2.75 mm</th></tr>
-<tr><td>Reference (27+27)</td><td class="num">4.37</td><td class="num">7.07</td><td class="num">5.80</td><td class="num">4.19</td><td class="num">3.79</td></tr>
-<tr><td>54+54</td><td class="num">5.91</td><td class="num">9.84</td><td class="num">8.05</td><td class="num">5.83</td><td class="num">5.19</td></tr>
+<tr><td>Reference (27+27)</td><td class="num">4.47</td><td class="num">7.11</td><td class="num">5.89</td><td class="num">4.19</td><td class="num">3.79</td></tr>
+<tr><td>54+54</td><td class="num">6.10</td><td class="num">9.91</td><td class="num">8.02</td><td class="num">5.83</td><td class="num">5.19</td></tr>
 <tr><td>+ silica read-out</td><td class="num">6.34</td><td class="num">10.08</td><td class="num">8.82</td><td class="num">6.21</td><td class="num">20.10</td></tr>
 <tr class="hl"><td>+ PTFE = Advanced DELTA</td><td class="num">6.71</td><td class="num">11.00</td><td class="num">9.53</td><td class="num">6.55</td><td class="num">20.28</td></tr>
 </table>

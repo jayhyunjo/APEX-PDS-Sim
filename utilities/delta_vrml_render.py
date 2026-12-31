@@ -393,7 +393,7 @@ def section(shapes, out):
     else:
         ax.annotate("LAr  (bare back face, no reflector)", (233, pm_hi + 1.9), **A)
     sp_lo, sp_hi = span.get("sipm_array_pmtenv", (0.0, 0.0))
-    nlayer = "spans silica + gap + PMMA" if adv else "overhangs the\n5.5 mm edge"
+    nlayer = "spans silica + gap + PMMA" if adv else "centred on the\n5.5 mm plate edge"
     ax.annotate(f"SiPM package\n{sp_hi - sp_lo:.2f} mm tall\n({nlayer})",
                 (249.2, 0.5 * (sp_lo + sp_hi)), fontsize=11.5, color="#0d5c57")
     xbot = (span["ptfe_back"][1] + 0.6) if adv else 6 + X0

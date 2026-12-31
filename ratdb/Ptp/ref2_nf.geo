@@ -21,7 +21,7 @@
 {
   name: "GEO", index: "substrate", valid_begin: [0, 0], valid_end: [0, 0],
   mother: "inner_surface", type: "box",
-  size: [1.000000, 225.000000, 247.500000],
+  size: [1.000000, 225.000000, 247.400000],
   position: [-2.000000, 0.000000, 0.000000],
   material: "ref2_fused_silica", color: [0.8,0.8,0.8,0.2], drawstyle: "solid"
 }
@@ -35,7 +35,7 @@
 {
   name: "GEO", index: "PTPCoating", valid_begin: [0, 0], valid_end: [0, 0],
   mother: "inner_surface", type: "PTPCoating",
-  box_length: 0.000250, box_width: 225.000, box_thickness: 247.500,
+  box_length: 0.000250, box_width: 225.000, box_thickness: 247.400,
   position: [-3.000250, 0.0, 0.0],
   coating_material: "ref2_PTP", material: "ref2_PTP",
   surfaceType: "dielectric_dielectric", model: "unified", polish: 1.0,
